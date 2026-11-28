@@ -8,6 +8,7 @@ dependencies = [
     "numpy>=2.0",
     "opencv-python-headless>=4.10",
     "pytesseract>=0.3.13",
+    "onnxruntime==1.28.0",
 ]
 
 [project.scripts]

@@ -30,6 +30,11 @@ android {
     }
 
     buildTypes {
+        // Les proves al mòbil desinstal·len l'app en acabar: amb un altre id, la de
+        // debò i els seus vehicles es queden on són.
+        getByName("profile") {
+            applicationIdSuffix = ".proves"
+        }
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.

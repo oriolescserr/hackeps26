@@ -368,4 +368,90 @@ abstract final class Taules {
     '3PMSF': ['3PMSF'],
     'RUNFLAT': ['RUNFLAT', 'RUN FLAT', 'RFT', 'ROF', 'SSR', 'ZP'],
   };
+
+  // ---- Volta de 360° (Nivell 5) ----
+
+  static const Map<String, String> tipusDany = {
+    'dent': 'Cop',
+    'scratch': 'Ratllada',
+    'crack': 'Esquerda',
+    'shattered_glass': 'Vidre trencat',
+    'broken_lamp': 'Llum trencat',
+  };
+
+  static const tipusLlanta = 'Rascada';
+
+  static const List<String> classesDany = [
+    'dent',
+    'scratch',
+    'crack',
+    'shattered_glass',
+    'broken_lamp',
+    'flat_tire',
+  ];
+
+  static const List<String> pecesCotxe = [
+    'back-bumper',
+    'back-door',
+    'back-windshield',
+    'tail-light',
+    'front-bumper',
+    'front-door',
+    'windshield',
+    'headlight',
+    'hood',
+    'mirror',
+    'trunk',
+    'front-wheel',
+    'fender',
+    'quarter-panel',
+    'roof',
+    'front-window',
+    'back-window',
+    'rocker-panel',
+    'back-wheel',
+    'grille',
+    'license-plate',
+  ];
+
+  /// Nom de la zona i com s'hi diu el costat: masculí, femení o "costat".
+  static const Map<String, List<String>> zonesCotxe = {
+    'back-bumper': ['Para-xocs posterior', 'costat'],
+    'back-door': ['Porta posterior', 'f'],
+    'back-windshield': ['Lluneta posterior', ''],
+    'tail-light': ['Pilot', 'm'],
+    'front-bumper': ['Para-xocs davanter', 'costat'],
+    'front-door': ['Porta davantera', 'f'],
+    'windshield': ['Parabrisa', ''],
+    'headlight': ['Far', 'm'],
+    'hood': ['Capó', ''],
+    'mirror': ['Retrovisor', 'm'],
+    'trunk': ['Porta del maleter', ''],
+    'front-wheel': ['Llanta davantera', 'f'],
+    'fender': ['Aleta davantera', 'f'],
+    'quarter-panel': ['Aleta posterior', 'f'],
+    'roof': ['Sostre', ''],
+    'front-window': ['Vidre davanter', 'm'],
+    'back-window': ['Vidre posterior', 'm'],
+    'rocker-panel': ['Estrep', 'm'],
+    'back-wheel': ['Llanta posterior', 'f'],
+    'grille': ['Graella', ''],
+    'license-plate': ['Matrícula', ''],
+  };
+
+  static const Map<String, num> llindarsDanys = {
+    'fotogrames_per_segon': 2,
+    'confianca': 0.1,
+    'confianca_llum': 0.6,
+    'confianca_forta': 0.25,
+    'confianca_peca': 0.25,
+    'iou': 0.45,
+    'fotogrames': 2,
+    'fotogrames_febles': 3,
+    'reflex': 0.25,
+    'moviment_minim': 0.05,
+    'coincidencia': 0.6,
+    'salt_costat_s': 3,
+    'salt_fusio_s': 5,
+  };
 }

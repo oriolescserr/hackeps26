@@ -55,6 +55,7 @@
     }
   },
   "danys": [
-    { "zona": "para-xocs davanter", "tipus": "ratllada", "origen": "manual", "confianca": null, "foto": null }
+    { "zona": "para-xocs davanter", "tipus": "ratllada", "origen": "manual", "confianca": null, "foto": null },
+    { "zona": "Porta davantera esquerra", "tipus": "Ratllada", "origen": "detector", "confianca": 0.48, "foto": "/fotos/dany_volta_01.jpg" }
   ]
 }

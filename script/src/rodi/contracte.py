@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from functools import cache
+from typing import Any
 
 from .config import DIR_CONTRACTE
 
@@ -20,6 +21,8 @@ class Taules:
     extres: dict[str, tuple[str, ...]]
     mides_habituals: frozenset[str]
     """Mides del mercat espanyol ("205/55 R16"), per desfer dubtes de l'OCR."""
+    danys: dict[str, Any]
+    """Classes, peces, zones i llindars de la volta de 360° (Nivell 5)."""
 
 
 @cache
@@ -33,4 +36,5 @@ def taules() -> Taules:
         models=dict(dades["models"]),
         extres={nom: tuple(patrons) for nom, patrons in dades["extres"].items()},
         mides_habituals=frozenset(dades["mides_habituals"]),
+        danys=dades["danys"],
     )

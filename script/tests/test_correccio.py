@@ -40,12 +40,6 @@ def test_profunditat_pendent_torna_error_clar(tmp_path, capsys):
     assert "NotImplementedError" in element["error"]
 
 
-def test_danys_torna_llista_buida(tmp_path, capsys):
-    main(["corregeix", "danys", str(tmp_path / "volta.mp4")])
-    [element] = sortida(capsys)
-    assert element["resultat"] == {"danys": []}
-
-
 @pytest.mark.skipif(shutil.which("tesseract") is None, reason="cal Tesseract instal·lat")
 def test_flanc_amb_imatge_sintetica(tmp_path, capsys):
     import cv2

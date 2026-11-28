@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'core/tema.dart';
 import 'dades/taller.dart';
+import 'danys/servei_volta.dart';
 import 'flanc/lector_text.dart';
 import 'flanc/preparador_imatge.dart';
 import 'pantalles/inici/pantalla_inici.dart';
@@ -13,11 +14,15 @@ class Serveis {
     required this.taller,
     required this.lector,
     required this.preparador,
+    this.volta,
   });
 
   final Taller taller;
   final LectorText lector;
   final PreparadorImatge preparador;
+
+  /// Null on el vídeo de 360° no es pot llegir (de moment, fora d'Android).
+  final ServeiVolta? volta;
 }
 
 class RodiApp extends StatelessWidget {

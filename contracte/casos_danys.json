@@ -1,0 +1,46 @@
+{
+  "_descripcio": "Casos de les regles de la volta de 360°. Caixa: [x, y, w, h]. Detecció: [classe, confiança, caixa]. Peça: [nom, x del centre, punts].",
+  "neteja": [
+    {"nom": "la mateixa en dues passades", "entra": [["scratch", 0.3, [100, 100, 50, 20]], ["scratch", 0.5, [102, 101, 50, 20]]], "surt": [["scratch", 0.5, [102, 101, 50, 20]]]},
+    {"nom": "els pneumàtics punxats no són de la carrosseria", "entra": [["flat_tire", 0.9, [0, 0, 10, 10]]], "surt": []},
+    {"nom": "un llum necessita més confiança", "entra": [["broken_lamp", 0.5, [0, 0, 10, 10]], ["broken_lamp", 0.7, [50, 50, 10, 10]]], "surt": [["broken_lamp", 0.7, [50, 50, 10, 10]]]},
+    {"nom": "massa poca confiança", "entra": [["dent", 0.09, [0, 0, 10, 10]]], "surt": []}
+  ],
+  "rastres": [
+    {"nom": "un sol fotograma no és un dany", "ample": 400, "moviment": null, "fotogrames": [[["scratch", 0.9, [100, 100, 40, 20]]], [], []], "persistents": 0, "fixos": 0},
+    {"nom": "dos fotogrames clars", "ample": 400, "moviment": [60, 0], "fotogrames": [[["scratch", 0.3, [100, 100, 40, 20]]], [["scratch", 0.2, [160, 100, 40, 20]]]], "persistents": 1, "fixos": 1},
+    {"nom": "dos fotogrames febles no basten", "ample": 400, "moviment": [60, 0], "fotogrames": [[["scratch", 0.2, [100, 100, 40, 20]]], [["scratch", 0.2, [160, 100, 40, 20]]]], "persistents": 0, "fixos": 0},
+    {"nom": "tres fotogrames febles", "ample": 400, "moviment": [60, 0], "fotogrames": [[["scratch", 0.2, [100, 100, 40, 20]]], [["scratch", 0.2, [160, 100, 40, 20]]], [["scratch", 0.2, [220, 100, 40, 20]]]], "persistents": 1, "fixos": 1},
+    {"nom": "un reflex es queda quiet mentre la peça es mou", "ample": 400, "moviment": [60, 0], "fotogrames": [[["scratch", 0.5, [100, 100, 40, 20]]], [["scratch", 0.5, [105, 100, 40, 20]]]], "persistents": 1, "fixos": 0},
+    {"nom": "si la peça no es mou no se sap", "ample": 400, "moviment": [4, 0], "fotogrames": [[["scratch", 0.5, [100, 100, 40, 20]]], [["scratch", 0.5, [100, 100, 40, 20]]]], "persistents": 1, "fixos": 1},
+    {"nom": "sense moviment mesurat es conserva", "ample": 400, "moviment": null, "fotogrames": [[["dent", 0.5, [100, 100, 40, 20]]], [["dent", 0.5, [105, 100, 40, 20]]]], "persistents": 1, "fixos": 1},
+    {"nom": "classes diferents no s'uneixen", "ample": 400, "moviment": null, "fotogrames": [[["dent", 0.5, [100, 100, 40, 20]]], [["scratch", 0.5, [100, 100, 40, 20]]]], "persistents": 0, "fixos": 0}
+  ],
+  "costat": [
+    {"peces": [["front-door", 100, 0], ["back-door", 300, 0]], "x": 0, "costat": "esquerre"},
+    {"peces": [["front-door", 300, 0], ["back-door", 100, 0]], "x": 0, "costat": "dret"},
+    {"peces": [["front-bumper", 100, 0], ["front-wheel", 350, 0]], "x": 90, "costat": "esquerre"},
+    {"peces": [["back-wheel", 100, 0], ["back-bumper", 300, 0]], "x": 0, "costat": "esquerre"},
+    {"peces": [["front-bumper", 200, 0], ["hood", 200, 0]], "x": 300, "costat": "esquerre"},
+    {"peces": [["back-bumper", 200, 0], ["trunk", 200, 0]], "x": 300, "costat": "dret"},
+    {"peces": [["mirror", 200, 0]], "x": 300, "costat": null}
+  ],
+  "zona": [
+    {"peces": [["front-door", 100, 20], ["back-door", 300, 4]], "costat": "dret", "classe": "scratch", "zona": "Porta davantera dreta", "tipus": "Ratllada"},
+    {"peces": [["back-bumper", 100, 25]], "costat": "dret", "classe": "crack", "zona": "Para-xocs posterior, costat dret", "tipus": "Esquerda"},
+    {"peces": [["hood", 100, 25]], "costat": "dret", "classe": "dent", "zona": "Capó", "tipus": "Cop"},
+    {"peces": [["front-wheel", 100, 25]], "costat": "dret", "classe": "scratch", "zona": "Llanta davantera dreta", "tipus": "Rascada"},
+    {"peces": [["fender", 100, 13]], "costat": null, "classe": "scratch", "zona": "Aleta davantera", "tipus": "Ratllada"},
+    {"peces": [["fender", 100, 12]], "costat": "dret", "classe": "scratch", "zona": null, "tipus": null}
+  ],
+  "fusio": [
+    {"nom": "una segona passada és el mateix dany", "entra": [["Capó", "Cop", 0.4, 1, 1, 2], ["Capó", "Cop", 0.6, 20, 20, 21]], "surt": [1]},
+    {"nom": "a prop en el temps són dos danys", "entra": [["Capó", "Cop", 0.4, 1, 1, 2], ["Capó", "Cop", 0.6, 4, 4, 5]], "surt": [0, 1]},
+    {"nom": "un altre tipus és un altre dany", "entra": [["Capó", "Cop", 0.4, 1, 1, 2], ["Capó", "Ratllada", 0.6, 20, 20, 21]], "surt": [0, 1]}
+  ],
+  "finestra": [
+    {"caixa": [100, 700, 40, 40], "mida": [464, 832], "finestra": [0, 484, 464, 348]},
+    {"caixa": [100, 0, 40, 40], "mida": [464, 832], "finestra": [0, 0, 464, 348]},
+    {"caixa": [100, 400, 40, 40], "mida": [464, 832], "finestra": [0, 246, 464, 348]}
+  ]
+}

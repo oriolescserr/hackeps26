@@ -12,6 +12,15 @@ Future<String> copiaFoto(String cami, String nom) async {
   return fitxer.path;
 }
 
+/// Desa uns bytes a files/fotos i torna el camí.
+Future<String> desaFoto(Uint8List bytes, String nom) async {
+  final dir = await getApplicationSupportDirectory();
+  final desti = Directory('${dir.path}/fotos')..createSync(recursive: true);
+  final fitxer = File('${desti.path}/$nom');
+  await fitxer.writeAsBytes(bytes);
+  return fitxer.path;
+}
+
 /// Esborra les fotos d'un vehicle: totes porten el seu id al nom.
 Future<void> esborraFotosVehicle(String vehicleId) async {
   try {

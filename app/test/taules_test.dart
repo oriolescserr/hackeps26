@@ -38,4 +38,14 @@ void main() {
     );
     expect(Taules.extres, equals(json['extres']));
   });
+
+  test('volta de 360°', () {
+    final danys = json['danys'] as Map;
+    expect(Taules.tipusDany, equals(danys['tipus']));
+    expect(Taules.tipusLlanta, equals(danys['tipus_llanta']));
+    expect(Taules.classesDany, equals(danys['classes']));
+    expect(Taules.pecesCotxe, equals(danys['peces']));
+    expect(Taules.zonesCotxe, equals(danys['zones']));
+    expect(Taules.llindarsDanys, equals(danys['llindars']));
+  });
 }

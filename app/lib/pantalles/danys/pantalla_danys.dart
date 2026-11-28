@@ -14,9 +14,10 @@ import '../../widgets/peu_accio.dart';
 import '../../widgets/rail_progres.dart';
 import '../../widgets/titol_pantalla.dart';
 import '../informe/pantalla_informe.dart';
+import 'controlador_volta.dart';
 
-/// Fotos manuals del que està malament al cotxe. Van a l'informe.
-/// El vídeo de 360° de la presentació encara no es llegeix.
+/// El que està malament al cotxe: el que troba el vídeo de 360° i el que s'afegeix
+/// a mà amb una foto. La llista que queda va a l'informe.
 class PantallaDanys extends StatefulWidget {
   const PantallaDanys({
     super.key,
@@ -39,8 +40,18 @@ class _PantallaDanysState extends State<PantallaDanys> {
   bool _ocupat = false;
   String? _error;
 
+  late final _volta = switch (widget.serveis.volta) {
+    final servei? => ControladorVolta(
+      vehicleId: widget.vehicle.id,
+      analitza: servei.analitza,
+      desaFoto: desaFoto,
+    ),
+    null => null,
+  };
+
   @override
   void dispose() {
+    _volta?.dispose();
     _on.dispose();
     _que.dispose();
     super.dispose();
@@ -53,6 +64,55 @@ class _PantallaDanysState extends State<PantallaDanys> {
       _fotoNova = foto.path;
       _error = null;
     });
+  }
+
+  /// Grava o tria la volta, la mira i posa a la llista el que hi troba.
+  Future<void> _mira(ControladorVolta volta, ImageSource font) async {
+    final hiEren = _vehicle.danys.where((d) => d.origen == 'detector').length;
+    if (hiEren > 0 && !await _confirmaSubstituir(hiEren)) return;
+    final video = await ImagePicker().pickVideo(
+      source: font,
+      maxDuration: const Duration(seconds: 90),
+    );
+    if (video == null || !mounted) return;
+    setState(() => _error = null);
+    final nous = await volta.mira(video.path);
+    if (font == ImageSource.camera) {
+      // La gravació és temporal: només en queden els fotogrames dels danys.
+      try {
+        await File(video.path).delete();
+      } on FileSystemException catch (e) {
+        debugPrint("No s'ha pogut esborrar la gravació: $e");
+      }
+    }
+    if (nous == null || !mounted) return;
+    await _desaDanys(substitueixVolta(_vehicle.danys, nous));
+  }
+
+  Future<bool> _confirmaSubstituir(int quants) async {
+    final si = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Un altre vídeo?'),
+        content: Text(
+          quants == 1
+              ? "Es traurà el dany que va trobar l'anterior. Els fets a mà es queden."
+              : "Es trauran els $quants danys que va trobar l'anterior. "
+                    'Els fets a mà es queden.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('DEIXAR-HO'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('CONTINUAR'),
+          ),
+        ],
+      ),
+    );
+    return si ?? false;
   }
 
   Future<void> _desa() async {
@@ -88,8 +148,10 @@ class _PantallaDanysState extends State<PantallaDanys> {
     }
   }
 
-  Future<void> _treu(int index) async {
-    final danys = [..._vehicle.danys]..removeAt(index);
+  Future<void> _treu(int index) =>
+      _desaDanys([..._vehicle.danys]..removeAt(index));
+
+  Future<void> _desaDanys(List<Dany> danys) async {
     setState(() => _ocupat = true);
     try {
       final vehicle = await widget.serveis.taller.desaVehicle(_ambDanys(danys));
@@ -126,13 +188,21 @@ class _PantallaDanysState extends State<PantallaDanys> {
                 const SizedBox(height: 18),
                 TitolPantalla('Cos del cotxe', matricula: _vehicle.matricula),
                 const Text(
-                  'Feu una foto de cada cosa que estigui malament. '
-                  "S'afegeix a l'informe. El vídeo de 360° vindrà després.",
+                  'Graveu la volta al cotxe o trieu un vídeo. Repasseu què hi '
+                  'surt, traieu el que no toqui i afegiu amb una foto el que falti.',
                   style: TextStyle(color: ColorsRodi.secundari),
                 ),
                 const SizedBox(height: 14),
+                if (_volta case final volta?) ...[
+                  _Volta(
+                    volta,
+                    ocupat: _ocupat,
+                    onVideo: (font) => _mira(volta, font),
+                  ),
+                  const SizedBox(height: 14),
+                ],
                 if (_vehicle.danys.isEmpty && pendent == null)
-                  const Text('Encara no hi ha cap foto.')
+                  const Text('Encara no hi ha cap dany.')
                 else
                   for (final (i, dany) in _vehicle.danys.indexed)
                     _FotoDesada(dany, onTreu: _ocupat ? null : () => _treu(i)),
@@ -197,20 +267,95 @@ class _PantallaDanysState extends State<PantallaDanys> {
               ],
             ),
           ),
-          PeuAccio(
-            text: 'VEURE INFORME',
-            icona: Icons.description,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) =>
-                    PantallaInforme(serveis: widget.serveis, vehicle: _vehicle),
-              ),
+          ListenableBuilder(
+            listenable: Listenable.merge([_volta]),
+            builder: (context, _) => PeuAccio(
+              text: 'VEURE INFORME',
+              icona: Icons.description,
+              onPressed: _volta?.mirant ?? false
+                  ? null
+                  : () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => PantallaInforme(
+                          serveis: widget.serveis,
+                          vehicle: _vehicle,
+                        ),
+                      ),
+                    ),
             ),
           ),
         ],
       ),
     );
   }
+}
+
+/// Gravar la volta o triar-la de la galeria, i el progrés mentre es mira.
+class _Volta extends StatelessWidget {
+  const _Volta(this.volta, {required this.ocupat, required this.onVideo});
+
+  final ControladorVolta volta;
+  final bool ocupat;
+  final ValueChanged<ImageSource> onVideo;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: volta,
+    builder: (context, _) {
+      if (volta.mirant) {
+        final p = volta.progres;
+        return Row(
+          spacing: 16,
+          children: [
+            SizedBox.square(
+              dimension: 48,
+              child: CircularProgressIndicator(
+                value: p == null ? null : p.fets / p.total,
+                strokeWidth: 6,
+                color: ColorsRodi.groc,
+                backgroundColor: ColorsRodi.linia,
+              ),
+            ),
+            Expanded(
+              child: Text(
+                p == null
+                    ? 'Preparant el vídeo…'
+                    : '${p.fets} de ${p.total} fotogrames',
+              ),
+            ),
+            TextButton(
+              onPressed: volta.cancella,
+              child: const Text('CANCEL·LAR'),
+            ),
+          ],
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: ocupat ? null : () => onVideo(ImageSource.camera),
+                  icon: const Icon(Icons.videocam),
+                  label: const Text('GRAVAR LA VOLTA'),
+                ),
+              ),
+              IconButton.outlined(
+                tooltip: 'Triar un vídeo de la galeria',
+                onPressed: ocupat ? null : () => onVideo(ImageSource.gallery),
+                icon: const Icon(Icons.video_library),
+              ),
+            ],
+          ),
+          if (volta.missatge case final text?) Text(text),
+        ],
+      );
+    },
+  );
 }
 
 class _FotoDesada extends StatelessWidget {
@@ -259,7 +404,7 @@ class _FotoDesada extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: 'Treure aquesta foto',
+                tooltip: 'Treure aquest dany',
                 onPressed: onTreu,
                 icon: const Icon(Icons.close),
               ),
