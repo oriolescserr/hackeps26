@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../app.dart';
-import '../contracte/model.dart';
-import '../core/format.dart';
-import '../core/progres.dart';
-import '../core/tema.dart';
-import '../dades/client_taller.dart';
-import '../widgets/barra_rodi.dart';
-import '../widgets/peu_accio.dart';
-import '../widgets/rail_progres.dart';
-import 'danys/pantalla_danys.dart';
-import 'roda/pantalla_roda.dart';
+import '../../app.dart';
+import '../../contracte/model.dart';
+import '../../core/format.dart';
+import '../../core/progres.dart';
+import '../../core/tema.dart';
+import '../../dades/client_taller.dart';
+import '../../widgets/barra_rodi.dart';
+import '../../widgets/peu_accio.dart';
+import '../../widgets/rail_progres.dart';
+import '../danys/pantalla_danys.dart';
+import '../roda/pantalla_roda.dart';
 
 /// Les quatre rodes, cadascuna amb el flanc i el dibuix.
 class PantallaVehicle extends StatefulWidget {

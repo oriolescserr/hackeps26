@@ -12,7 +12,7 @@ import '../../dades/client_taller.dart';
 import '../../widgets/barra_rodi.dart';
 import '../../widgets/peu_accio.dart';
 import '../../widgets/rail_progres.dart';
-import '../informe.dart';
+import '../informe/pantalla_informe.dart';
 
 /// Fotos manuals del que està malament al cotxe. Van a l'informe.
 /// El vídeo de 360° de la presentació encara no es llegeix.

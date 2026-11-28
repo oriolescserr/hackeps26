@@ -11,11 +11,11 @@ lib/
 ├── dades/                 client_taller.dart: parla amb l'ordinador del taller
 ├── core/                  configuració, tema de Rodi i format de números
 ├── widgets/               peces de pantalla reutilitzables
-└── pantalles/             una carpeta o fitxer per pantalla
-    ├── inici.dart         matrícula i connexió
-    ├── vehicle.dart       el cotxe des de dalt, amb les quatre rodes
+└── pantalles/             una carpeta per pantalla
+    ├── inici/             matrícula i connexió
+    ├── vehicle/           el cotxe des de dalt, amb les quatre rodes
     ├── roda/              foto del flanc i profunditats d'una roda
-    └── informe.dart       l'informe per al client
+    └── informe/           l'informe per al client
 ```
 
 - **Lògica fora dels widgets.** Si una pantalla fa alguna cosa més que ensenyar dades, la lògica va a un controlador (`ChangeNotifier`), com `pantalles/roda/controlador_roda.dart`, i es prova sense càmera ni xarxa.

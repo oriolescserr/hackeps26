@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../app.dart';
-import '../contracte/model.dart';
-import '../core/progres.dart';
-import '../core/salutacio.dart';
-import '../core/tema.dart';
-import '../dades/client_taller.dart';
-import '../widgets/barra_rodi.dart';
-import 'vehicle.dart';
+import '../../app.dart';
+import '../../contracte/model.dart';
+import '../../core/progres.dart';
+import '../../core/salutacio.dart';
+import '../../core/tema.dart';
+import '../../dades/client_taller.dart';
+import '../../widgets/barra_rodi.dart';
+import '../vehicle/pantalla_vehicle.dart';
 
 /// Primera pantalla: matrícula i connexió amb l'ordinador del taller.
 class PantallaInici extends StatefulWidget {

@@ -5,7 +5,7 @@ import 'core/tema.dart';
 import 'dades/client_taller.dart';
 import 'flanc/lector_text.dart';
 import 'flanc/preparador_imatge.dart';
-import 'pantalles/inici.dart';
+import 'pantalles/inici/pantalla_inici.dart';
 
 /// Tot el que les pantalles necessiten de fora. Es crea un cop a main.dart i es
 /// passa per constructor: als tests s'hi posen versions falses.

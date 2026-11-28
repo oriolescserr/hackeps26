@@ -7,7 +7,7 @@ import 'package:rodi_vision/core/tema.dart';
 import 'package:rodi_vision/dades/taller_local.dart';
 import 'package:rodi_vision/flanc/lector_text.dart';
 import 'package:rodi_vision/flanc/preparador_imatge.dart';
-import 'package:rodi_vision/pantalles/inici.dart';
+import 'package:rodi_vision/pantalles/inici/pantalla_inici.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _LectorFals implements LectorText {

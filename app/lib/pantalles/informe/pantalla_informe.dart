@@ -2,14 +2,14 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
-import '../app.dart';
-import '../contracte/model.dart';
-import '../core/format.dart';
-import '../core/progres.dart';
-import '../core/tema.dart';
-import '../widgets/barra_rodi.dart';
-import '../widgets/rail_progres.dart';
-import '../widgets/xip_estat.dart';
+import '../../app.dart';
+import '../../contracte/model.dart';
+import '../../core/format.dart';
+import '../../core/progres.dart';
+import '../../core/tema.dart';
+import '../../widgets/barra_rodi.dart';
+import '../../widgets/rail_progres.dart';
+import '../../widgets/xip_estat.dart';
 
 /// L'informe per al client. El calcula el servidor: és el mateix que surt a la
 /// pàgina del taller. Sense servidor, el calcula el mòbil amb les mateixes regles.
