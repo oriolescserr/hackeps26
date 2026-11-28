@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/progres.dart';
 import '../core/tema.dart';
+import 'icona_roda.dart';
 
 /// El camí de cercles de la revisió, sota la barra. Només informa: no s'hi navega.
 class RailProgres extends StatelessWidget {
@@ -73,11 +74,7 @@ class _Node extends StatelessWidget {
                   color: fons,
                   border: Border.all(color: vora, width: 2),
                 ),
-                child: Icon(
-                  fet && !actual ? Icons.check_rounded : _icona,
-                  size: RailProgres._icona,
-                  color: tracIcona,
-                ),
+                child: Center(child: _dibuix(fet && !actual, tracIcona)),
               ),
               Expanded(child: _connector(pas == Pas.values.last ? null : pas)),
             ],
@@ -111,10 +108,18 @@ class _Node extends StatelessWidget {
               : ColorsRodi.linia,
         );
 
-  IconData get _icona => switch (pas) {
-    Pas.matricula => Icons.pin,
-    Pas.rodes => Icons.trip_origin,
-    Pas.danys => Icons.photo_camera_outlined,
-    Pas.informe => Icons.description_outlined,
-  };
+  /// La marca de fet o, si no, la icona del pas.
+  Widget _dibuix(bool marca, Color color) {
+    if (!marca && pas == Pas.rodes) {
+      return IconaRoda(color: color, size: RailProgres._icona);
+    }
+    final icona = marca
+        ? Icons.check_rounded
+        : switch (pas) {
+            Pas.matricula => Icons.pin,
+            Pas.informe => Icons.description_outlined,
+            _ => Icons.photo_camera_outlined,
+          };
+    return Icon(icona, size: RailProgres._icona, color: color);
+  }
 }

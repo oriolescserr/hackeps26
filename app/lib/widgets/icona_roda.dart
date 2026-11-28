@@ -1,0 +1,61 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+/// Una roda de cotxe vista de cara: pneumàtic amb dibuix i llanta de cinc radis.
+/// Es fa servir com una `Icon`, que no en té cap que ho sembli.
+class IconaRoda extends StatelessWidget {
+  const IconaRoda({super.key, required this.color, this.size = 24});
+
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: _PintaRoda(color));
+}
+
+class _PintaRoda extends CustomPainter {
+  const _PintaRoda(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Es dibuixa en una graella de 24 amb l'origen al centre.
+    canvas.scale(size.width / 24, size.height / 24);
+    canvas.translate(12, 12);
+    final ple = Paint()..color = color;
+    Paint trac(double gruix) => Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = gruix;
+
+    Path cercle(double radi) =>
+        Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: radi));
+
+    var goma = Path.combine(
+      PathOperation.difference,
+      cercle(11.6),
+      cercle(7.8),
+    );
+    // Els solcs del dibuix, que mosseguen la vora de fora.
+    final solc = Path()..addRect(const Rect.fromLTRB(-0.6, -12, 0.6, -9.8));
+    for (var i = 0; i < 12; i++) {
+      final gir = Matrix4.rotationZ(i * pi / 6).storage;
+      goma = Path.combine(PathOperation.difference, goma, solc.transform(gir));
+    }
+    canvas.drawPath(goma, ple);
+
+    // La llanta: cèrcol, cinc radis i el centre.
+    canvas.drawCircle(Offset.zero, 5.6, trac(1.4));
+    for (var i = 0; i < 5; i++) {
+      final a = i * 2 * pi / 5 - pi / 2;
+      canvas.drawLine(Offset.zero, Offset(cos(a), sin(a)) * 5.4, trac(1.7));
+    }
+    canvas.drawCircle(Offset.zero, 2.1, ple);
+  }
+
+  @override
+  bool shouldRepaint(_PintaRoda anterior) => anterior.color != color;
+}

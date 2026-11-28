@@ -9,10 +9,11 @@ import '../../dades/taller.dart';
 import '../../widgets/barra_rodi.dart';
 import '../../widgets/peu_accio.dart';
 import '../../widgets/rail_progres.dart';
+import '../../widgets/xip_estat.dart';
 import '../danys/pantalla_danys.dart';
 import '../roda/pantalla_roda.dart';
 
-/// Les quatre rodes, cadascuna amb el flanc i el dibuix.
+/// Les quatre rodes col·locades com al cotxe: què falta i què ja està fet.
 class PantallaVehicle extends StatefulWidget {
   const PantallaVehicle({
     super.key,
@@ -31,7 +32,7 @@ class _PantallaVehicleState extends State<PantallaVehicle> {
   late Vehicle _vehicle = widget.vehicle;
   String? _error;
 
-  /// Torna a llegir el vehicle: un altre mòbil pot haver desat rodes.
+  /// Torna a llegir el vehicle després de fer una roda o els danys.
   Future<void> _recarrega() async {
     try {
       final vehicle = await widget.serveis.taller.vehicle(_vehicle.id);
@@ -74,10 +75,33 @@ class _PantallaVehicleState extends State<PantallaVehicle> {
 
   @override
   Widget build(BuildContext context) {
-    Widget roda(Posicio p) => _Roda(
-      posicio: p,
-      pneumatic: _vehicle.pneumatics[p],
-      onObre: (profunditat) => _obreRoda(p, profunditat: profunditat),
+    Widget roda(Posicio p) => Expanded(
+      child: _Roda(
+        posicio: p,
+        pneumatic: _vehicle.pneumatics[p],
+        onObre: (profunditat) => _obreRoda(p, profunditat: profunditat),
+      ),
+    );
+    Widget eix(String nom, Posicio esquerra, Posicio dreta) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 24, bottom: 8),
+          child: Text(
+            nom,
+            style: const TextStyle(
+              color: ColorsRodi.secundari,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+            ),
+          ),
+        ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [roda(esquerra), const SizedBox(width: 12), roda(dreta)],
+        ),
+      ],
     );
     return Scaffold(
       appBar: const BarraRodi(),
@@ -89,60 +113,27 @@ class _PantallaVehicleState extends State<PantallaVehicle> {
             child: RefreshIndicator(
               color: ColorsRodi.tinta,
               onRefresh: _recarrega,
-              child: LayoutBuilder(
-                builder: (context, caixa) => ListView(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-                  children: [
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
+                children: [
+                  Text(
+                    formataMatricula(_vehicle.matricula),
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                  eix('DAVANT', Posicio.de, Posicio.dd),
+                  eix('DARRERE', Posicio.pe, Posicio.pd),
+                  if (_error case final error?) ...[
+                    const SizedBox(height: 12),
                     Text(
-                      formataMatricula(_vehicle.matricula),
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        height: 1.1,
-                        letterSpacing: 1,
-                      ),
+                      error,
+                      style: TextStyle(color: aspecte(Estat.illegal).text),
                     ),
-                    const Text(
-                      'Toqueu el flanc o el dibuix de cada roda.',
-                      style: TextStyle(color: ColorsRodi.secundari),
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      height: (caixa.maxHeight - 72).clamp(340.0, 560.0),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              children: [
-                                Expanded(child: roda(Posicio.de)),
-                                const SizedBox(height: 10),
-                                Expanded(child: roda(Posicio.pe)),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              children: [
-                                Expanded(child: roda(Posicio.dd)),
-                                const SizedBox(height: 10),
-                                Expanded(child: roda(Posicio.pd)),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (_error case final error?) ...[
-                      const SizedBox(height: 12),
-                      Text(
-                        error,
-                        style: TextStyle(color: aspecte(Estat.illegal).text),
-                      ),
-                    ],
                   ],
-                ),
+                ],
               ),
             ),
           ),
@@ -157,7 +148,7 @@ class _PantallaVehicleState extends State<PantallaVehicle> {
   }
 }
 
-/// Una roda del cotxe: el lloc, i dos botons grans (flanc i dibuix).
+/// Una roda del cotxe: el costat i les dues feines, una sota l'altra.
 class _Roda extends StatelessWidget {
   const _Roda({
     required this.posicio,
@@ -171,55 +162,51 @@ class _Roda extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final flancFet = pneumatic?.flanc?.mida != null;
+    final mida = pneumatic?.flanc?.mida;
     final mm = pneumatic?.profunditatMm?.minima;
-    final dibuixFet = mm != null;
-    final (sobre, sota) = switch (posicio) {
-      Posicio.de => ('Davant', 'esquerre'),
-      Posicio.dd => ('Davant', 'dreta'),
-      Posicio.pe => ('Darrere', 'esquerre'),
-      Posicio.pd => ('Darrere', 'dreta'),
+    final feta = mida != null && mm != null;
+    final costat = switch (posicio) {
+      Posicio.de || Posicio.pe => 'Esquerra',
+      Posicio.dd || Posicio.pd => 'Dreta',
     };
-    final vora = flancFet && dibuixFet
-        ? ColorsRodi.groc
-        : (flancFet || dibuixFet ? ColorsRodi.tinta : ColorsRodi.linia);
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
-        side: BorderSide(color: vora, width: flancFet && dibuixFet ? 3 : 1.5),
+        side: BorderSide(
+          color: feta ? ColorsRodi.groc : ColorsRodi.linia,
+          width: feta ? 3 : 1,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
             child: Text(
-              '$sobre\n$sota',
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                height: 1.05,
-              ),
+              costat,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
             ),
           ),
-          Expanded(
-            child: _Part(
-              nom: 'Flanc',
-              fet: flancFet,
-              detall: flancFet ? 'Fet' : 'Falta',
-              onTap: () => onObre(false),
-            ),
+          _Feina(
+            icona: Icons.photo_camera_outlined,
+            nom: 'Flanc',
+            resultat: mida?.toString(),
+            onTap: () => onObre(false),
           ),
-          const Divider(height: 1, color: ColorsRodi.linia),
-          Expanded(
-            child: _Part(
-              nom: 'Dibuix',
-              fet: dibuixFet,
-              detall: mm == null ? 'Falta' : '${formataMm(mm)} mm',
-              onTap: () => onObre(true),
-            ),
+          const Divider(
+            height: 1,
+            indent: 14,
+            endIndent: 14,
+            color: ColorsRodi.linia,
+          ),
+          _Feina(
+            icona: Icons.straighten,
+            nom: 'Dibuix',
+            resultat: mm == null ? null : '${formataMm(mm)} mm',
+            estat: mm == null ? null : estatDeProfunditat(mm),
+            onTap: () => onObre(true),
           ),
         ],
       ),
@@ -227,60 +214,74 @@ class _Roda extends StatelessWidget {
   }
 }
 
-class _Part extends StatelessWidget {
-  const _Part({
+/// Una feina d'una roda. Per fer: la icona i el nom. Feta: marca groga i el
+/// resultat. Tocant-la s'obre en tots dos casos.
+class _Feina extends StatelessWidget {
+  const _Feina({
+    required this.icona,
     required this.nom,
-    required this.fet,
-    required this.detall,
+    required this.resultat,
     required this.onTap,
+    this.estat,
   });
 
+  final IconData icona;
   final String nom;
-  final bool fet;
-  final String detall;
+  final String? resultat;
+  final Estat? estat;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final color = fet ? ColorsRodi.tinta : ColorsRodi.secundari;
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(
-          children: [
-            Icon(
-              fet ? Icons.check_circle : Icons.radio_button_unchecked,
-              size: 26,
-              color: fet ? ColorsRodi.tinta : ColorsRodi.apagat,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    nom,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      height: 1.1,
-                    ),
+    final fet = resultat != null;
+    return Semantics(
+      button: true,
+      label: fet ? '$nom fet' : '$nom per fer',
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 76),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 18,
+                  backgroundColor: fet ? ColorsRodi.groc : ColorsRodi.fons,
+                  foregroundColor: ColorsRodi.tinta,
+                  child: Icon(fet ? Icons.check_rounded : icona, size: 20),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          resultat ?? nom,
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                      if (estat case final estat?)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: XipEstat(estat),
+                          ),
+                        ),
+                    ],
                   ),
-                  Text(
-                    detall,
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
