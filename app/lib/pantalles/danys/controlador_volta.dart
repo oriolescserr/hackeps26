@@ -13,18 +13,23 @@ typedef AnalitzaVolta = Future<ResultatVolta?> Function(
 /// Desa la foto d'un dany al mòbil i torna on ha quedat.
 typedef DesaFoto = Future<String> Function(Uint8List jpeg, String nom);
 
-/// La volta de 360° d'un vehicle: el progrés i els danys que en surten.
+/// La volta de 360° d'un vehicle: el progrés i els danys que en surten. Viu més que
+/// la pantalla, perquè es pugui anar a fer les rodes mentre es mira el vídeo.
 class ControladorVolta extends ChangeNotifier {
   ControladorVolta({
     required this.vehicleId,
     required this.analitza,
     required this.desaFoto,
+    required this.desa,
     DateTime Function()? ara,
   }) : _ara = ara ?? DateTime.now;
 
   final String vehicleId;
   final AnalitzaVolta analitza;
   final DesaFoto desaFoto;
+
+  /// Posa els danys al vehicle: es fa encara que s'hagi sortit de la pantalla.
+  final Future<void> Function(List<Dany> nous) desa;
   final DateTime Function() _ara;
 
   ({int fets, int total})? _progres;
@@ -70,6 +75,7 @@ class ControladorVolta extends ChangeNotifier {
           ),
         );
       }
+      await desa(danys);
       if (danys.isEmpty) _missatge = 'El vídeo no ha trobat cap dany.';
       return danys;
     } on Object catch (e) {

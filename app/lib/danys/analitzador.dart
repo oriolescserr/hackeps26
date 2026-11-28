@@ -132,7 +132,9 @@ Future<ResultatVolta?> analitzaVolta(
       if (aqui == null) continue;
       final (f, peces) = aqui;
       final peca = pecaDelDany(peces);
-      if (peca == null) continue;
+      if (peca == null || !esPossible(r.classe, peca.nom, caixa, amplada)) {
+        continue;
+      }
       final x = caixa.centre.$1;
       var lloc = costat(peces, x);
       for (var d = 1; d <= salt && lloc == null; d++) {

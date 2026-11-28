@@ -85,6 +85,16 @@ void main() {
     });
   }
 
+  for (final (i, c) in de('possible').indexed) {
+    test('possible $i', () {
+      final caixa = Caixa(0, 0, (c['ample'] as num) * 100.0, 10);
+      expect(
+        esPossible(c['classe'] as String, c['peca'] as String, caixa, 100),
+        c['possible'],
+      );
+    });
+  }
+
   for (final c in de('fusio')) {
     test('fusió: ${c['nom']}', () {
       final entra = [

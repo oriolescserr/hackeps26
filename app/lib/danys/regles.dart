@@ -74,7 +74,11 @@ typedef Moviment = Punt2? Function(int de, int a, Caixa caixa);
 /// La confiança mínima de la classe. Null si no és un dany de la carrosseria.
 double? llindarClasse(String classe) {
   if (!Taules.tipusDany.containsKey(classe)) return null;
-  return llindarDany(classe == 'broken_lamp' ? 'confianca_llum' : 'confianca');
+  return llindarDany(switch (classe) {
+    'broken_lamp' => 'confianca_llum',
+    'shattered_glass' => 'confianca_vidre',
+    _ => 'confianca',
+  });
 }
 
 /// Dos quadrats del costat curt, un a cada punta.
@@ -256,6 +260,27 @@ Peca? pecaDelDany(List<Peca> peces) {
   }
   return millor;
 }
+
+const _vidres = {
+  'windshield',
+  'back-windshield',
+  'front-window',
+  'back-window',
+};
+const _llums = {'headlight', 'tail-light'};
+const _senseXapa = {..._vidres, ..._llums, 'grille', 'license-plate'};
+
+/// Cada dany només pot ser on toca: un vidre es trenca, la xapa es ratlla.
+///
+/// Una caixa gairebé tan ampla com el fotograma no diu on és res, llevat d'un vidre.
+bool esPossible(String classe, String peca, Caixa caixa, double ample) =>
+    switch (classe) {
+      'shattered_glass' => _vidres.contains(peca),
+      'broken_lamp' => _llums.contains(peca),
+      _ =>
+        !_senseXapa.contains(peca) &&
+            caixa.w <= llindarDany('amplada_maxima') * ample,
+    };
 
 String nomZonaDany(String peca, String? costat) {
   final [nom, forma] = Taules.zonesCotxe[peca]!;

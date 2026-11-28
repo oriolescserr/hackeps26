@@ -87,7 +87,9 @@ def llindar(classe: str) -> float | None:
     """La confiança mínima de la classe. None si no és un dany de la carrosseria."""
     if classe not in _T["tipus"]:
         return None
-    return L["confianca_llum"] if classe == "broken_lamp" else L["confianca"]
+    if classe == "broken_lamp":
+        return L["confianca_llum"]
+    return L["confianca_vidre"] if classe == "shattered_glass" else L["confianca"]
 
 
 def passades(w: int, h: int) -> list[tuple[int, int, int, int]]:
@@ -221,6 +223,23 @@ def peca_del_dany(peces: list[Peca]) -> Peca | None:
     """La peça que cobreix més graella, si en cobreix com a mínim la meitat."""
     bones = [p for p in peces if p.punts >= 13]
     return max(bones, key=lambda p: (p.punts, p.confianca)) if bones else None
+
+
+_VIDRES = {"windshield", "back-windshield", "front-window", "back-window"}
+_LLUMS = {"headlight", "tail-light"}
+_SENSE_XAPA = _VIDRES | _LLUMS | {"grille", "license-plate"}
+
+
+def es_possible(classe: str, peca: str, caixa: Caixa, ample: float) -> bool:
+    """Cada dany només pot ser on toca: un vidre es trenca, la xapa es ratlla.
+
+    Una caixa gairebé tan ampla com el fotograma no diu on és res, llevat d'un vidre.
+    """
+    if classe == "shattered_glass":
+        return peca in _VIDRES
+    if classe == "broken_lamp":
+        return peca in _LLUMS
+    return peca not in _SENSE_XAPA and caixa.w <= L["amplada_maxima"] * ample
 
 
 def nom_zona(peca: str, costat: str | None) -> str:

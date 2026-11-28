@@ -83,9 +83,10 @@ def analitza(video: Path) -> tuple[list[Dany], Recompte]:
     for rastre, v in candidats:
         aqui = peces.llegeix(imatges[v.fotograma], v.deteccio.caixa)
         peca = r.peca_del_dany(aqui)
-        if peca is None:
+        caixa = v.deteccio.caixa
+        if peca is None or not r.es_possible(rastre.classe, peca.nom, caixa, ample):
             continue
-        x = v.deteccio.caixa.centre[0]
+        x = caixa.centre[0]
         costat = r.costat(aqui, x)
         for d in range(1, salt + 1):
             for i in (v.fotograma - d, v.fotograma + d):

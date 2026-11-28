@@ -46,6 +46,12 @@ def test_zona(cas):
         assert r.nom_tipus(cas["classe"], peca.nom) == cas["tipus"]
 
 
+@pytest.mark.parametrize("cas", CASOS["possible"])
+def test_possible(cas):
+    caixa = r.Caixa(0, 0, cas["ample"] * 100, 10)
+    assert r.es_possible(cas["classe"], cas["peca"], caixa, 100) is cas["possible"]
+
+
 @pytest.mark.parametrize("cas", CASOS["fusio"], ids=lambda c: c["nom"])
 def test_fusio(cas):
     entra = [r.Troballa(*t) for t in cas["entra"]]

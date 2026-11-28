@@ -116,6 +116,21 @@ class Taller {
     );
   }
 
+  /// Desa els danys sense tocar les rodes.
+  Future<Vehicle> desaDanys(String vehicleId, List<Dany> danys) async {
+    final v = await vehicle(vehicleId);
+    return desaVehicle(
+      Vehicle(
+        id: v.id,
+        matricula: v.matricula,
+        creat: v.creat,
+        actualitzat: v.actualitzat,
+        pneumatics: v.pneumatics,
+        danys: danys,
+      ),
+    );
+  }
+
   Future<Informe> informe(String vehicleId) async =>
       generaInforme(await vehicle(vehicleId));
 }

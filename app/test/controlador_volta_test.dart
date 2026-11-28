@@ -18,10 +18,13 @@ final _trobat = DanyTrobat(
   Uint8List(3),
 );
 
+final _desats = <List<Dany>>[];
+
 ControladorVolta _controlador(AnalitzaVolta analitza, [List<String>? fotos]) =>
     ControladorVolta(
       vehicleId: 'v1',
       analitza: analitza,
+      desa: (nous) async => _desats.add(nous),
       desaFoto: (_, nom) async {
         fotos?.add(nom);
         return '/fotos/$nom';
@@ -30,6 +33,8 @@ ControladorVolta _controlador(AnalitzaVolta analitza, [List<String>? fotos]) =>
     );
 
 void main() {
+  setUp(_desats.clear);
+
   test('cada troballa és un dany del detector amb la seva foto', () async {
     final progressos = <String>[];
     final c = _controlador((_, {progres, cancellat}) async {
@@ -42,6 +47,9 @@ void main() {
       if (p != null) progressos.add('${p.fets}/${p.total}');
     });
     final [dany] = (await c.mira('v.mp4'))!;
+    expect(_desats, [
+      [dany],
+    ]);
     expect(dany.origen, 'detector');
     expect((dany.zona, dany.tipus, dany.confianca), ('Capó', 'Cop', 0.512));
     expect(dany.foto, '/fotos/dany_v1_volta_01_7.jpg');
@@ -67,6 +75,7 @@ void main() {
     }, fotos);
     expect(await c.mira('v.mp4'), isNull);
     expect(fotos, isEmpty);
+    expect(_desats, isEmpty);
     expect(c.mirant, isFalse);
   });
 
@@ -80,6 +89,7 @@ void main() {
     }, fotos);
     expect(await c.mira('v.mp4'), isNull);
     expect(fotos, isEmpty);
+    expect(_desats, isEmpty);
   });
 
   test('un vídeo que no es pot llegir dona un missatge', () async {

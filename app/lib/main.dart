@@ -6,20 +6,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
 import 'dades/arxiu_fotos.dart';
 import 'dades/taller.dart';
-import 'danys/servei_volta.dart';
 import 'flanc/lector_text.dart';
 import 'flanc/preparador_imatge.dart';
+import 'pantalles/danys/voltes.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final taller = Taller(
+    await SharedPreferences.getInstance(),
+    esborraFotos: esborraFotosVehicle,
+  );
   final serveis = Serveis(
-    taller: Taller(
-      await SharedPreferences.getInstance(),
-      esborraFotos: esborraFotosVehicle,
-    ),
+    taller: taller,
     lector: LectorTextMlKit(),
     preparador: PreparadorImatgeReal(),
-    volta: Platform.isAndroid ? ServeiVolta() : null,
+    voltes: Platform.isAndroid ? Voltes(taller) : null,
   );
   runApp(RodiApp(serveis: serveis));
 }

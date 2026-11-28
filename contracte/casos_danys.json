@@ -33,6 +33,17 @@
     {"peces": [["fender", 100, 13]], "costat": null, "classe": "scratch", "zona": "Aleta davantera", "tipus": "Ratllada"},
     {"peces": [["fender", 100, 12]], "costat": "dret", "classe": "scratch", "zona": null, "tipus": null}
   ],
+  "possible": [
+    {"classe": "scratch", "peca": "front-door", "ample": 0.2, "possible": true},
+    {"classe": "scratch", "peca": "front-door", "ample": 0.7, "possible": false},
+    {"classe": "scratch", "peca": "windshield", "ample": 0.2, "possible": false},
+    {"classe": "dent", "peca": "headlight", "ample": 0.2, "possible": false},
+    {"classe": "crack", "peca": "grille", "ample": 0.2, "possible": false},
+    {"classe": "shattered_glass", "peca": "windshield", "ample": 0.9, "possible": true},
+    {"classe": "shattered_glass", "peca": "hood", "ample": 0.2, "possible": false},
+    {"classe": "broken_lamp", "peca": "tail-light", "ample": 0.2, "possible": true},
+    {"classe": "broken_lamp", "peca": "fender", "ample": 0.2, "possible": false}
+  ],
   "fusio": [
     {"nom": "una segona passada és el mateix dany", "entra": [["Capó", "Cop", 0.4, 1, 1, 2], ["Capó", "Cop", 0.6, 20, 20, 21]], "surt": [1]},
     {"nom": "a prop en el temps són dos danys", "entra": [["Capó", "Cop", 0.4, 1, 1, 2], ["Capó", "Cop", 0.6, 4, 4, 5]], "surt": [0, 1]},

@@ -443,6 +443,8 @@ abstract final class Taules {
     'fotogrames_per_segon': 2,
     'confianca': 0.1,
     'confianca_llum': 0.6,
+    'confianca_vidre': 0.9,
+    'amplada_maxima': 0.6,
     'confianca_forta': 0.25,
     'confianca_peca': 0.25,
     'iou': 0.45,

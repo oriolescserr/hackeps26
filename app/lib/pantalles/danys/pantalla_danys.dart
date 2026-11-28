@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -40,18 +41,36 @@ class _PantallaDanysState extends State<PantallaDanys> {
   bool _ocupat = false;
   String? _error;
 
-  late final _volta = switch (widget.serveis.volta) {
-    final servei? => ControladorVolta(
-      vehicleId: widget.vehicle.id,
-      analitza: servei.analitza,
-      desaFoto: desaFoto,
-    ),
-    null => null,
-  };
+  late final _volta = widget.serveis.voltes?.de(widget.vehicle.id);
+  bool _miraven = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _miraven = _volta?.mirant ?? false;
+    _volta?.addListener(_haCanviatLaVolta);
+    // El vídeo pot haver acabat després que ens passessin el vehicle.
+    unawaited(_recarrega());
+  }
+
+  void _haCanviatLaVolta() {
+    final mira = _volta!.mirant;
+    if (_miraven && !mira) unawaited(_recarrega());
+    _miraven = mira;
+  }
+
+  Future<void> _recarrega() async {
+    try {
+      final v = await widget.serveis.taller.vehicle(widget.vehicle.id);
+      if (mounted) setState(() => _vehicle = v);
+    } on ErrorTaller {
+      // Encara no s'ha desat mai: val el que ens han passat.
+    }
+  }
 
   @override
   void dispose() {
-    _volta?.dispose();
+    _volta?.removeListener(_haCanviatLaVolta);
     _on.dispose();
     _que.dispose();
     super.dispose();
@@ -68,6 +87,13 @@ class _PantallaDanysState extends State<PantallaDanys> {
 
   /// Grava o tria la volta, la mira i posa a la llista el que hi troba.
   Future<void> _mira(ControladorVolta volta, ImageSource font) async {
+    if (widget.serveis.voltes!.ocupadaPerUnAltre(widget.vehicle.id)) {
+      setState(
+        () =>
+            _error = "Encara es mira el vídeo d'un altre vehicle. Espereu-vos.",
+      );
+      return;
+    }
     final hiEren = _vehicle.danys.where((d) => d.origen == 'detector').length;
     if (hiEren > 0 && !await _confirmaSubstituir(hiEren)) return;
     final video = await ImagePicker().pickVideo(
@@ -76,7 +102,7 @@ class _PantallaDanysState extends State<PantallaDanys> {
     );
     if (video == null || !mounted) return;
     setState(() => _error = null);
-    final nous = await volta.mira(video.path);
+    await volta.mira(video.path);
     if (font == ImageSource.camera) {
       // La gravació és temporal: només en queden els fotogrames dels danys.
       try {
@@ -85,8 +111,6 @@ class _PantallaDanysState extends State<PantallaDanys> {
         debugPrint("No s'ha pogut esborrar la gravació: $e");
       }
     }
-    if (nous == null || !mounted) return;
-    await _desaDanys(substitueixVolta(_vehicle.danys, nous));
   }
 
   Future<bool> _confirmaSubstituir(int quants) async {
@@ -320,7 +344,8 @@ class _Volta extends StatelessWidget {
               child: Text(
                 p == null
                     ? 'Preparant el vídeo…'
-                    : '${p.fets} de ${p.total} fotogrames',
+                    : '${p.fets} de ${p.total} fotogrames. Mentrestant podeu '
+                          'fer les rodes.',
               ),
             ),
             TextButton(
