@@ -116,8 +116,7 @@ const _provincies = {
   'ZA',
 };
 
-const errorMatricula =
-    'La matrícula no és vàlida. Ha de ser 1234 BCD, o l\'antiga B 1234 CD.';
+const errorMatricula = 'Matrícula no vàlida';
 
 /// Posa els espais mentre s'escriu: `1234 BCD` o `B 1234 CD`.
 String formataMatricula(String text) {

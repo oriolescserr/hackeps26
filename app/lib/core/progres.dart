@@ -4,7 +4,7 @@ import '../contracte/model.dart';
 enum Pas {
   matricula('Matrícula'),
   rodes('Les quatre rodes'),
-  danys('Coses del cotxe'),
+  danys('Danys'),
   informe('Informe');
 
   const Pas(this.nom);
@@ -15,12 +15,18 @@ enum Pas {
 
 typedef Progres = ({Set<Pas> fets, Pas actual});
 
-/// Una roda és feta quan té alguna dada útil: la mida o la profunditat.
+/// Una roda és feta del tot quan té la mida del flanc i el dibuix.
 bool rodaFeta(Pneumatic? pneumatic) =>
-    pneumatic?.flanc?.mida != null || pneumatic?.profunditatMm?.minima != null;
+    pneumatic?.flanc?.mida != null && pneumatic?.profunditatMm?.minima != null;
 
 bool rodesFetes(Vehicle vehicle) =>
     Posicio.values.every((p) => rodaFeta(vehicle.pneumatics[p]));
+
+/// S'ha passat de llarg de les rodes sense acabar-les.
+bool pasSaltat(Pas pas, Progres progres) =>
+    pas == Pas.rodes &&
+    !progres.fets.contains(pas) &&
+    progres.actual.index > pas.index;
 
 /// Sense `obert`, el pas actual és el primer que falta: rodes, danys, informe.
 Progres progresDe(Vehicle vehicle, {Pas? obert}) {

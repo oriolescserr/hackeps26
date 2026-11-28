@@ -139,6 +139,32 @@ class _PantallaDanysState extends State<PantallaDanys> {
     return si ?? false;
   }
 
+  Future<void> _obreInforme() async {
+    final desti = await Navigator.of(context).push(
+      MaterialPageRoute<Pas>(
+        builder: (_) =>
+            PantallaInforme(serveis: widget.serveis, vehicle: _vehicle),
+      ),
+    );
+    // L'informe demana un altre pas: el resol la pantalla del vehicle.
+    if (mounted && desti != null && desti != Pas.danys) {
+      Navigator.of(context).pop(desti);
+    }
+  }
+
+  void _vesA(Pas pas) {
+    if (_ocupat) return;
+    switch (pas) {
+      case Pas.danys:
+        break;
+      case Pas.informe:
+        // Com el botó: no mentre es mira el vídeo.
+        if (!(_volta?.mirant ?? false)) unawaited(_obreInforme());
+      case Pas.matricula || Pas.rodes:
+        Navigator.of(context).pop(pas);
+    }
+  }
+
   Future<void> _desa() async {
     final zona = _on.text.trim();
     final tipus = _que.text.trim();
@@ -208,30 +234,52 @@ class _PantallaDanysState extends State<PantallaDanys> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
               children: [
-                RailProgres(progresDe(_vehicle, obert: Pas.danys)),
-                const SizedBox(height: 18),
-                TitolPantalla('Cos del cotxe', matricula: _vehicle.matricula),
-                const Text(
-                  'Graveu la volta al cotxe o trieu un vídeo. Repasseu què hi '
-                  'surt, traieu el que no toqui i afegiu amb una foto el que falti.',
-                  style: TextStyle(color: ColorsRodi.secundari),
+                RailProgres(
+                  progresDe(_vehicle, obert: Pas.danys),
+                  onPas: _vesA,
                 ),
-                const SizedBox(height: 14),
-                if (_volta case final volta?) ...[
+                const SizedBox(height: 16),
+                TitolPantalla('Danys', matricula: _vehicle.matricula),
+                const SizedBox(height: 36),
+                if (pendent == null) ...[
+                  Row(
+                    spacing: 8,
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _ocupat
+                              ? null
+                              : () => _tria(ImageSource.camera),
+                          icon: const Icon(Icons.photo_camera),
+                          label: const Text('AFEGIR UN DESPERFECTE'),
+                        ),
+                      ),
+                      IconButton.outlined(
+                        tooltip: 'Triar una foto de la galeria',
+                        onPressed: _ocupat
+                            ? null
+                            : () => _tria(ImageSource.gallery),
+                        icon: const Icon(Icons.photo_library),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                if (_volta case final volta?)
                   _Volta(
                     volta,
                     ocupat: _ocupat,
                     onVideo: (font) => _mira(volta, font),
                   ),
-                  const SizedBox(height: 14),
+                if (_error case final error?) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    error,
+                    style: TextStyle(color: aspecte(Estat.illegal).text),
+                  ),
                 ],
-                if (_vehicle.danys.isEmpty && pendent == null)
-                  const Text('Encara no hi ha cap dany.')
-                else
-                  for (final (i, dany) in _vehicle.danys.indexed)
-                    _FotoDesada(dany, onTreu: _ocupat ? null : () => _treu(i)),
                 if (pendent != null) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 14),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: Image.file(
@@ -273,21 +321,10 @@ class _PantallaDanysState extends State<PantallaDanys> {
                         style: TextStyle(color: ColorsRodi.secundari),
                       ),
                     ),
-                ] else ...[
-                  const SizedBox(height: 8),
-                  FilledButton.icon(
-                    onPressed: _ocupat ? null : () => _tria(ImageSource.camera),
-                    icon: const Icon(Icons.photo_camera_outlined),
-                    label: const Text('FER UNA FOTO'),
-                  ),
                 ],
-                if (_error case final error?) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    error,
-                    style: TextStyle(color: aspecte(Estat.illegal).text),
-                  ),
-                ],
+                const SizedBox(height: 14),
+                for (final (i, dany) in _vehicle.danys.indexed)
+                  _FotoDesada(dany, onTreu: _ocupat ? null : () => _treu(i)),
               ],
             ),
           ),
@@ -296,16 +333,7 @@ class _PantallaDanysState extends State<PantallaDanys> {
             builder: (context, _) => PeuAccio(
               text: 'VEURE INFORME',
               icona: Icons.description,
-              onPressed: _volta?.mirant ?? false
-                  ? null
-                  : () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => PantallaInforme(
-                          serveis: widget.serveis,
-                          vehicle: _vehicle,
-                        ),
-                      ),
-                    ),
+              onPressed: _volta?.mirant ?? false ? null : _obreInforme,
             ),
           ),
         ],

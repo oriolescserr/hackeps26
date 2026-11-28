@@ -3,12 +3,20 @@ import 'package:flutter/material.dart';
 import '../contracte/model.dart';
 import '../core/tema.dart';
 
-/// El títol d'una pantalla de la revisió, amb la matrícula a la dreta.
+/// El títol d'una pantalla de la revisió, amb la matrícula a la dreta. Sempre fa
+/// una línia: si no hi cap, la lletra s'encongeix.
 class TitolPantalla extends StatelessWidget {
   const TitolPantalla(this.titol, {super.key, required this.matricula});
 
   final String titol;
   final String matricula;
+
+  static const _mida = 26.0;
+  static const _estil = TextStyle(
+    fontSize: _mida,
+    fontWeight: FontWeight.w700,
+    height: 1.1,
+  );
 
   @override
   Widget build(BuildContext context) => Row(
@@ -17,12 +25,20 @@ class TitolPantalla extends StatelessWidget {
     spacing: 12,
     children: [
       Expanded(
-        child: Text(
-          titol,
-          style: const TextStyle(
-            fontSize: 26,
-            fontWeight: FontWeight.w700,
-            height: 1.1,
+        child: LayoutBuilder(
+          builder: (context, limits) => Text(
+            titol,
+            maxLines: 1,
+            softWrap: false,
+            style: _estil.copyWith(
+              fontSize: _midaQueCap(context, limits.maxWidth),
+            ),
+            // L'alçada i la línia de base no canvien encara que la lletra sí.
+            strutStyle: const StrutStyle(
+              fontSize: _mida,
+              height: 1.1,
+              forceStrutHeight: true,
+            ),
           ),
         ),
       ),
@@ -37,4 +53,20 @@ class TitolPantalla extends StatelessWidget {
       ),
     ],
   );
+
+  double _midaQueCap(BuildContext context, double ample) {
+    final pintor = TextPainter(
+      text: TextSpan(
+        text: titol,
+        style: DefaultTextStyle.of(context).style.merge(_estil),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final sencer = pintor.width;
+    pintor.dispose();
+    // Un punt de marge perquè l'arrodoniment no el talli.
+    return sencer <= ample ? _mida : _mida * (ample - 1) / sencer;
+  }
 }

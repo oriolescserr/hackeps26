@@ -94,7 +94,12 @@ class _PantallaInformeState extends State<PantallaInforme> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
               children: [
-                RailProgres(progresDe(widget.vehicle, obert: Pas.informe)),
+                RailProgres(
+                  progresDe(widget.vehicle, obert: Pas.informe),
+                  onPas: (pas) {
+                    if (pas != Pas.informe) Navigator.of(context).pop(pas);
+                  },
+                ),
                 const SizedBox(height: 16),
                 FutureBuilder<Informe>(
                   future: _informe,
@@ -227,7 +232,7 @@ class _Contingut extends StatelessWidget {
           ),
         const SizedBox(height: 16),
         const Text(
-          'DEL COTXE',
+          'DANYS',
           style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0.6),
         ),
         const SizedBox(height: 8),

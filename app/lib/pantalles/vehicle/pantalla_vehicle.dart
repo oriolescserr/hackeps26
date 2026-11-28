@@ -12,6 +12,7 @@ import '../../widgets/peu_accio.dart';
 import '../../widgets/rail_progres.dart';
 import '../../widgets/titol_pantalla.dart';
 import '../danys/pantalla_danys.dart';
+import '../informe/pantalla_informe.dart';
 import '../roda/pantalla_roda.dart';
 
 /// Les quatre rodes col·locades com al cotxe: què falta i què ja està fet.
@@ -48,8 +49,8 @@ class _PantallaVehicleState extends State<PantallaVehicle> {
   }
 
   Future<void> _obreRoda(Posicio posicio, {required bool profunditat}) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
+    final desti = await Navigator.of(context).push(
+      MaterialPageRoute<Pas>(
         builder: (_) => PantallaRoda(
           serveis: widget.serveis,
           vehicle: _vehicle,
@@ -59,22 +60,45 @@ class _PantallaVehicleState extends State<PantallaVehicle> {
       ),
     );
     await _recarrega();
+    await _vesA(desti);
+  }
+
+  /// El salt des del camí de dalt, fet aquí o demanat per una pantalla de sobre.
+  Future<void> _vesA(Pas? pas) async {
+    if (!mounted) return;
+    switch (pas) {
+      case Pas.matricula:
+        await Navigator.of(context).maybePop();
+      case Pas.danys:
+        await _obreDanys();
+      case Pas.informe:
+        await _obreInforme();
+      case Pas.rodes || null:
+        break;
+    }
   }
 
   /// Els danys es poden fer encara que faltin rodes: l'informe ensenya el que hi ha.
-  Future<void> _obreDanys() async {
+  /// El botó ho pregunta abans; el camí de dalt hi va directe.
+  Future<void> _afegeixDanys() async {
     final incomplet = Posicio.values.any(
       (p) => !_completa(_vehicle.pneumatics[p]),
     );
     if (incomplet && !await _confirmaIncomplet()) return;
-    if (!mounted) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            PantallaDanys(serveis: widget.serveis, vehicle: _vehicle),
-      ),
-    );
+    if (mounted) await _obreDanys();
+  }
+
+  Future<void> _obreDanys() =>
+      _obre((_) => PantallaDanys(serveis: widget.serveis, vehicle: _vehicle));
+
+  Future<void> _obreInforme() =>
+      _obre((_) => PantallaInforme(serveis: widget.serveis, vehicle: _vehicle));
+
+  Future<void> _obre(WidgetBuilder pantalla) async {
+    final desti = await Navigator.of(context)
+        .push(MaterialPageRoute<Pas>(builder: pantalla));
     await _recarrega();
+    await _vesA(desti);
   }
 
   /// Tancar el full sense triar és quedar-se a les rodes.
@@ -160,7 +184,7 @@ class _PantallaVehicleState extends State<PantallaVehicle> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
                 children: [
-                  RailProgres(progresDe(_vehicle)),
+                  RailProgres(progresDe(_vehicle), onPas: _vesA),
                   const SizedBox(height: 16),
                   TitolPantalla('Pneumàtics', matricula: _vehicle.matricula),
                   eix('DAVANT', Posicio.de, Posicio.dd),
@@ -179,7 +203,7 @@ class _PantallaVehicleState extends State<PantallaVehicle> {
           PeuAccio(
             text: 'AFEGIR DANYS',
             icona: Icons.threesixty,
-            onPressed: _obreDanys,
+            onPressed: _afegeixDanys,
           ),
         ],
       ),

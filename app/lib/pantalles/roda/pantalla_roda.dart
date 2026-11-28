@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -70,6 +71,15 @@ class _PantallaRodaState extends State<PantallaRoda> {
       ),
   };
 
+  /// Com era la roda en obrir-la, per saber si cal desar-la en saltar de pas.
+  late final String _inicial;
+
+  @override
+  void initState() {
+    super.initState();
+    _inicial = jsonEncode(_c.pneumatic.toJson());
+  }
+
   /// 0 és el flanc; 1, la profunditat.
   late var _pas = widget.pasInicial;
 
@@ -140,14 +150,26 @@ class _PantallaRodaState extends State<PantallaRoda> {
   }
 
   Future<void> _desa() async {
-    if (!await _c.desa()) return;
+    if (await _desaRoda() && mounted) Navigator.of(context).pop();
+  }
+
+  /// El camí de dalt: el que s'ha escrit es desa abans de marxar.
+  Future<void> _vesA(Pas pas) async {
+    if (_c.ocupat) return;
+    final canviada = jsonEncode(_c.pneumatic.toJson()) != _inicial;
+    if ((canviada || _c.fotos.isNotEmpty) && !await _desaRoda()) return;
+    if (mounted) Navigator.of(context).pop(pas);
+  }
+
+  Future<bool> _desaRoda() async {
+    if (!await _c.desa()) return false;
     // Les fotos del flanc van a l'informe en PDF; es queden al mòbil.
     await (await FotosLocals.obre()).desaRoda(
       widget.vehicle.id,
       widget.posicio,
       flanc: [for (final f in _c.fotos) f.cami],
     );
-    if (mounted) Navigator.of(context).pop();
+    return true;
   }
 
   @override
@@ -169,8 +191,11 @@ class _PantallaRodaState extends State<PantallaRoda> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
                   children: [
-                    RailProgres(progresDe(widget.vehicle, obert: Pas.rodes)),
-                    const SizedBox(height: 18),
+                    RailProgres(
+                      progresDe(widget.vehicle, obert: Pas.rodes),
+                      onPas: _vesA,
+                    ),
+                    const SizedBox(height: 16),
                     TitolPantalla(
                       '${flanc ? 'Flanc' : 'Profunditat'} - '
                       '${widget.posicio.nom}',
@@ -209,10 +234,6 @@ class _PantallaRodaState extends State<PantallaRoda> {
   }
 
   List<Widget> _flanc() => [
-    const Text(
-      'Feu una foto del flanc o escriviu les dades a les caselles.',
-      style: TextStyle(color: ColorsRodi.secundari),
-    ),
     const SizedBox(height: 12),
     Row(
       spacing: 8,
@@ -278,10 +299,6 @@ class _PantallaRodaState extends State<PantallaRoda> {
   ];
 
   List<Widget> _profunditat() => [
-    const Text(
-      'Mil·límetres que queden a cada zona.',
-      style: TextStyle(color: ColorsRodi.secundari),
-    ),
     const SizedBox(height: 14),
     for (final zona in Zona.values) ...[
       Text(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rodi_vision/app.dart';
 import 'package:rodi_vision/contracte/model.dart';
+import 'package:rodi_vision/core/progres.dart';
 import 'package:rodi_vision/core/tema.dart';
 import 'package:rodi_vision/dades/taller.dart';
 import 'package:rodi_vision/flanc/lector_text.dart';
@@ -60,12 +61,58 @@ void main() {
     await tester.tap(find.text('COMPLETAR DADES'));
     await tester.pumpAndSettle();
     expect(find.text('Estàs segur?'), findsNothing);
-    expect(find.text('Cos del cotxe'), findsNothing);
+    expect(find.text('Danys'), findsNothing);
 
     await tester.tap(find.text('AFEGIR DANYS'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('CONTINUAR IGUALMENT'));
     await tester.pumpAndSettle();
-    expect(find.text('Cos del cotxe'), findsOneWidget);
+    expect(find.text('Danys'), findsOneWidget);
+  });
+
+  testWidgets('el camí de dalt salta d\'un pas a l\'altre', (tester) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({});
+    final taller = Taller(await SharedPreferences.getInstance());
+    final vehicle = await taller.desaVehicle(Vehicle.nou('1234KLM'));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: temaRodi(),
+        home: PantallaVehicle(
+          serveis: Serveis(
+            taller: taller,
+            lector: _LectorFals(),
+            preparador: _PreparadorFals(),
+          ),
+          vehicle: vehicle,
+        ),
+      ),
+    );
+
+    Future<void> toca(Pas pas) async {
+      await tester.tap(find.byKey(ValueKey(pas)));
+      await tester.pumpAndSettle();
+    }
+
+    // Pel camí no es pregunta res, encara que faltin rodes.
+    await toca(Pas.informe);
+    expect(find.text('Estàs segur?'), findsNothing);
+    expect(find.text("COMPARTIR L'INFORME"), findsOneWidget);
+
+    await toca(Pas.danys);
+    expect(find.text('Estàs segur?'), findsNothing);
+    expect(find.text('Danys'), findsOneWidget);
+
+    await toca(Pas.informe);
+    expect(find.text("COMPARTIR L'INFORME"), findsOneWidget);
+
+    // Des de l'informe obert sobre els danys, fins a les rodes d'un salt.
+    await toca(Pas.rodes);
+    expect(find.text('Pneumàtics'), findsOneWidget);
+    expect(find.text('Danys'), findsNothing);
   });
 }

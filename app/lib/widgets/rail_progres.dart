@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -6,12 +8,12 @@ import '../core/tema.dart';
 import 'icona_roda.dart';
 
 /// El camí de cercles de la revisió, a dalt del contingut: marxa amb el scroll.
-/// Només informa: no s'hi navega. Els marges laterals els posa la llista.
+/// Tocar un cercle porta a aquell pas. Els marges laterals els posa la llista.
 ///
 /// Cada pantalla en té un de propi, així que s'anima des de l'últim camí que
 /// s'ha vist: primer s'omple el tros de línia i després el cercle canvia de color.
 class RailProgres extends StatefulWidget {
-  const RailProgres(this.progres, {super.key});
+  const RailProgres(this.progres, {super.key, this.onPas});
 
   static const alcada = 44.0;
   static const _icona = 18.0;
@@ -23,6 +25,9 @@ class RailProgres extends StatefulWidget {
   static Progres _vist = _inici;
 
   final Progres progres;
+
+  /// S'ha tocat el cercle d'un pas. Cada pantalla decideix com anar-hi.
+  final ValueChanged<Pas>? onPas;
 
   @override
   State<RailProgres> createState() => _RailProgresState();
@@ -78,28 +83,56 @@ class _RailProgresState extends State<RailProgres>
     label: 'Progrés de la revisió',
     child: SizedBox(
       height: RailProgres.alcada,
-      child: Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: AnimatedBuilder(
-          animation: _anim,
-          builder: (context, _) => Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final pas in Pas.values) ...[
-                if (pas.index > 0)
-                  Expanded(
-                    child: _Connector(
-                      Pas.values[pas.index - 1],
+      child: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: AnimatedBuilder(
+              animation: _anim,
+              builder: (context, _) => Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final pas in Pas.values) ...[
+                    if (pas.index > 0)
+                      Expanded(
+                        child: _Connector(
+                          Pas.values[pas.index - 1],
+                          abans: _abans,
+                          ara: widget.progres,
+                          t: _anim.value,
+                        ),
+                      ),
+                    _Node(
+                      pas,
                       abans: _abans,
                       ara: widget.progres,
                       t: _anim.value,
                     ),
-                  ),
-                _Node(pas, abans: _abans, ara: widget.progres, t: _anim.value),
-              ],
-            ],
+                  ],
+                ],
+              ),
+            ),
           ),
-        ),
+          // Zones de toc de 44 px, més grans que els cercles.
+          if (widget.onPas case final onPas?)
+            for (final pas in Pas.values)
+              Align(
+                alignment: Alignment(
+                  -1 + 2 * pas.index / (Pas.values.length - 1),
+                  0,
+                ),
+                child: Semantics(
+                  button: true,
+                  label: 'Anar a ${pas.nom}',
+                  child: GestureDetector(
+                    key: ValueKey(pas),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onPas(pas),
+                    child: const SizedBox.square(dimension: RailProgres.alcada),
+                  ),
+                ),
+              ),
+        ],
       ),
     ),
   );
@@ -113,7 +146,8 @@ double _tram(
   Curve corba = Curves.linear,
 ]) => corba.transform(((t - inici) / (fi - inici)).clamp(0.0, 1.0));
 
-/// El tros entre `esquerra` i el pas següent: groc si `esquerra` és fet.
+/// El tros entre `esquerra` i el pas següent: groc si `esquerra` és fet o s'ha
+/// passat de llarg.
 class _Connector extends StatelessWidget {
   const _Connector(
     this.esquerra, {
@@ -129,8 +163,10 @@ class _Connector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final de = abans.fets.contains(esquerra) ? 1.0 : 0.0;
-    final a = ara.fets.contains(esquerra) ? 1.0 : 0.0;
+    double groc(Progres p) =>
+        p.fets.contains(esquerra) || pasSaltat(esquerra, p) ? 1 : 0;
+    final de = groc(abans);
+    final a = groc(ara);
     final ple = de + (a - de) * _tram(t, 0, 0.55, Curves.easeInOutCubic);
     return Container(
       height: 3,
@@ -146,7 +182,13 @@ class _Connector extends StatelessWidget {
   }
 }
 
-typedef _Aspecte = ({Color fons, Color vora, Color trac, bool marca});
+typedef _Aspecte = ({
+  Color fons,
+  Color vora,
+  Color trac,
+  bool marca,
+  bool ratllat,
+});
 
 /// Un cercle. El nom del pas només el sent el lector de pantalla.
 class _Node extends StatelessWidget {
@@ -167,18 +209,29 @@ class _Node extends StatelessWidget {
   _Aspecte _aspecte(Progres progres) {
     final fet = progres.fets.contains(pas);
     final actual = progres.actual == pas;
+    if (pasSaltat(pas, progres)) {
+      return (
+        fons: Colors.white,
+        vora: ColorsRodi.groc,
+        trac: ColorsRodi.tinta,
+        marca: false,
+        ratllat: true,
+      );
+    }
     return fet || actual
         ? (
             fons: ColorsRodi.groc,
             vora: ColorsRodi.groc,
             trac: ColorsRodi.tinta,
             marca: !actual,
+            ratllat: false,
           )
         : (
             fons: Colors.white,
             vora: ColorsRodi.linia,
             trac: ColorsRodi.secundari,
             marca: false,
+            ratllat: false,
           );
   }
 
@@ -188,7 +241,7 @@ class _Node extends StatelessWidget {
     final actual = ara.actual == pas;
     final estat = actual
         ? (fet ? 'pas actual, fet' : 'pas actual')
-        : (fet ? 'fet' : 'pendent');
+        : (fet ? 'fet' : (pasSaltat(pas, ara) ? 'incomplet' : 'pendent'));
 
     final de = _aspecte(abans);
     final a = _aspecte(ara);
@@ -203,12 +256,16 @@ class _Node extends StatelessWidget {
         ? 1 - _tram(t, 0.3, 0.55, Curves.easeIn)
         : _tram(t, 0.55, 0.9, Curves.easeOut);
 
+    // El ratllat gris apareix o marxa amb el mateix ritme que el color.
+    final ratllat = (de.ratllat ? 1 - color : 0.0) + (a.ratllat ? color : 0.0);
+
     return Semantics(
       label: '${pas.nom}: $estat',
       excludeSemantics: true,
       child: Container(
         width: _mida,
         height: _mida,
+        foregroundDecoration: ratllat > 0 ? _Ratlles(ratllat) : null,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: Color.lerp(de.fons, a.fons, color),
@@ -243,5 +300,37 @@ class _Node extends StatelessWidget {
             _ => Icons.threesixty,
           };
     return Icon(icona, size: RailProgres._icona, color: color);
+  }
+}
+
+/// Les ratlles grises sobre el contorn groc d'un pas saltat.
+class _Ratlles extends Decoration {
+  const _Ratlles(this.opacitat);
+
+  final double opacitat;
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) =>
+      _PintaRatlles(opacitat);
+}
+
+class _PintaRatlles extends BoxPainter {
+  _PintaRatlles(this.opacitat);
+
+  static const _trams = 10;
+
+  final double opacitat;
+
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
+    final cercle = (offset & configuration.size!).deflate(1);
+    final pinzell = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..color = ColorsRodi.apagat.withValues(alpha: opacitat);
+    const tros = 2 * math.pi / _trams;
+    for (var i = 0; i < _trams; i++) {
+      canvas.drawArc(cercle, i * tros, tros / 2, false, pinzell);
+    }
   }
 }

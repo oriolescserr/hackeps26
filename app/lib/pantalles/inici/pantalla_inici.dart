@@ -92,8 +92,7 @@ class _PantallaIniciState extends State<PantallaInici> {
         accions: [
           IconButton(
             tooltip: 'Informació',
-            // El cercle ocupa 20 de 24: a 17 fa l'alçada del logotip (14).
-            icon: const Icon(Icons.info_outline, size: 17),
+            icon: const Icon(Icons.info_outline, size: 22),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const PantallaInfo()),
             ),
@@ -111,10 +110,6 @@ class _PantallaIniciState extends State<PantallaInici> {
               height: 1.1,
             ),
           ),
-          const Text(
-            'Escriviu la matrícula per començar la revisió.',
-            style: TextStyle(color: ColorsRodi.secundari),
-          ),
           const SizedBox(height: 14),
           Card(
             child: Padding(
@@ -131,10 +126,20 @@ class _PantallaIniciState extends State<PantallaInici> {
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1,
                     ),
-                    decoration: const InputDecoration(labelText: 'Matrícula'),
-                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      labelText: 'Matrícula',
+                      // La vora vermella mentre hi ha l'error.
+                      enabledBorder: _error == null ? null : _voraError,
+                      focusedBorder: _error == null ? null : _voraError,
+                    ),
+                    // Tornar a escriure esborra l'error.
+                    onChanged: (_) => setState(() => _error = null),
                     onSubmitted: (_) => _comenca(),
                   ),
+                  if (_error case final error?) ...[
+                    const SizedBox(height: 8),
+                    _Error(error),
+                  ],
                   const SizedBox(height: 12),
                   FilledButton.icon(
                     style: FilledButton.styleFrom(
@@ -157,10 +162,6 @@ class _PantallaIniciState extends State<PantallaInici> {
               ),
             ),
           ),
-          if (_error case final error?) ...[
-            const SizedBox(height: 12),
-            Text(error, style: TextStyle(color: aspecte(Estat.illegal).text)),
-          ],
           if (_recents.isNotEmpty) ...[
             const SizedBox(height: 24),
             const Text(
@@ -178,6 +179,45 @@ class _PantallaIniciState extends State<PantallaInici> {
               ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+final _voraError = OutlineInputBorder(
+  borderRadius: BorderRadius.circular(8),
+  borderSide: BorderSide(color: aspecte(Estat.illegal).text, width: 2),
+);
+
+/// Una línia curta sobre fons vermell suau, amb icona.
+class _Error extends StatelessWidget {
+  const _Error(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = aspecte(Estat.illegal);
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: a.fons,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          spacing: 8,
+          children: [
+            Icon(Icons.error_outline, size: 20, color: a.text),
+            Expanded(
+              child: Text(
+                text,
+                style: TextStyle(color: a.text, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
