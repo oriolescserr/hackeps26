@@ -25,3 +25,16 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/logo-white.png
+    - assets/logo-vision.png
+  fonts:
+    - family: Fira Sans Condensed
+      fonts:
+        - asset: assets/fonts/fira-400.ttf
+        - asset: assets/fonts/fira-500.ttf
+          weight: 500
+        - asset: assets/fonts/fira-700.ttf
+          weight: 700
+        - asset: assets/fonts/fira-800.ttf
+          weight: 800

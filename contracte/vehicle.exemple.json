@@ -55,6 +55,6 @@
     }
   },
   "danys": [
-    { "zona": "para-xocs davanter", "tipus": "ratllada", "origen": "manual", "confianca": null }
+    { "zona": "para-xocs davanter", "tipus": "ratllada", "origen": "manual", "confianca": null, "foto": null }
   ]
 }

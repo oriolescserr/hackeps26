@@ -6,28 +6,36 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../app.dart';
 import '../../contracte/model.dart';
+import '../../core/progres.dart';
 import '../../core/tema.dart';
 import '../../dades/arxiu_fotos.dart';
 import '../../flanc/consens.dart';
 import '../../flanc/regles.dart' show puntuacioMaxima;
+import '../../widgets/barra_rodi.dart';
+import '../../widgets/peu_accio.dart';
+import '../../widgets/rail_progres.dart';
 import '../linies/pantalla_linies.dart';
 import '../moneda/pantalla_moneda.dart';
 import 'controlador_roda.dart';
 
-/// Tot el que es fa davant d'una roda: foto del flanc i tres profunditats.
+/// Una roda en dues pantalles: primer el flanc, després la profunditat.
 class PantallaRoda extends StatefulWidget {
   const PantallaRoda({
     super.key,
     required this.serveis,
-    required this.vehicleId,
+    required this.vehicle,
     required this.posicio,
-    this.inicial,
+    this.pasInicial = 0,
   });
 
   final Serveis serveis;
-  final String vehicleId;
+
+  /// Tal com era en obrir la roda.
+  final Vehicle vehicle;
   final Posicio posicio;
-  final Pneumatic? inicial;
+
+  /// 0 obre el flanc; 1, la profunditat.
+  final int pasInicial;
 
   @override
   State<PantallaRoda> createState() => _PantallaRodaState();
@@ -38,9 +46,9 @@ class _PantallaRodaState extends State<PantallaRoda> {
     lector: widget.serveis.lector,
     preparador: widget.serveis.preparador,
     taller: widget.serveis.taller,
-    vehicleId: widget.vehicleId,
+    vehicleId: widget.vehicle.id,
     posicio: widget.posicio,
-    inicial: widget.inicial,
+    inicial: widget.vehicle.pneumatics[widget.posicio],
   );
   late final _text = TextEditingController(text: _c.textFlanc);
   late final _profunditats = {
@@ -52,6 +60,9 @@ class _PantallaRodaState extends State<PantallaRoda> {
         },
       ),
   };
+
+  /// 0 és el flanc; 1, la profunditat.
+  late var _pas = widget.pasInicial;
 
   @override
   void dispose() {
@@ -112,137 +123,155 @@ class _PantallaRodaState extends State<PantallaRoda> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.posicio.nom.toUpperCase())),
-      body: ListenableBuilder(
-        listenable: _c,
-        builder: (context, _) => ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            const _Titol('FLANC'),
-            const Text(
-              'Feu 2 o 3 fotos de prop: una de la mida (205/55 R16 91V), una del '
-              'DOT i una de la marca. Després de cada foto, marqueu amb 3 tocs '
-              'la línia de text que voleu llegir. Il·lumineu de costat amb una '
-              "llanterna rasant: el relleu es llegeix per l'ombra.",
-              style: TextStyle(color: ColorsRodi.secundari),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              spacing: 8,
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _c.ocupat
-                        ? null
-                        : () => _foto(ImageSource.camera),
-                    icon: const Icon(Icons.photo_camera),
-                    label: Text(
-                      _c.fotos.isEmpty ? 'FOTO DEL FLANC' : 'UNA ALTRA FOTO',
+    final flanc = _pas == 0;
+    return PopScope(
+      canPop: flanc,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _pas = 0);
+      },
+      child: Scaffold(
+        appBar: BarraRodi(titol: flanc ? 'FLANC' : 'PROFUNDITAT'),
+        body: ListenableBuilder(
+          listenable: _c,
+          builder: (context, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              RailProgres(progresDe(widget.vehicle, obert: Pas.rodes)),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.all(18),
+                  children: [
+                    Text(
+                      widget.posicio.nom,
+                      style: const TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w700,
+                        height: 1.1,
+                      ),
                     ),
-                  ),
-                ),
-                IconButton.outlined(
-                  tooltip: 'Triar de la galeria',
-                  onPressed: _c.ocupat
-                      ? null
-                      : () => _foto(ImageSource.gallery),
-                  icon: const Icon(Icons.photo_library),
-                ),
-              ],
-            ),
-            if (_c.progres case final progres?) ...[
-              const SizedBox(height: 12),
-              const LinearProgressIndicator(),
-              const SizedBox(height: 4),
-              Text(progres),
-            ],
-            if (_c.fotos.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              _FotosFlanc(
-                fotos: _c.fotos,
-                onTreu: _c.ocupat ? null : _treuFoto,
-              ),
-            ],
-            if (_c.avis case final avis?) ...[
-              const SizedBox(height: 8),
-              Text(avis, style: TextStyle(color: aspecte(Estat.canviar).text)),
-            ],
-            const SizedBox(height: 12),
-            _ResumFlanc(_c.dades, combinada: _c.combinada),
-            if (_c.alternativesMida.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              _TriaMida(
-                mides: _c.alternativesMida,
-                llegida: _c.dades?.mida != null,
-                onTria: (mida) {
-                  _c.triaMida(mida);
-                  _text.text = _c.textFlanc;
-                },
-              ),
-            ],
-            const SizedBox(height: 12),
-            TextField(
-              controller: _text,
-              onChanged: _c.corregeixText,
-              textCapitalization: TextCapitalization.characters,
-              decoration: const InputDecoration(
-                labelText: 'Lectura',
-                helperText: 'Si hi ha una dada malament, corregiu-la aquí',
-              ),
-            ),
-            const SizedBox(height: 24),
-            const _Titol('PROFUNDITAT (MM)'),
-            Row(
-              spacing: 8,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final zona in Zona.values)
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        TextField(
-                          controller: _profunditats[zona],
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          textInputAction: TextInputAction.next,
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                          ),
-                          decoration: InputDecoration(
-                            labelText: _nomZona(zona),
-                          ),
-                          onChanged: (text) => _c.canviaProfunditat(zona, text),
-                        ),
-                        TextButton.icon(
-                          onPressed: _c.ocupat
-                              ? null
-                              : () => _mesuraAmbMoneda(zona),
-                          icon: const Icon(Icons.photo_camera, size: 18),
-                          label: const Text('MONEDA'),
-                        ),
-                      ],
+                    Text(
+                      flanc ? 'Pas 1 de 2' : 'Pas 2 de 2',
+                      style: const TextStyle(color: ColorsRodi.secundari),
                     ),
-                  ),
-              ],
-            ),
-            if (_c.error case final error?) ...[
-              const SizedBox(height: 12),
-              Text(error, style: TextStyle(color: aspecte(Estat.illegal).text)),
+                    const SizedBox(height: 14),
+                    if (flanc) ..._flanc() else ..._profunditat(),
+                    if (_c.error case final error?) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        error,
+                        style: TextStyle(color: aspecte(Estat.illegal).text),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              PeuAccio(
+                text: _c.ocupat
+                    ? 'UN MOMENT…'
+                    : (flanc ? 'PROFUNDITAT' : 'DESA LA RODA'),
+                icona: flanc ? Icons.arrow_forward : Icons.check,
+                onPressed: _c.ocupat
+                    ? null
+                    : (flanc ? () => setState(() => _pas = 1) : _desa),
+              ),
             ],
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _c.ocupat ? null : _desa,
-              child: Text(_c.ocupat ? 'UN MOMENT…' : 'DESA LA RODA'),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
+
+  List<Widget> _flanc() => [
+    const Text(
+      'Foto de la mida, del DOT i de la marca. Després, marqueu la línia de text.',
+      style: TextStyle(color: ColorsRodi.secundari),
+    ),
+    const SizedBox(height: 12),
+    Row(
+      spacing: 8,
+      children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: _c.ocupat ? null : () => _foto(ImageSource.camera),
+            icon: const Icon(Icons.photo_camera),
+            label: Text(_c.fotos.isEmpty ? 'FOTO DEL FLANC' : 'UNA ALTRA FOTO'),
+          ),
+        ),
+        IconButton.outlined(
+          tooltip: 'Triar de la galeria',
+          onPressed: _c.ocupat ? null : () => _foto(ImageSource.gallery),
+          icon: const Icon(Icons.photo_library),
+        ),
+      ],
+    ),
+    if (_c.progres case final progres?) ...[
+      const SizedBox(height: 12),
+      const LinearProgressIndicator(),
+      const SizedBox(height: 4),
+      Text(progres),
+    ],
+    if (_c.fotos.isNotEmpty) ...[
+      const SizedBox(height: 12),
+      _FotosFlanc(fotos: _c.fotos, onTreu: _c.ocupat ? null : _treuFoto),
+    ],
+    if (_c.avis case final avis?) ...[
+      const SizedBox(height: 8),
+      Text(avis, style: TextStyle(color: aspecte(Estat.canviar).text)),
+    ],
+    const SizedBox(height: 12),
+    _ResumFlanc(_c.dades, combinada: _c.combinada),
+    if (_c.alternativesMida.isNotEmpty) ...[
+      const SizedBox(height: 8),
+      _TriaMida(
+        mides: _c.alternativesMida,
+        llegida: _c.dades?.mida != null,
+        onTria: (mida) {
+          _c.triaMida(mida);
+          _text.text = _c.textFlanc;
+        },
+      ),
+    ],
+    const SizedBox(height: 12),
+    TextField(
+      controller: _text,
+      onChanged: _c.corregeixText,
+      textCapitalization: TextCapitalization.characters,
+      decoration: const InputDecoration(
+        labelText: 'Lectura',
+        helperText: 'Si hi ha una dada malament, corregiu-la aquí',
+      ),
+    ),
+  ];
+
+  List<Widget> _profunditat() => [
+    const Text(
+      'Mil·límetres que queden a cada zona.',
+      style: TextStyle(color: ColorsRodi.secundari),
+    ),
+    const SizedBox(height: 14),
+    for (final zona in Zona.values) ...[
+      Text(
+        _nomZona(zona).toUpperCase(),
+        style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0.6),
+      ),
+      const SizedBox(height: 8),
+      TextField(
+        controller: _profunditats[zona],
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        textInputAction: TextInputAction.next,
+        style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800),
+        decoration: const InputDecoration(suffixText: 'mm'),
+        onChanged: (text) => _c.canviaProfunditat(zona, text),
+      ),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(
+        onPressed: _c.ocupat ? null : () => _mesuraAmbMoneda(zona),
+        icon: const Icon(Icons.photo_camera_outlined),
+        label: const Text('AMB MONEDA'),
+      ),
+      const SizedBox(height: 18),
+    ],
+  ];
 }
 
 String _nomZona(Zona zona) => switch (zona) {
@@ -250,20 +279,6 @@ String _nomZona(Zona zona) => switch (zona) {
   Zona.centre => 'Centre',
   Zona.exterior => 'Exterior',
 };
-
-class _Titol extends StatelessWidget {
-  const _Titol(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Text(
-      text,
-      style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0.6),
-    ),
-  );
-}
 
 /// Els camps interpretats. El que falta surt marcat perquè es vegi d'un cop d'ull.
 class _ResumFlanc extends StatelessWidget {

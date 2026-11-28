@@ -50,7 +50,7 @@ make app          # instal·la i obre l'app al mòbil connectat per USB
 
 `make` sol llista totes les ordres.
 
-Per provar la càmera i la lectura sense l'ordinador, `make app-sola`. Les dades es perden en tancar l'app i no hi ha informe.
+Per treballar sense wifi ni ordinador, `make app-sola`: els vehicles es guarden al mòbil (no es comparteixen amb altres mòbils) i l'informe es calcula allà mateix.
 
 1. Arrenqueu el servidor. Mostra una línia com `Als mòbils (mateixa wifi): http://192.168.1.23:8000`.
 2. A l'app, toqueu la targeta de connexió i escriviu aquesta adreça.

@@ -107,6 +107,8 @@ class Dany(Model):
     tipus: str
     origen: Literal["manual", "detector"] = "manual"
     confianca: float | None = Field(default=None, ge=0, le=1)
+    # Camí de la foto al mòbil. El servidor només el guarda; la imatge no hi puja.
+    foto: str | None = None
 
 
 class Vehicle(Model):

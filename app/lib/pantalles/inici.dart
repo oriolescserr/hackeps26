@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../app.dart';
 import '../contracte/model.dart';
+import '../core/progres.dart';
+import '../core/salutacio.dart';
 import '../core/tema.dart';
 import '../dades/client_taller.dart';
+import '../widgets/barra_rodi.dart';
 import 'vehicle.dart';
 
 /// Primera pantalla: matrícula i connexió amb l'ordinador del taller.
@@ -58,6 +62,10 @@ class _PantallaIniciState extends State<PantallaInici> {
   Future<void> _comenca() async {
     final matricula = normalitzaMatricula(_matricula.text);
     if (matricula.isEmpty) return;
+    if (!matriculaEspanyola(matricula)) {
+      setState(() => _error = errorMatricula);
+      return;
+    }
     setState(() {
       _ocupat = true;
       _error = null;
@@ -79,9 +87,11 @@ class _PantallaIniciState extends State<PantallaInici> {
 
   Future<void> _obre(Vehicle vehicle) async {
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) =>
+      PageRouteBuilder<void>(
+        pageBuilder: (_, _, _) =>
             PantallaVehicle(serveis: widget.serveis, vehicle: vehicle),
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
       ),
     );
     await _refresca();
@@ -122,58 +132,135 @@ class _PantallaIniciState extends State<PantallaInici> {
 
   @override
   Widget build(BuildContext context) {
+    final buida = normalitzaMatricula(_matricula.text).isEmpty;
     return Scaffold(
-      appBar: AppBar(title: const Text('RODI VISION')),
+      appBar: const BarraRodi(),
       body: RefreshIndicator(
+        color: ColorsRodi.tinta,
         onRefresh: _refresca,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(18),
           children: [
-            _EstatServidor(
-              url: widget.serveis.configuracio.urlServidor,
-              connectat: _connectat,
-              onTap: _canviaServidor,
+            Text(
+              '${salutacio(DateTime.now())}!',
+              style: const TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w700,
+                height: 1.1,
+              ),
             ),
-            const SizedBox(height: 24),
-            TextField(
-              controller: _matricula,
-              textCapitalization: TextCapitalization.characters,
-              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
-              decoration: const InputDecoration(labelText: 'Matrícula'),
-              onSubmitted: (_) => _comenca(),
+            const Text(
+              'Escriviu la matrícula per començar la revisió.',
+              style: TextStyle(color: ColorsRodi.secundari),
             ),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: _ocupat ? null : _comenca,
-              child: Text(_ocupat ? 'UN MOMENT…' : 'COMENÇAR'),
+            const SizedBox(height: 14),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextField(
+                      controller: _matricula,
+                      inputFormatters: const [_FormatMatricula()],
+                      textCapitalization: TextCapitalization.characters,
+                      style: const TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1,
+                      ),
+                      decoration: const InputDecoration(labelText: 'Matrícula'),
+                      onChanged: (_) => setState(() {}),
+                      onSubmitted: (_) => _comenca(),
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        disabledBackgroundColor: ColorsRodi.linia,
+                        disabledForegroundColor: ColorsRodi.secundari,
+                      ),
+                      onPressed: _ocupat || buida ? null : _comenca,
+                      icon: const Icon(Icons.arrow_forward),
+                      iconAlignment: IconAlignment.end,
+                      label: Text(_ocupat ? 'UN MOMENT…' : 'OBRIR LA REVISIÓ'),
+                    ),
+                    if (buida) ...[
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Escriviu la matrícula',
+                        style: TextStyle(color: ColorsRodi.secundari),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
             if (_error case final error?) ...[
               const SizedBox(height: 12),
               Text(error, style: TextStyle(color: aspecte(Estat.illegal).text)),
             ],
+            const SizedBox(height: 10),
+            if (_taller.local)
+              const Text(
+                'Les dades es queden en aquest mòbil.',
+                style: TextStyle(color: ColorsRodi.secundari),
+              )
+            else
+              _EstatServidor(
+                url: widget.serveis.configuracio.urlServidor,
+                connectat: _connectat,
+                onTap: _canviaServidor,
+              ),
             if (_recents.isNotEmpty) ...[
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
               const Text(
                 'VEHICLES RECENTS',
                 style: TextStyle(
+                  fontSize: 14,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.6,
                 ),
               ),
               for (final v in _recents)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    v.matricula,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text('${v.pneumatics.length} de 4 rodes'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _obre(v),
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: _FilaRecent(v, onTap: () => _obre(v)),
                 ),
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _FilaRecent extends StatelessWidget {
+  const _FilaRecent(this.vehicle, {required this.onTap});
+
+  final Vehicle vehicle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fetes = Posicio.values
+        .where((p) => rodaFeta(vehicle.pneumatics[p]))
+        .length;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        leading: const CircleAvatar(
+          radius: 22,
+          backgroundColor: ColorsRodi.groc,
+          foregroundColor: ColorsRodi.tinta,
+          child: Icon(Icons.directions_car),
+        ),
+        title: Text(
+          formataMatricula(vehicle.matricula),
+          style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1),
+        ),
+        subtitle: Text('$fetes de 4 rodes'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
       ),
     );
   }
@@ -199,6 +286,7 @@ class _EstatServidor extends StatelessWidget {
     };
     final a = aspecte(estat);
     return Card(
+      clipBehavior: Clip.antiAlias,
       child: ListTile(
         leading: Icon(a.icona, color: a.text),
         title: Text(text),
@@ -206,6 +294,39 @@ class _EstatServidor extends StatelessWidget {
         trailing: const Icon(Icons.edit),
         onTap: onTap,
       ),
+    );
+  }
+}
+
+/// Posa els espais de la matrícula a mesura que s'escriu.
+class _FormatMatricula extends TextInputFormatter {
+  const _FormatMatricula();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue nou,
+  ) {
+    final tall = nou.selection.baseOffset.clamp(0, nou.text.length);
+    final crusAbans = nou.text
+        .substring(0, tall)
+        .replaceAll(RegExp(r'[^A-Za-z0-9]'), '')
+        .length;
+    final text = formataMatricula(nou.text);
+    var vist = 0;
+    var cursor = crusAbans == 0 ? 0 : text.length;
+    if (crusAbans > 0) {
+      for (var i = 0; i < text.length; i++) {
+        if (RegExp(r'[A-Z0-9]').hasMatch(text[i])) vist++;
+        if (vist >= crusAbans) {
+          cursor = i + 1;
+          break;
+        }
+      }
+    }
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: cursor.clamp(0, text.length)),
     );
   }
 }

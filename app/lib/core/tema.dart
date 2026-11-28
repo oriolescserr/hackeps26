@@ -9,7 +9,13 @@ abstract final class ColorsRodi {
   static const fons = Color(0xFFF5F6F6);
   static const secundari = Color(0xFF646569);
   static const linia = Color(0xFFD5D8DE);
+
+  /// Només per a traços i etiquetes sobre carbó.
+  static const apagat = Color(0xFFB1B0B0);
+  static const tint = Color(0xFFFFFBE0);
 }
+
+const fontRodi = 'Fira Sans Condensed';
 
 /// Cada estat porta color, icona i paraula: es llegeix amb sol i amb daltonisme.
 typedef AspecteEstat = ({
@@ -53,24 +59,50 @@ AspecteEstat aspecte(Estat estat) => switch (estat) {
 };
 
 ThemeData temaRodi() {
-  final esquema = ColorScheme.fromSeed(
-    seedColor: ColorsRodi.groc,
-    primary: ColorsRodi.groc,
-    onPrimary: ColorsRodi.tinta,
-    surface: ColorsRodi.fons,
-    onSurface: ColorsRodi.tinta,
+  final esquema =
+      ColorScheme.fromSeed(
+        seedColor: ColorsRodi.groc,
+        primary: ColorsRodi.groc,
+        onPrimary: ColorsRodi.tinta,
+        surface: ColorsRodi.fons,
+        onSurface: ColorsRodi.tinta,
+      ).copyWith(
+        // La resta de tons que Material derivaria de la llavor (olivosos).
+        onSurfaceVariant: ColorsRodi.secundari,
+        outline: ColorsRodi.secundari,
+        outlineVariant: ColorsRodi.linia,
+        secondaryContainer: ColorsRodi.tint,
+        onSecondaryContainer: ColorsRodi.tinta,
+        surfaceContainerLowest: Colors.white,
+        surfaceContainerLow: Colors.white,
+        surfaceContainer: Colors.white,
+        surfaceContainerHigh: Colors.white,
+        surfaceContainerHighest: ColorsRodi.fons,
+        surfaceTint: Colors.transparent,
+      );
+  final radi = BorderRadius.circular(8);
+  final forma = RoundedRectangleBorder(borderRadius: radi);
+  const textBoto = TextStyle(
+    fontFamily: fontRodi,
+    fontSize: 15,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0.75,
   );
-  final forma = RoundedRectangleBorder(borderRadius: BorderRadius.circular(8));
   return ThemeData(
     colorScheme: esquema,
+    fontFamily: fontRodi,
     scaffoldBackgroundColor: ColorsRodi.fons,
     appBarTheme: const AppBarTheme(
       backgroundColor: ColorsRodi.tinta,
       foregroundColor: Colors.white,
+      toolbarHeight: 44,
+      centerTitle: false,
+      scrolledUnderElevation: 0,
       titleTextStyle: TextStyle(
-        fontSize: 20,
+        fontFamily: fontRodi,
+        color: Colors.white,
+        fontSize: 18,
         fontWeight: FontWeight.w700,
-        letterSpacing: 0.5,
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
@@ -79,10 +111,7 @@ ThemeData temaRodi() {
         foregroundColor: ColorsRodi.tinta,
         minimumSize: const Size.fromHeight(52),
         shape: forma,
-        textStyle: const TextStyle(
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.6,
-        ),
+        textStyle: textBoto,
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -91,17 +120,36 @@ ThemeData temaRodi() {
         minimumSize: const Size.fromHeight(48),
         side: const BorderSide(color: ColorsRodi.groc, width: 2),
         shape: forma,
+        textStyle: textBoto,
       ),
+    ),
+    // El groc sobre blanc no es llegeix: els botons de text van en tinta.
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: ColorsRodi.tinta),
     ),
     cardTheme: CardThemeData(
       color: Colors.white,
+      elevation: 2,
+      shadowColor: ColorsRodi.tinta.withValues(alpha: 0.35),
       shape: forma,
       margin: EdgeInsets.zero,
     ),
-    inputDecorationTheme: const InputDecorationTheme(
-      border: OutlineInputBorder(),
+    inputDecorationTheme: InputDecorationTheme(
+      border: OutlineInputBorder(borderRadius: radi),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: radi,
+        borderSide: const BorderSide(color: ColorsRodi.linia),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: radi,
+        borderSide: const BorderSide(color: ColorsRodi.tinta, width: 2),
+      ),
+      floatingLabelStyle: const TextStyle(color: ColorsRodi.tinta),
       filled: true,
       fillColor: Colors.white,
+    ),
+    textSelectionTheme: const TextSelectionThemeData(
+      cursorColor: ColorsRodi.tinta,
     ),
   );
 }

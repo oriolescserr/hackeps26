@@ -3,13 +3,16 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../contracte/model.dart';
 import '../core/format.dart';
+import '../core/progres.dart';
 import '../core/tema.dart';
 import '../dades/client_taller.dart';
-import '../widgets/xip_estat.dart';
-import 'informe.dart';
+import '../widgets/barra_rodi.dart';
+import '../widgets/peu_accio.dart';
+import '../widgets/rail_progres.dart';
+import 'danys/pantalla_danys.dart';
 import 'roda/pantalla_roda.dart';
 
-/// El cotxe vist des de dalt: les quatre rodes, en la posició on són.
+/// Les quatre rodes, cadascuna amb el flanc i el dibuix.
 class PantallaVehicle extends StatefulWidget {
   const PantallaVehicle({
     super.key,
@@ -42,123 +45,244 @@ class _PantallaVehicleState extends State<PantallaVehicle> {
     }
   }
 
-  Future<void> _obreRoda(Posicio posicio) async {
+  Future<void> _obreRoda(Posicio posicio, {required bool profunditat}) async {
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => PantallaRoda(
+      PageRouteBuilder<void>(
+        pageBuilder: (_, _, _) => PantallaRoda(
           serveis: widget.serveis,
-          vehicleId: _vehicle.id,
+          vehicle: _vehicle,
           posicio: posicio,
-          inicial: _vehicle.pneumatics[posicio],
+          pasInicial: profunditat ? 1 : 0,
         ),
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
       ),
     );
     await _recarrega();
   }
 
-  void _obreInforme() => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) =>
-          PantallaInforme(serveis: widget.serveis, vehicleId: _vehicle.id),
-    ),
-  );
+  Future<void> _obreDanys() async {
+    if (!rodesFetes(_vehicle)) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            PantallaDanys(serveis: widget.serveis, vehicle: _vehicle),
+      ),
+    );
+    await _recarrega();
+  }
 
   @override
   Widget build(BuildContext context) {
-    Widget roda(Posicio p) => _TargetaRoda(
+    Widget roda(Posicio p) => _Roda(
       posicio: p,
       pneumatic: _vehicle.pneumatics[p],
-      onTap: () => _obreRoda(p),
+      onObre: (profunditat) => _obreRoda(p, profunditat: profunditat),
     );
+    final rodesOk = rodesFetes(_vehicle);
     return Scaffold(
-      appBar: AppBar(title: Text(_vehicle.matricula)),
-      body: RefreshIndicator(
-        onRefresh: _recarrega,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            const Center(
-              child: Text(
-                'DAVANT',
-                style: TextStyle(
-                  color: ColorsRodi.secundari,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1,
+      appBar: const BarraRodi(),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          RailProgres(progresDe(_vehicle)),
+          Expanded(
+            child: RefreshIndicator(
+              color: ColorsRodi.tinta,
+              onRefresh: _recarrega,
+              child: LayoutBuilder(
+                builder: (context, caixa) => ListView(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                  children: [
+                    Text(
+                      formataMatricula(_vehicle.matricula),
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        height: 1.1,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    const Text(
+                      'Toqueu el flanc o el dibuix de cada roda.',
+                      style: TextStyle(color: ColorsRodi.secundari),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      height: (caixa.maxHeight - 72).clamp(340.0, 560.0),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              children: [
+                                Expanded(child: roda(Posicio.de)),
+                                const SizedBox(height: 10),
+                                Expanded(child: roda(Posicio.pe)),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              children: [
+                                Expanded(child: roda(Posicio.dd)),
+                                const SizedBox(height: 10),
+                                Expanded(child: roda(Posicio.pd)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (_error case final error?) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        error,
+                        style: TextStyle(color: aspecte(Estat.illegal).text),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ),
-            const SizedBox(height: 8),
-            Row(
-              spacing: 12,
-              children: [
-                Expanded(child: roda(Posicio.de)),
-                Expanded(child: roda(Posicio.dd)),
-              ],
+          ),
+          if (rodesOk)
+            PeuAccio(
+              text: 'AFEGIR DANYS',
+              icona: Icons.photo_camera_outlined,
+              onPressed: _obreDanys,
             ),
-            const SizedBox(height: 12),
-            Row(
-              spacing: 12,
-              children: [
-                Expanded(child: roda(Posicio.pe)),
-                Expanded(child: roda(Posicio.pd)),
-              ],
-            ),
-            if (_error case final error?) ...[
-              const SizedBox(height: 12),
-              Text(error, style: TextStyle(color: aspecte(Estat.illegal).text)),
-            ],
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _vehicle.pneumatics.isEmpty ? null : _obreInforme,
-              child: const Text('VEURE INFORME'),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }
 }
 
-class _TargetaRoda extends StatelessWidget {
-  const _TargetaRoda({
+/// Una roda del cotxe: el lloc, i dos botons grans (flanc i dibuix).
+class _Roda extends StatelessWidget {
+  const _Roda({
     required this.posicio,
     required this.pneumatic,
-    required this.onTap,
+    required this.onObre,
   });
 
   final Posicio posicio;
   final Pneumatic? pneumatic;
+  final void Function(bool profunditat) onObre;
+
+  @override
+  Widget build(BuildContext context) {
+    final flancFet = pneumatic?.flanc?.mida != null;
+    final mm = pneumatic?.profunditatMm?.minima;
+    final dibuixFet = mm != null;
+    final (sobre, sota) = switch (posicio) {
+      Posicio.de => ('Davant', 'esquerre'),
+      Posicio.dd => ('Davant', 'dreta'),
+      Posicio.pe => ('Darrere', 'esquerre'),
+      Posicio.pd => ('Darrere', 'dreta'),
+    };
+    final vora = flancFet && dibuixFet
+        ? ColorsRodi.groc
+        : (flancFet || dibuixFet ? ColorsRodi.tinta : ColorsRodi.linia);
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: vora, width: flancFet && dibuixFet ? 3 : 1.5),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+            child: Text(
+              '$sobre\n$sota',
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                height: 1.05,
+              ),
+            ),
+          ),
+          Expanded(
+            child: _Part(
+              nom: 'Flanc',
+              fet: flancFet,
+              detall: flancFet ? 'Fet' : 'Falta',
+              onTap: () => onObre(false),
+            ),
+          ),
+          const Divider(height: 1, color: ColorsRodi.linia),
+          Expanded(
+            child: _Part(
+              nom: 'Dibuix',
+              fet: dibuixFet,
+              detall: mm == null ? 'Falta' : '${formataMm(mm)} mm',
+              onTap: () => onObre(true),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Part extends StatelessWidget {
+  const _Part({
+    required this.nom,
+    required this.fet,
+    required this.detall,
+    required this.onTap,
+  });
+
+  final String nom;
+  final bool fet;
+  final String detall;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final minima = pneumatic?.profunditatMm?.minima;
-    final mida = pneumatic?.flanc?.mida;
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 6,
-            children: [
-              Text(
-                posicio.nom,
-                style: const TextStyle(color: ColorsRodi.secundari),
+    final color = fet ? ColorsRodi.tinta : ColorsRodi.secundari;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          children: [
+            Icon(
+              fet ? Icons.check_circle : Icons.radio_button_unchecked,
+              size: 26,
+              color: fet ? ColorsRodi.tinta : ColorsRodi.apagat,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    nom,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      height: 1.1,
+                    ),
+                  ),
+                  Text(
+                    detall,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
               ),
-              Text(
-                minima == null ? '–' : '${formataMm(minima)} mm',
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              Text(mida?.toString() ?? 'Sense mida'),
-              XipEstat(estatDeProfunditat(minima)),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

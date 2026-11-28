@@ -20,9 +20,9 @@ El que el mòbil i l'ordinador han d'entendre igual. Si canvieu alguna cosa d'aq
   - `text_ocr`: el text cru de la foto, per poder revisar errors.
   - `profunditat_mm`: interior, centre i exterior (Nivell 3).
   - `origen`: d'on ve cada dada: `ocr`, `corregit` (l'OCR i una persona l'ha esmenat), `manual` o `foto` (mesurada amb la moneda).
-- `danys`: llista de danys (Nivell 5). `origen` és `manual` o `detector`.
+- `danys`: llista de danys (Nivell 5). `origen` és `manual` o `detector`. `foto` és el camí local de la foto feta a mà, o null.
 
-L'informe (Nivell 4) no es desa: el servidor el calcula cada vegada a `GET /api/vehicles/{id}/informe`, així sempre coincideix amb les dades.
+L'informe (Nivell 4) no es desa: el servidor el calcula cada vegada a `GET /api/vehicles/{id}/informe`, així sempre coincideix amb les dades. La versió sense servidor el calcula al mòbil amb les mateixes regles (`app/lib/informe/regles.dart`).
 
 ## Afegir un camp
 

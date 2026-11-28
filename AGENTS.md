@@ -5,7 +5,7 @@ App de revisió d'entrada de pneumàtics per a la HackEPS 2026. Mòbil Flutter (
 ## Regles
 
 - **El contracte mana.** `contracte/` és la font única del JSON, les taules i els casos del Nivell 1. Un canvi de dades comença allà i després toca `servidor/src/rodi/model.py` i `app/lib/contracte/model.dart`.
-- **Regles bessones.** `servidor/src/rodi/flanc/regles.py` i `app/lib/flanc/regles.dart` fan el mateix. Un canvi a una és un canvi a l'altra, amb el cas afegit a `contracte/casos_flanc.json`.
+- **Regles bessones.** `servidor/src/rodi/flanc/regles.py` i `app/lib/flanc/regles.dart` fan el mateix. Un canvi a una és un canvi a l'altra, amb el cas afegit a `contracte/casos_flanc.json`. També ho són `servidor/src/rodi/informe/regles.py` i `app/lib/informe/regles.dart` (l'informe sense servidor).
 - **Català** als identificadors del domini, a les claus JSON i als textos; sense accents als identificadors.
 - **Funcions pures** per a les regles: reben dades i tornen dades. La xarxa, els fitxers i la càmera queden a les vores (`api/`, `dades/`, `correccio/`, `pantalles/`).
 - **Lògica de pantalla en controladors** `ChangeNotifier`, provats sense càmera ni xarxa.

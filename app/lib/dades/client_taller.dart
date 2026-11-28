@@ -25,6 +25,9 @@ class ClientTaller {
   final String Function() _urlBase;
   final http.Client _http;
 
+  /// Cert si el taller és dins del mòbil i no cal cap connexió.
+  bool get local => false;
+
   Future<bool> salut() async {
     try {
       await _peticio(() => _http.get(_uri('/salut')));

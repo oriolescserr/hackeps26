@@ -55,6 +55,126 @@ Estat estatDeProfunditat(double? mm) {
 String normalitzaMatricula(String text) =>
     text.replaceAll(RegExp(r'[\s-]'), '').toUpperCase();
 
+/// Consonants de la matrícula actual (sense vocals, ni Ñ, ni Q).
+const _lletresActuals = 'BCDFGHJKLMNPRSTVWXYZ';
+
+/// Codis de província de la matrícula antiga, inclosos els que ja no s'emeten.
+const _provincies = {
+  'A',
+  'AB',
+  'AL',
+  'AV',
+  'B',
+  'BA',
+  'BI',
+  'BU',
+  'C',
+  'CA',
+  'CC',
+  'CE',
+  'CO',
+  'CR',
+  'CS',
+  'CU',
+  'GC',
+  'GE',
+  'GI',
+  'GR',
+  'GU',
+  'H',
+  'HU',
+  'J',
+  'L',
+  'LE',
+  'LO',
+  'LU',
+  'M',
+  'MA',
+  'ML',
+  'MU',
+  'NA',
+  'O',
+  'OR',
+  'OU',
+  'P',
+  'PM',
+  'PO',
+  'S',
+  'SA',
+  'SE',
+  'SG',
+  'SO',
+  'SS',
+  'T',
+  'TE',
+  'TF',
+  'TO',
+  'V',
+  'VA',
+  'VI',
+  'Z',
+  'ZA',
+};
+
+const errorMatricula =
+    'La matrícula no és vàlida. Ha de ser 1234 BCD, o l\'antiga B 1234 CD.';
+
+/// Posa els espais mentre s'escriu: `1234 BCD` o `B 1234 CD`.
+String formataMatricula(String text) {
+  final net = text.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+  if (net.isEmpty) return '';
+  if (RegExp(r'^[0-9]').hasMatch(net)) {
+    final digits = StringBuffer();
+    final lletres = StringBuffer();
+    for (final c in net.split('')) {
+      if (digits.length < 4) {
+        if (RegExp(r'[0-9]').hasMatch(c)) digits.write(c);
+      } else if (lletres.length < 3 && RegExp(r'[A-Z]').hasMatch(c)) {
+        lletres.write(c);
+      }
+    }
+    if (lletres.isEmpty) return digits.toString();
+    return '$digits $lletres';
+  }
+
+  var i = 0;
+  var provincia = '';
+  while (i < net.length &&
+      RegExp(r'[A-Z]').hasMatch(net[i]) &&
+      provincia.length < 2) {
+    final prova = provincia + net[i];
+    if (!_provincies.any((p) => p.startsWith(prova))) break;
+    provincia = prova;
+    i++;
+  }
+  if (provincia.isEmpty) return net.length <= 8 ? net : net.substring(0, 8);
+
+  final digits = StringBuffer();
+  final sufix = StringBuffer();
+  for (final c in net.substring(i).split('')) {
+    if (digits.length < 4) {
+      if (RegExp(r'[0-9]').hasMatch(c)) digits.write(c);
+    } else if (sufix.length < 2 && RegExp(r'[A-Z]').hasMatch(c)) {
+      sufix.write(c);
+    }
+  }
+  final out = StringBuffer(provincia);
+  if (digits.isNotEmpty) out.write(' $digits');
+  if (sufix.isNotEmpty) out.write(' $sufix');
+  return out.toString();
+}
+
+/// Cert per a la matrícula actual (1234 BCD) i l'antiga de província (B 1234 CD).
+bool matriculaEspanyola(String text) {
+  final matricula = normalitzaMatricula(text);
+  if (RegExp('^[0-9]{4}[$_lletresActuals]{3}\$').hasMatch(matricula)) {
+    return true;
+  }
+  final antiga = RegExp(r'^([A-Z]{1,2})([0-9]{4})([A-Z]{1,2})$')
+      .firstMatch(matricula);
+  return antiga != null && _provincies.contains(antiga.group(1));
+}
+
 T? _opcional<T>(Object? valor, T Function(Json) llegeix) =>
     valor == null ? null : llegeix(valor as Json);
 
@@ -283,6 +403,7 @@ class Dany {
     required this.tipus,
     this.origen = 'manual',
     this.confianca,
+    this.foto,
   });
 
   factory Dany.fromJson(Json j) => Dany(
@@ -290,6 +411,7 @@ class Dany {
     tipus: j['tipus'] as String,
     origen: j['origen'] as String,
     confianca: _decimal(j['confianca']),
+    foto: j['foto'] as String?,
   );
 
   final String zona;
@@ -299,11 +421,15 @@ class Dany {
   final String origen;
   final double? confianca;
 
+  /// Camí de la foto al mòbil. Null si encara no n'hi ha.
+  final String? foto;
+
   Json toJson() => {
     'zona': zona,
     'tipus': tipus,
     'origen': origen,
     'confianca': confianca,
+    'foto': foto,
   };
 }
 
@@ -369,7 +495,7 @@ String _uuidV4() {
       '${h.substring(16, 20)}-${h.substring(20)}';
 }
 
-// ---- Nivell 4: l'informe (el calcula el servidor) ----
+// ---- Nivell 4: l'informe (el calcula el servidor, o el mòbil si va sol) ----
 
 class InformePneumatic {
   const InformePneumatic({
