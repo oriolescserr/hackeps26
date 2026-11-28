@@ -4,7 +4,7 @@
 // reconstrueix el cercle sencer, també la part que la goma amaga. La fondària és el
 // tros de cercle que queda per sota de la línia de la goma.
 //
-// Mateix càlcul que script/src/rodi/profunditat/moneda.py i prototip/moneda.html.
+// Mateix càlcul que script/src/rodi/profunditat/moneda.py.
 // El redreçat d'una moneda inclinada (mesuraInclinada) només és a l'app.
 
 import 'dart:math';

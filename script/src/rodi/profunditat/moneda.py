@@ -4,7 +4,7 @@ La moneda té una mida coneguda. Amb uns quants punts de la vora visible es
 reconstrueix el cercle sencer, també la part que la goma amaga. La fondària és el
 tros de cercle que queda per sota de la línia de la goma.
 
-Avui els punts els marca una persona (prototip/moneda.html fa el mateix càlcul).
+Avui els punts els marca una persona.
 La detecció automàtica anirà a `mesura_imatge`.
 """
 
@@ -79,5 +79,5 @@ def mesura_imatge(cami: Path, diametre_mm: float = DIAMETRES_MM["1€"]) -> Mesu
     """Troba sola la moneda i la goma a la foto. Pendent: és la peça que falta del Nivell 3."""
     raise NotImplementedError(
         "La detecció automàtica de la moneda encara no està feta. "
-        "Mentrestant, marqueu els punts a prototip/moneda.html."
+        "Mentrestant, mesureu-la amb l'app."
     )

@@ -15,8 +15,6 @@ script/               script de correcció en Python
     correccio/        analitzadors i format de sortida
   tests/
 contracte/            el que l'app i el script han d'entendre igual
-skills/rodi-visual/   identitat visual de Rodi
-prototip/             proves soltes: mesura amb moneda al navegador
 repte/                enunciat del repte i presentació de Rodi
 docs/                 imatges d'aquest README
 dades/                (no es puja) fotos i vídeos de Rodi

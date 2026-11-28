@@ -22,3 +22,10 @@ dist/
 
 # Models ONNX: es baixen amb `make models`
 /app/assets/models/*.onnx
+
+# Eines i notes locals: no van al repositori
+/prototip/
+/skills/
+/AGENTS.md
+/CLAUDE.md
+/opencode.json

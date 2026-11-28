@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := ajuda
-.PHONY: ajuda preparar models proves-a142 app instalar test test-script test-app revisar format prototip
+.PHONY: ajuda preparar models proves-a142 app instalar test test-script test-app revisar format
 
 ajuda: ## Mostra les ordres disponibles
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  make %-14s %s\n", $$1, $$2}'
@@ -46,6 +46,3 @@ revisar: ## Lint i format, sense canviar res (el mateix que la CI)
 format: ## Formata tot el codi
 	cd script && uv run ruff format . && uv run ruff check --fix .
 	cd app && dart format lib test
-
-prototip: ## Serveix prototip/ al port 8001 (mesura amb moneda)
-	python3 -m http.server 8001 -d prototip

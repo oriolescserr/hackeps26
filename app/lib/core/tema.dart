@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../contracte/model.dart';
 
-/// Colors de Rodi (skills/rodi-visual/rodi.css).
+/// Colors de Rodi.
 abstract final class ColorsRodi {
   static const groc = Color(0xFFF6D000);
   static const tinta = Color(0xFF36373A);
