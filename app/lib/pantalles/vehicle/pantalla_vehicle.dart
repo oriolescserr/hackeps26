@@ -61,8 +61,8 @@ class _PantallaVehicleState extends State<PantallaVehicle> {
     await _recarrega();
   }
 
+  /// Els danys es poden fer encara que faltin rodes: l'informe ensenya el que hi ha.
   Future<void> _obreDanys() async {
-    if (!rodesFetes(_vehicle)) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) =>
@@ -79,7 +79,6 @@ class _PantallaVehicleState extends State<PantallaVehicle> {
       pneumatic: _vehicle.pneumatics[p],
       onObre: (profunditat) => _obreRoda(p, profunditat: profunditat),
     );
-    final rodesOk = rodesFetes(_vehicle);
     return Scaffold(
       appBar: const BarraRodi(),
       body: Column(
@@ -147,12 +146,11 @@ class _PantallaVehicleState extends State<PantallaVehicle> {
               ),
             ),
           ),
-          if (rodesOk)
-            PeuAccio(
-              text: 'AFEGIR DANYS',
-              icona: Icons.photo_camera_outlined,
-              onPressed: _obreDanys,
-            ),
+          PeuAccio(
+            text: 'AFEGIR DANYS',
+            icona: Icons.photo_camera_outlined,
+            onPressed: _obreDanys,
+          ),
         ],
       ),
     );

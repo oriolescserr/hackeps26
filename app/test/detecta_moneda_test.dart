@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rodi_vision/pantalles/moneda/controlador_moneda.dart';
+import 'package:rodi_vision/profunditat/detecta_goma.dart';
 import 'package:rodi_vision/profunditat/detecta_moneda.dart';
 import 'package:rodi_vision/profunditat/ellipse.dart';
 import 'package:rodi_vision/profunditat/moneda.dart';
@@ -87,11 +88,38 @@ void main() {
     expect(mesura.profunditatMm, closeTo(90 * 23.25 / 600, 1e-6));
   });
 
+  group('la línia de la goma', () {
+    const e = Ellipse(Offset(450, 600), 200, 200, 0);
+
+    /// Moneda i, a cada costat, ratlles fosques a les alçades [ratlles].
+    Uint8List ambRatlles(List<int> ratlles) => foto((x, y) {
+      final d = radis(e, x * 1.0, y * 1.0);
+      if (d <= 1) return d > 1 / 1.41 ? or : plata;
+      return ratlles.any((r) => (y - r).abs() <= 7) ? (15, 15, 16) : goma;
+    });
+
+    test('agafa la més alta de les ratlles fosques', () {
+      final (a, b) = detectaGoma(ambRatlles([720, 770]), ample, alt, e)!;
+      expect(a.dy, closeTo(720, 8));
+      expect(b.dy, closeTo(720, 8));
+      expect(a.dx, lessThan(e.centre.dx));
+      expect(b.dx, greaterThan(e.centre.dx));
+    });
+
+    test('sense cap ratlla no proposa res', () {
+      expect(detectaGoma(ambRatlles(const []), ample, alt, e), isNull);
+    });
+
+    test('una ratlla per sobre de la meitat de la moneda no compta', () {
+      expect(detectaGoma(ambRatlles([520]), ample, alt, e), isNull);
+    });
+  });
+
   group('al controlador', () {
     const vora = Ellipse(Offset(500, 500), 200, 150, 0.3);
 
     test('la vora trobada passa directament a la goma', () {
-      final c = ControladorMoneda()..proposaVora(vora);
+      final c = ControladorMoneda()..proposa(vora, null);
       expect(c.ellipse, vora);
       expect(c.fase, FaseMoneda.goma);
       c
@@ -100,14 +128,25 @@ void main() {
       expect(c.mesura, isNotNull);
     });
 
+    test('amb la goma trobada ja hi ha mesura, i es pot desfer', () {
+      final c = ControladorMoneda()
+        ..proposa(vora, (const Offset(300, 600), const Offset(700, 600)));
+      expect(c.mesura, isNotNull);
+      c
+        ..desfes()
+        ..desfes();
+      expect(c.goma, isEmpty);
+      expect(c.ellipse, vora);
+    });
+
     test('desfer o tornar a començar permet marcar a mà', () {
       final c = ControladorMoneda()
-        ..proposaVora(vora)
+        ..proposa(vora, null)
         ..desfes();
       expect(c.buit, isTrue);
       expect(c.fase, FaseMoneda.vora);
       c
-        ..proposaVora(vora)
+        ..proposa(vora, null)
         ..reinicia();
       expect(c.ellipse, isNull);
     });
@@ -115,7 +154,7 @@ void main() {
     test('no trepitja el que ja s\'ha marcat a mà', () {
       final c = ControladorMoneda()
         ..afegeix(const Offset(1, 2))
-        ..proposaVora(vora);
+        ..proposa(vora, null);
       expect(c.vora, [const Offset(1, 2)]);
       expect(c.ellipse, isNull);
     });

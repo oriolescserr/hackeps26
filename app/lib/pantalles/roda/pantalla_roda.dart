@@ -9,6 +9,7 @@ import '../../contracte/model.dart';
 import '../../core/progres.dart';
 import '../../core/tema.dart';
 import '../../dades/arxiu_fotos.dart';
+import '../../dades/fotos_locals.dart';
 import '../../flanc/consens.dart';
 import '../../flanc/regles.dart' show puntuacioMaxima;
 import '../../widgets/barra_rodi.dart';
@@ -121,7 +122,14 @@ class _PantallaRodaState extends State<PantallaRoda> {
   }
 
   Future<void> _desa() async {
-    if (await _c.desa() && mounted) Navigator.of(context).pop();
+    if (!await _c.desa()) return;
+    // Les fotos del flanc van a l'informe en PDF; es queden al mòbil.
+    await (await FotosLocals.obre()).desaRoda(
+      widget.vehicle.id,
+      widget.posicio,
+      flanc: [for (final f in _c.fotos) f.cami],
+    );
+    if (mounted) Navigator.of(context).pop();
   }
 
   @override

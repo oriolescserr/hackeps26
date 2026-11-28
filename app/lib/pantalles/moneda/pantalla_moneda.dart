@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/format.dart';
 import '../../core/tema.dart';
+import '../../profunditat/detecta_cercle.dart';
+import '../../profunditat/detecta_goma.dart';
 import '../../profunditat/detecta_moneda.dart';
 import '../../profunditat/ellipse.dart';
 import '../../profunditat/moneda.dart';
@@ -15,8 +17,8 @@ import 'controlador_moneda.dart';
 
 const _blau = Color(0xFF00D5FF);
 
-/// Mesura la fondària d'una ranura: la moneda es troba sola (o es marca a mà) i la
-/// goma es marca sobre la foto.
+/// Mesura la fondària d'una ranura: la moneda i la línia de la goma es troben soles
+/// si es veuen clares; si no, es marquen a mà sobre la foto.
 /// Torna els mm amb `Navigator.pop`, o null si es cancel·la.
 class PantallaMoneda extends StatefulWidget {
   const PantallaMoneda({super.key, required this.camiFoto, required this.zona});
@@ -68,12 +70,17 @@ class _PantallaMonedaState extends State<PantallaMoneda> {
     _c.comencaCerca();
     final dades = await imatge.toByteData();
     if (dades == null || !mounted) return;
-    final vora = await _enUnAltreFil(
+    final (clara, vora, goma) = await _enUnAltreFil(
       dades.buffer.asUint8List(),
       imatge.width,
       imatge.height,
     );
-    if (mounted) _c.proposaVora(vora);
+    if (!mounted) return;
+    if (clara != null) {
+      _c.proposaPunts(clara);
+    } else {
+      _c.proposa(vora, goma);
+    }
   }
 
   void _fesServir() {
@@ -170,9 +177,20 @@ class _PantallaMonedaState extends State<PantallaMoneda> {
   }
 }
 
+/// Primer la moneda clara sobre goma negra (la rodona i la ratlla de la goma); si
+/// no, l'anell daurat i la seva goma.
 // Fora de la classe perquè el fil nou no s'endugui la pantalla.
-Future<Ellipse?> _enUnAltreFil(Uint8List rgba, int ample, int alt) =>
-    Isolate.run(() => detectaMoneda(rgba, ample, alt));
+Future<(PropostaMoneda?, Ellipse?, (Offset, Offset)?)> _enUnAltreFil(
+  Uint8List rgba,
+  int ample,
+  int alt,
+) => Isolate.run(() {
+  final clara = detectaMonedaClara(rgba, ample, alt);
+  if (clara != null) return (clara, null, null);
+  final vora = detectaMoneda(rgba, ample, alt);
+  if (vora == null) return (null, null, null);
+  return (null, vora, detectaGoma(rgba, ample, alt, vora));
+});
 
 class _Capcalera extends StatelessWidget {
   const _Capcalera(this.c);
@@ -318,8 +336,11 @@ class _Marques extends CustomPainter {
       final d = b - a;
       canvas.drawLine(a - d, b + d, linia..color = _blau);
     }
-    for (final p in c.vora) {
-      canvas.drawCircle(p * escala, 5, groc);
+    // Els punts trobats sols són molts: n'hi ha prou amb el cercle.
+    if (!c.automatica) {
+      for (final p in c.vora) {
+        canvas.drawCircle(p * escala, 5, groc);
+      }
     }
     for (final p in goma) {
       canvas.drawCircle(p * escala, 5, blau);
