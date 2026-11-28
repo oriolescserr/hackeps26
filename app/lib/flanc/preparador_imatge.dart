@@ -106,34 +106,30 @@ class EinesFoto {
     });
   }
 
-  /// Alçades de la franja a cada costat del traç, en proporció a la seva llargada:
-  /// una línia llarga (205/55 R16 91V) fins a una de curta (1624).
-  static const alcades = [.06, .1, .2];
+  /// Alçades que es llegeixen, en proporció a la de l'àrea pintada: el dit no sempre
+  /// va pel mig de les lletres.
+  static const alcades = [.8, 1.15, 1.6];
 
-  /// La línia repassada amb el dit, redreçada i desada en un fitxer per alçada.
-  Future<List<String>> franges(FotoBase base, Arc arc) async {
+  /// La línia repassada amb el dit, redreçada i desada en un fitxer per alçada. `gruix`
+  /// és el de l'àrea pintada, en píxels de la foto.
+  Future<List<String>> franges(FotoBase base, Arc arc, double gruix) async {
     final desti =
         '${(await getTemporaryDirectory()).path}/'
         'franja_${DateTime.now().microsecondsSinceEpoch}';
     return Future.wait([
       for (final (i, alcada) in alcades.indexed)
-        _franja(base.cami, arc, alcada, '${desti}_$i.jpg'),
+        _franja(base.cami, arc, gruix / 2 * alcada, '${desti}_$i.jpg'),
     ]);
   }
 }
 
 // Fora de la classe perquè el fil només s'endugui el que necessita.
-Future<String> _franja(String foto, Arc arc, double alcada, String desti) =>
+Future<String> _franja(String foto, Arc arc, double migAlt, String desti) =>
     Isolate.run(() {
       final gris = img.grayscale(
         img.decodeImage(File(foto).readAsBytesSync())!,
       );
-      final recta = desenrotlla(
-        gris,
-        arc,
-        migAlt: arc.longitud * alcada,
-        ampleMaxim: 1600,
-      );
+      final recta = desenrotlla(gris, arc, migAlt: migAlt, ampleMaxim: 1600);
       File(desti).writeAsBytesSync(img.encodeJpg(recta, quality: 95));
       return desti;
     });

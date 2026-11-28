@@ -12,7 +12,7 @@ import '../../core/progres.dart';
 import '../../core/tema.dart';
 import '../../dades/arxiu_fotos.dart';
 import '../../dades/fotos_locals.dart';
-import '../../flanc/regles.dart' show midaValida, puntuacioMaxima;
+import '../../flanc/regles.dart' show midaValida;
 import '../../widgets/barra_rodi.dart';
 import '../../widgets/peu_accio.dart';
 import '../../widgets/rail_progres.dart';
@@ -94,15 +94,15 @@ class _PantallaRodaState extends State<PantallaRoda> {
         '${widget.posicio.codi}_${DateTime.now().millisecondsSinceEpoch}.jpg',
       ),
     );
-    final fet = await Navigator.of(context).push<bool>(
+    final linies = await Navigator.of(context).push<List<List<String>>>(
       MaterialPageRoute(
         builder: (_) => PantallaLinies(camiFoto: foto.path, roda: _c),
       ),
     );
-    if (!mounted) return;
-    final llegida = _c.fotos.any((f) => f.cami == foto.path);
-    if (fet != true && !llegida) return; // enrere sense llegir res
-    await _c.afegeixFoto(foto.path);
+    if (linies == null || !mounted) return;
+    final lectura = _c.afegeixFoto(foto.path, linies: linies);
+    _omple(); // el que s'ha marcat surt de seguida
+    await lectura;
     if (mounted) _omple();
   }
 
@@ -241,10 +241,6 @@ class _PantallaRodaState extends State<PantallaRoda> {
     if (_c.fotos.isNotEmpty) ...[
       const SizedBox(height: 12),
       _FotosFlanc(fotos: _c.fotos, onTreu: _c.ocupat ? null : _treuFoto),
-    ],
-    if (_c.avis case final avis?) ...[
-      const SizedBox(height: 8),
-      Text(avis, style: TextStyle(color: aspecte(Estat.canviar).text)),
     ],
     if (_c.alternativesMida.isNotEmpty) ...[
       const SizedBox(height: 8),

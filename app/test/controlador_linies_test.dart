@@ -25,4 +25,20 @@ void main() {
       ..mou((x: 30, y: 1));
     expect(c.acaba(1000), isNull);
   });
+
+  test('el gruix es canvia dins dels límits i esborra la línia pintada', () {
+    final c = ControladorLinies()
+      ..comenca((x: 0, y: 0))
+      ..mou((x: 500, y: 0))
+      ..acaba(1000);
+    expect(c.gruix, ControladorLinies.gruixPerDefecte);
+    c.canviaGruix(.15);
+    expect(c.gruix, .15);
+    expect(c.arc, isNull);
+    expect(c.ajustant, isTrue);
+    c.acabaGruix();
+    expect(c.ajustant, isFalse);
+    c.canviaGruix(9);
+    expect(c.gruix, ControladorLinies.gruixMaxim);
+  });
 }

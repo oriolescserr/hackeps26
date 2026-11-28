@@ -13,8 +13,9 @@ import '../roda/controlador_roda.dart';
 import 'controlador_linies.dart';
 
 /// Després de la foto del flanc: el recepcionista passa el dit per sobre del text (la
-/// mida, el DOT) i, en deixar-lo anar, l'app el redreça i el llegeix. Torna true amb
-/// FET, o null si se surt enrere.
+/// mida, el DOT) i, en deixar-lo anar, l'app el redreça i el llegeix. Amb ACCEPTAR
+/// torna el que ha llegit a cada línia (encara que no hi hagi trobat res); null si se
+/// surt enrere.
 class PantallaLinies extends StatefulWidget {
   const PantallaLinies({
     super.key,
@@ -34,6 +35,7 @@ class PantallaLinies extends StatefulWidget {
 class _PantallaLiniesState extends State<PantallaLinies> {
   final _c = ControladorLinies();
   FotoBase? _base;
+  final _linies = <List<String>>[];
   bool _llegint = false;
   String? _error;
 
@@ -60,14 +62,15 @@ class _PantallaLiniesState extends State<PantallaLinies> {
   }
 
   Future<void> _acaba(FotoBase base) async {
-    final arc = _c.acaba(max(base.ample, base.alt));
+    final costat = max(base.ample, base.alt);
+    final arc = _c.acaba(costat);
     if (arc == null) return;
     setState(() {
       _llegint = true;
       _error = null;
     });
     try {
-      final franges = await widget.eines.franges(base, arc);
+      final franges = await widget.eines.franges(base, arc, _c.gruix * costat);
       final marca = DateTime.now().millisecondsSinceEpoch;
       unawaited(
         arxivaFoto(
@@ -75,11 +78,7 @@ class _PantallaLiniesState extends State<PantallaLinies> {
           '${widget.roda.posicio.codi}_${marca}_linia.jpg',
         ),
       );
-      await widget.roda.afegeixFoto(
-        widget.camiFoto,
-        franges: franges,
-        sencera: false,
-      );
+      _linies.add(await widget.roda.llegeixLinia(franges));
     } on Exception catch (e) {
       debugPrint('Error llegint la línia: $e');
       if (mounted) {
@@ -117,14 +116,13 @@ class _PantallaLiniesState extends State<PantallaLinies> {
               null => const SizedBox.shrink(),
             },
           ),
-          ListenableBuilder(
-            listenable: widget.roda,
-            builder: (context, _) => _Peu(
-              roda: widget.roda,
-              llegint: _llegint,
-              error: _error ?? widget.roda.error,
-              onFet: _llegint ? null : () => Navigator.of(context).pop(true),
-            ),
+          _Peu(
+            c: _c,
+            llegint: _llegint,
+            error: _error,
+            onAccepta: _llegint
+                ? null
+                : () => Navigator.of(context).pop(_linies),
           ),
         ],
       ),
@@ -151,7 +149,10 @@ class _PantallaLiniesState extends State<PantallaLinies> {
                 height: mida.height,
                 fit: BoxFit.fill,
               ),
-              CustomPaint(size: mida, painter: _Trac(_c, escala)),
+              CustomPaint(
+                size: mida,
+                painter: _Trac(_c, escala, max(base.ample, base.alt) * escala),
+              ),
             ],
           ),
         ),
@@ -160,24 +161,22 @@ class _PantallaLiniesState extends State<PantallaLinies> {
   }
 }
 
-/// El que s'ha llegit fins ara.
+/// El gruix i el botó d'acceptar.
 class _Peu extends StatelessWidget {
   const _Peu({
-    required this.roda,
+    required this.c,
     required this.llegint,
     required this.error,
-    required this.onFet,
+    required this.onAccepta,
   });
 
-  final ControladorRoda roda;
+  final ControladorLinies c;
   final bool llegint;
   final String? error;
-  final VoidCallback? onFet;
+  final VoidCallback? onAccepta;
 
   @override
   Widget build(BuildContext context) {
-    final d = roda.dades;
-    final servei = [?d?.carrega?.index, ?d?.velocitat?.codi].join();
     return Container(
       color: Colors.white,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
@@ -188,38 +187,31 @@ class _Peu extends StatelessWidget {
           spacing: 10,
           children: [
             if (llegint) const LinearProgressIndicator(),
-            if (error case final e?)
-              Text(e, style: TextStyle(color: aspecte(Estat.illegal).text)),
             Row(
               children: [
-                for (final (nom, valor) in [
-                  ('Mida', d?.mida?.toString() ?? ''),
-                  ('Càrrega', servei),
-                  ('DOT', d?.dot?.codi ?? ''),
-                ])
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          nom,
-                          style: const TextStyle(color: ColorsRodi.secundari),
-                        ),
-                        Text(
-                          valor.isEmpty ? '—' : valor,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
+                const Text('Gruix'),
+                const SizedBox(width: 12),
+                const Icon(Icons.circle, size: 8),
+                Expanded(
+                  child: ListenableBuilder(
+                    listenable: c,
+                    builder: (context, _) => Slider(
+                      value: c.gruix,
+                      min: ControladorLinies.gruixMinim,
+                      max: ControladorLinies.gruixMaxim,
+                      onChanged: llegint ? null : c.canviaGruix,
+                      onChangeEnd: (_) => c.acabaGruix(),
                     ),
                   ),
+                ),
+                const Icon(Icons.circle, size: 20),
               ],
             ),
+            if (error case final e?)
+              Text(e, style: TextStyle(color: aspecte(Estat.illegal).text)),
             FilledButton(
-              onPressed: onFet,
-              child: Text(llegint ? 'LLEGINT…' : 'FET'),
+              onPressed: onAccepta,
+              child: Text(llegint ? 'CARREGANT…' : 'ACCEPTAR'),
             ),
           ],
         ),
@@ -230,12 +222,22 @@ class _Peu extends StatelessWidget {
 
 /// El rastre del dit i, quan es deixa anar, la línia que es llegeix.
 class _Trac extends CustomPainter {
-  _Trac(this.c, this.escala) : super(repaint: c);
+  _Trac(this.c, this.escala, this.costat) : super(repaint: c);
   final ControladorLinies c;
   final double escala;
 
+  /// Costat llarg de la foto a la pantalla.
+  final double costat;
+
   @override
   void paint(Canvas canvas, Size size) {
+    if (c.ajustant) {
+      canvas.drawCircle(
+        size.center(Offset.zero),
+        c.gruix * costat / 2,
+        Paint()..color = ColorsRodi.groc.withValues(alpha: .55),
+      );
+    }
     final arc = c.arc;
     final punts = arc == null
         ? c.trac
@@ -250,12 +252,12 @@ class _Trac extends CustomPainter {
       Paint()
         ..color = ColorsRodi.groc.withValues(alpha: arc == null ? .55 : .35)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 22
+        ..strokeWidth = c.gruix * costat
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
   }
 
   @override
-  bool shouldRepaint(_Trac old) => old.escala != escala;
+  bool shouldRepaint(_Trac old) => old.escala != escala || old.costat != costat;
 }

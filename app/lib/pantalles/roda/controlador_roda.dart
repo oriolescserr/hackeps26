@@ -70,7 +70,6 @@ class ControladorRoda extends ChangeNotifier {
   String? _progres;
   final _fotos = <FotoFlanc>[];
   LecturaCombinada? _combinada;
-  String? _avis;
   String? _error;
 
   DadesFlanc? get dades => _dades;
@@ -85,76 +84,58 @@ class ControladorRoda extends ChangeNotifier {
   /// Què s'està fent ara mateix ("Llegint la foto 2: versió 3 de 6").
   String? get progres => _progres;
 
-  /// Explica una lectura pobra (sense text o sense dades).
-  String? get avis => _avis;
   String? get textOcr => _textOcr;
   List<FotoFlanc> get fotos => List.unmodifiable(_fotos);
 
   /// Quantes fotos coincideixen en cada camp (null si no hi ha fotos).
   LecturaCombinada? get combinada => _combinada;
 
-  /// Llegeix una foto (les línies redreçades i, si `sencera`, les versions de tota la
-  /// foto) i torna a votar amb totes. Si la foto ja hi era, s'hi afegeix el que s'ha
-  /// llegit: la foto i les seves línies són un sol vot.
+  /// El text de cada versió d'una línia redreçada. No canvia cap dada: es fan servir
+  /// quan s'accepta, amb [afegeixFoto].
+  Future<List<String>> llegeixLinia(List<String> franges) async {
+    // Alhora, cada una al seu fil: és el que més triga.
+    final versions = await Future.wait(franges.map(preparador.variantsFranja));
+    final textos = <String>[];
+    for (final versio in versions.expand((v) => v)) {
+      final text = await lector.llegeix(versio);
+      debugPrint('OCR línia: $text');
+      textos.add(text);
+    }
+    return textos;
+  }
+
+  /// Afegeix una foto i torna a votar amb totes. El que s'ha llegit a les `linies`
+  /// compta de seguida; després es llegeix tota la foto. La foto i les seves línies
+  /// són un sol vot.
   Future<void> afegeixFoto(
     String camiImatge, {
-    List<String> franges = const [],
-    bool sencera = true,
+    List<List<String>> linies = const [],
   }) async {
-    final index = _fotos.indexWhere((f) => f.cami == camiImatge);
-    final abans = index < 0 ? null : _fotos[index];
-    final numero = (index < 0 ? _fotos.length : index) + 1;
+    final numero = _fotos.length + 1;
     _canvia(() {
       _ocupat = true;
       _error = null;
       _progres = 'Preparant la foto $numero…';
     });
+    final textos = linies.expand((l) => l).toList();
+    if (linies.isNotEmpty) {
+      _posaFoto(camiImatge, textos, linies.length);
+      _recombina();
+    }
     try {
-      final versions = [
-        // Alhora, cada una al seu fil: és el que més triga.
-        for (final v in await Future.wait(
-          franges.map(preparador.variantsFranja),
-        ))
-          ...v,
-        if (sencera) ...await preparador.variants(camiImatge),
-      ];
-      final lectures = <DadesFlanc>[];
-      final textos = <String>[];
-      var millorText = abans?.text ?? '';
-      var millorPunts = abans?.campsTrobats ?? -1;
+      final versions = await preparador.variants(camiImatge);
       for (final (i, versio) in versions.indexed) {
         _canvia(
           () => _progres =
               'Llegint la foto $numero: versió ${i + 1} de ${versions.length}',
         );
         final text = await lector.llegeix(versio);
-        final dades = llegeixText(text);
-        debugPrint(
-          'OCR foto $numero versió ${i + 1} (${puntuacio(dades)} camps): $text',
-        );
-        lectures.add(dades);
+        debugPrint('OCR foto $numero versió ${i + 1}: $text');
         textos.add(text);
-        if (puntuacio(dades) > millorPunts ||
-            (millorText.isEmpty && text.trim().isNotEmpty)) {
-          millorPunts = puntuacio(dades);
-          millorText = text.trim();
-        }
       }
-      final foto = FotoFlanc(
-        cami: camiImatge,
-        lectures: [...?abans?.lectures, ...lectures],
-        text: millorText,
-        textos: [...?abans?.textos, ...textos],
-        linies: (abans?.linies ?? 0) + (franges.isEmpty ? 0 : 1),
-      );
-      if (abans == null) {
-        _fotos.add(foto);
-      } else {
-        _fotos[index] = foto;
-      }
+      _posaFoto(camiImatge, textos, linies.length);
       _recombina();
-      // Amb una línia sola encara en poden venir més: no es tria res per ell.
-      if (sencera) _triaHabitual();
+      _triaHabitual();
     } on Exception catch (e) {
       debugPrint('Error llegint la foto: $e'); // el detall, només al registre
       _canvia(
@@ -168,13 +149,34 @@ class ControladorRoda extends ChangeNotifier {
     }
   }
 
+  void _posaFoto(String cami, List<String> textos, int linies) {
+    final lectures = [for (final t in textos) llegeixText(t)];
+    var millor = '';
+    var millorPunts = -1;
+    for (final (i, text) in textos.indexed) {
+      final punts = puntuacio(lectures[i]);
+      if (punts > millorPunts || (millor.isEmpty && text.trim().isNotEmpty)) {
+        millorPunts = punts;
+        millor = text.trim();
+      }
+    }
+    final foto = FotoFlanc(
+      cami: cami,
+      lectures: lectures,
+      text: millor,
+      textos: [...textos],
+      linies: linies,
+    );
+    final index = _fotos.indexWhere((f) => f.cami == cami);
+    index < 0 ? _fotos.add(foto) : _fotos[index] = foto;
+  }
+
   void treuFoto(int index) {
     _fotos.removeAt(index);
     _recombina();
   }
 
   void _recombina() => _canvia(() {
-    _avis = null;
     _alternativesMida = const [];
     if (_fotos.isEmpty) {
       _combinada = null;
@@ -191,25 +193,6 @@ class ControladorRoda extends ChangeNotifier {
     };
     _dades = _interpreta(combinada.dades.extres);
     _origenFlanc = _aMa.isEmpty ? Origen.ocr : Origen.corregit;
-    final trobats = combinada.vots.length;
-    if (textos.isEmpty) {
-      _avis =
-          "No s'ha trobat cap text. Acosteu-vos, enfoqueu les lletres i il·lumineu "
-          'de costat (una llanterna rasant, no el flaix).';
-    } else if (trobats == 0) {
-      _avis =
-          "S'ha llegit text però cap dada del pneumàtic. Afegiu una foto més a prop "
-          'de la mida (205/55 R16...) o escriviu les dades a les caselles.';
-    } else if (combinada.dades.mida == null || combinada.dades.dot == null) {
-      _avis =
-          'Falta ${combinada.dades.mida == null ? 'la mida' : 'el DOT'}: '
-          'afegiu una foto centrada en aquesta part.';
-    } else if (combinada.dades.carrega == null ||
-        combinada.dades.velocitat == null) {
-      _avis =
-          "No s'han llegit la càrrega i la velocitat: escriviu-les a les caselles "
-          '(per exemple 94 i W).';
-    }
     _alternativesMida = _midesDubtoses(combinada.dades.mida);
   });
 

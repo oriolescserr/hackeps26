@@ -165,8 +165,11 @@ class _FotosFlanc extends StatelessWidget {
               ),
             ),
             title: Text(
-              'Foto ${i + 1}: ${foto.campsTrobats} de $puntuacioMaxima camps'
-              '${foto.linies > 0 ? ' · ${foto.linies} ${foto.linies == 1 ? 'línia' : 'línies'}' : ''}',
+              foto.dades.isEmpty
+                  ? 'Foto ${i + 1}'
+                  : 'Foto ${i + 1} (${foto.dades})',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
             subtitle: Text(
               foto.text.isEmpty

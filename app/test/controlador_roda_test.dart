@@ -147,10 +147,9 @@ void main() {
     expect(c.profunditat.centre, 3.2);
   });
 
-  test('si la foto no té text, ho diu i no es queda en blanc', () async {
+  test('una foto sense text també es queda a la llista', () async {
     final c = controlador(ocr: '  ');
     await c.afegeixFoto('foto.jpg');
-    expect(c.avis, contains('cap text'));
     expect(c.fotos.single.cami, 'foto.jpg');
   });
 
@@ -159,7 +158,6 @@ void main() {
     await c.afegeixFoto('foto.jpg');
     expect(c.fotos.single.text, 'TUBELESS\nRADIAL');
     expect(c.dades?.mida, isNull);
-    expect(c.avis, contains('cap dada'));
   });
 
   test(
@@ -182,11 +180,9 @@ void main() {
       },
     );
     await c.afegeixFoto('mida.jpg');
-    expect(c.avis, contains('DOT'));
     await c.afegeixFoto('dot.jpg');
     await c.afegeixFoto('marca.jpg');
     expect(c.dades?.textCanonic, 'Michelin 205/55 R16 91V DOT 3423');
-    expect(c.avis, isNull);
     c.treuFoto(1);
     expect(c.dades?.dot, isNull);
   });
@@ -195,14 +191,19 @@ void main() {
     final c = controlador(
       perFoto: {'foto.jpg': 'EfficientGrip', 'linia.jpg': '205/55R16 94W'},
     );
-    await c.afegeixFoto('foto.jpg', franges: ['linia.jpg']);
+    await c.afegeixFoto(
+      'foto.jpg',
+      linies: [
+        await c.llegeixLinia(['linia.jpg']),
+      ],
+    );
     expect(c.fotos.single.linies, 1);
     expect(c.dades?.mida?.toString(), '205/55 R16');
     expect(c.dades?.marca, 'Goodyear');
     expect(c.combinada?.vots['mida'], 1);
   });
 
-  test('cada línia repassada s\'afegeix a la mateixa foto', () async {
+  test('una línia no canvia res fins que s\'accepta', () async {
     final c = controlador(
       perFoto: {
         'mida.jpg': '205/55R16 94W',
@@ -210,21 +211,48 @@ void main() {
         'foto.jpg': 'EfficientGrip',
       },
     );
-    await c.afegeixFoto('foto.jpg', franges: ['mida.jpg'], sencera: false);
-    expect(c.dades?.mida?.toString(), '205/55 R16');
-    expect(c.dades?.marca, isNull); // la foto sencera encara no s'ha llegit
-    await c.afegeixFoto('foto.jpg', franges: ['dot.jpg'], sencera: false);
-    await c.afegeixFoto('foto.jpg');
+    final linies = [
+      await c.llegeixLinia(['mida.jpg']),
+      await c.llegeixLinia(['dot.jpg']),
+    ];
+    expect(c.dades, isNull);
+    expect(c.fotos, isEmpty);
+
+    final lectura = c.afegeixFoto('foto.jpg', linies: linies);
+    // Surt de seguida, mentre encara es llegeix la resta de la foto.
+    expect(c.camp(CampFlanc.amplada), '205');
+    expect(c.camp(CampFlanc.dot), '3423');
+    expect(c.camp(CampFlanc.marca), '');
+    await lectura;
     expect(c.dades?.textCanonic, 'Goodyear 205/55 R16 94W DOT 3423');
     expect(c.fotos.single.linies, 2);
     expect(c.combinada?.fotos, 1);
   });
 
+  test(
+    'si a la línia no s\'ha trobat res, les caselles queden buides',
+    () async {
+      final c = controlador(perFoto: {'linia.jpg': 'XXXX'});
+      await c.afegeixFoto(
+        'foto.jpg',
+        linies: [
+          await c.llegeixLinia(['linia.jpg']),
+        ],
+      );
+      expect(CampFlanc.values.map(c.camp), everyElement(''));
+    },
+  );
+
   test('mida dubtosa: ofereix les opcions i el recepcionista tria', () async {
     final c = controlador(
       perFoto: {'linia.jpg': '2D5/SSR1S', 'foto.jpg': '2D5/5SR1S DOT 2125'},
     );
-    await c.afegeixFoto('foto.jpg', franges: ['linia.jpg']);
+    await c.afegeixFoto(
+      'foto.jpg',
+      linies: [
+        await c.llegeixLinia(['linia.jpg']),
+      ],
+    );
     // 205/55 R15 no és una mida habitual i 205/55 R16 sí: es tria sola.
     expect(c.dades?.mida?.toString(), '205/55 R16');
     expect(c.alternativesMida, ['205/55 R16', '205/55 R15']);
@@ -232,7 +260,6 @@ void main() {
     c.triaMida('205/55 R15');
     expect(c.dades?.mida?.toString(), '205/55 R15');
     c.triaMida('205/55 R16');
-    expect(c.avis, contains('94 i W'));
 
     c.triaMida('205/55 R16');
     expect(c.dades?.mida?.toString(), '205/55 R16');
@@ -246,7 +273,12 @@ void main() {
       final c = controlador(
         perFoto: {'linia.jpg': '2D5S5R5', 'foto.jpg': 'DOT 2125'},
       );
-      await c.afegeixFoto('foto.jpg', franges: ['linia.jpg']);
+      await c.afegeixFoto(
+        'foto.jpg',
+        linies: [
+          await c.llegeixLinia(['linia.jpg']),
+        ],
+      );
       expect(c.dades?.mida, isNull);
       expect(c.alternativesMida, [
         '205/55 R16',

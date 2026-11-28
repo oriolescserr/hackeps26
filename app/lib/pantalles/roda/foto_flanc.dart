@@ -1,5 +1,5 @@
 import '../../contracte/model.dart';
-import '../../flanc/regles.dart';
+import '../../flanc/consens.dart';
 
 /// Una foto del flanc i el que n'ha llegit cada versió.
 class FotoFlanc {
@@ -22,7 +22,6 @@ class FotoFlanc {
   /// El text de la versió que ha trobat més camps.
   final String text;
 
-  int get campsTrobats => lectures.isEmpty
-      ? 0
-      : lectures.map(puntuacio).reduce((a, b) => a > b ? a : b);
+  /// El que ha donat aquesta foto sola, com "205/55 R16 91V DOT 3423". Buit si res.
+  String get dades => combina([lectures]).dades.textCanonic;
 }
