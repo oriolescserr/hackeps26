@@ -91,6 +91,7 @@ app/                Flutter (vegeu-ne el README)
 prototip/           proves soltes: moneda.html mesura la profunditat marcant la foto
 skills/rodi-visual/ identitat visual de Rodi: colors, components i normes
 dades/              (no es puja) base de dades local i fotos de Rodi
+repte/              enunciat del repte i presentació de Rodi (PDF)
 ```
 
 ## Com fer-lo créixer
