@@ -81,7 +81,11 @@ class _FilaFlanc extends StatelessWidget {
     final significat = valor.isEmpty ? '' : _significat(valor);
     final marca = camp == CampFlanc.marca;
     // Mentre s'escriu no es renya: l'error surt amb la casella plena.
-    final erroni = significat == null && valor.length >= _llargada;
+    // La construcció pot ser d'una lletra: només la Z encara espera la R.
+    final erroni =
+        significat == null &&
+        (valor.length >= _llargada ||
+            (camp == CampFlanc.construccio && valor.toUpperCase() != 'Z'));
     OutlineInputBorder vora(Color color) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(6),
       borderSide: BorderSide(color: color, width: 1.5),
@@ -101,20 +105,23 @@ class _FilaFlanc extends StatelessWidget {
         if (_numeric) FilteringTextInputFormatter.digitsOnly,
       ],
       style: const TextStyle(
-        fontSize: 17,
+        fontSize: 21,
         fontWeight: FontWeight.w700,
         fontFeatures: [FontFeature.tabularFigures()],
       ),
       decoration: InputDecoration(
         isDense: true,
         fillColor: ColorsRodi.fons,
-        // El significat va dins la casella, a la dreta.
+        // L'error de format i el significat van dins la casella, a la dreta.
         suffixText: erroni ? 'No vàlid' : significat,
         suffixStyle: TextStyle(
           color: erroni ? aspecte(Estat.illegal).text : ColorsRodi.secundari,
-          fontSize: 14,
+          fontSize: 16,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 10,
+          vertical: 10,
+        ),
         enabledBorder: vora(
           erroni ? aspecte(Estat.illegal).text : ColorsRodi.linia,
         ),
@@ -123,14 +130,18 @@ class _FilaFlanc extends StatelessWidget {
       ),
     );
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 44),
+      constraints: const BoxConstraints(minHeight: 52),
       child: Row(
         children: [
           SizedBox(
-            width: 130,
+            width: 136,
             child: Text(
               _nom,
-              style: const TextStyle(color: ColorsRodi.secundari),
+              style: const TextStyle(
+                color: ColorsRodi.secundari,
+                fontSize: 17,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
           // Totes les caselles omplen la resta de la fila: fan el mateix.

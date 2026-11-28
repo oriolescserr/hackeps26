@@ -291,11 +291,6 @@ class _PantallaRodaState extends State<PantallaRoda> {
         ),
       ),
     ),
-    if (_c.midaIncompleta)
-      Text(
-        'Per desar la mida calen amplada, perfil, construcció i llanta vàlids.',
-        style: TextStyle(color: aspecte(Estat.canviar).text),
-      ),
   ];
 
   List<Widget> _profunditat() => [
