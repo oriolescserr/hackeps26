@@ -1,17 +1,21 @@
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
 import '../../core/format.dart';
 import '../../core/tema.dart';
+import '../../profunditat/detecta_moneda.dart';
 import '../../profunditat/moneda.dart';
 import 'controlador_moneda.dart';
 
 const _blau = Color(0xFF00D5FF);
 
-/// Mesura la fondària d'una ranura marcant a mà la moneda i la goma sobre la foto.
+/// Mesura la fondària d'una ranura: la moneda es troba sola (o es marca a mà) i la
+/// goma es marca sobre la foto.
 /// Torna els mm amb `Navigator.pop`, o null si es cancel·la.
 class PantallaMoneda extends StatefulWidget {
   const PantallaMoneda({super.key, required this.camiFoto, required this.zona});
@@ -50,10 +54,24 @@ class _PantallaMonedaState extends State<PantallaMoneda> {
       final bytes = await File(widget.camiFoto).readAsBytes();
       final codec = await ui.instantiateImageCodec(bytes);
       final frame = await codec.getNextFrame();
-      if (mounted) setState(() => _imatge = frame.image);
+      if (!mounted) return;
+      setState(() => _imatge = frame.image);
+      await _buscaMoneda(frame.image);
     } on Exception catch (e) {
       if (mounted) setState(() => _error = "No s'ha pogut obrir la foto: $e");
     }
+  }
+
+  /// Si no la troba, la vora es marca a mà com sempre.
+  Future<void> _buscaMoneda(ui.Image imatge) async {
+    final dades = await imatge.toByteData();
+    if (dades == null || !mounted) return;
+    final punts = await _enUnAltreFil(
+      dades.buffer.asUint8List(),
+      imatge.width,
+      imatge.height,
+    );
+    if (mounted) _c.proposaVora(punts);
   }
 
   void _fesServir() {
@@ -149,6 +167,10 @@ class _PantallaMonedaState extends State<PantallaMoneda> {
     );
   }
 }
+
+// Fora de la classe perquè el fil nou no s'endugui la pantalla.
+Future<List<Offset>> _enUnAltreFil(Uint8List rgba, int ample, int alt) =>
+    Isolate.run(() => detectaMoneda(rgba, ample, alt));
 
 class _Capcalera extends StatelessWidget {
   const _Capcalera(this.c);

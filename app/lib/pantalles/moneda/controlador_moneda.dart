@@ -5,7 +5,7 @@ import '../../profunditat/moneda.dart';
 
 enum FaseMoneda { vora, goma }
 
-/// Els punts que marca el recepcionista sobre la foto i el resultat.
+/// Els punts de la foto (trobats sols o marcats pel recepcionista) i el resultat.
 class ControladorMoneda extends ChangeNotifier {
   static const puntsRecomanats = 6;
   static const diametreMinimPx = 300.0;
@@ -68,6 +68,16 @@ class ControladorMoneda extends ChangeNotifier {
       _goma.add(punt);
     }
   });
+
+  /// La vora trobada sola. No trepitja res que el recepcionista ja hagi marcat.
+  void proposaVora(List<Offset> punts) {
+    if (_fase != FaseMoneda.vora || _vora.isNotEmpty) return;
+    if (ajustaCercle(punts) == null) return;
+    _canvia(() {
+      _vora.addAll(punts);
+      _fase = FaseMoneda.goma;
+    });
+  }
 
   void passaAGoma() {
     if (potPassarAGoma) _canvia(() => _fase = FaseMoneda.goma);
