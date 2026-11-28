@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
+import '../../profunditat/ellipse.dart';
 import '../../profunditat/moneda.dart';
 
 enum FaseMoneda { vora, goma }
@@ -15,6 +16,8 @@ class ControladorMoneda extends ChangeNotifier {
   FaseMoneda _fase = FaseMoneda.vora;
   final _vora = <Offset>[];
   final _goma = <Offset>[];
+  Ellipse? _ellipse;
+  bool _buscant = false;
 
   Moneda get moneda => _moneda;
   FaseMoneda get fase => _fase;
@@ -22,14 +25,24 @@ class ControladorMoneda extends ChangeNotifier {
   List<Offset> get goma => List.unmodifiable(_goma);
 
   Cercle? get cercle => ajustaCercle(_vora);
+
+  /// La vora trobada sola; null si es marca a mà.
+  Ellipse? get ellipse => _ellipse;
+  bool get buit => _vora.isEmpty && _ellipse == null;
   bool get potPassarAGoma => _fase == FaseMoneda.vora && cercle != null;
 
-  MesuraMoneda? get mesura => _goma.length == 2
-      ? mesuraMoneda(_vora, (_goma[0], _goma[1]), _moneda.diametreMm)
-      : null;
+  MesuraMoneda? get mesura {
+    if (_goma.length != 2) return null;
+    final goma = (_goma[0], _goma[1]);
+    return switch (_ellipse) {
+      final e? => mesuraInclinada(e, goma, _moneda.diametreMm),
+      null => mesuraMoneda(_vora, goma, _moneda.diametreMm),
+    };
+  }
 
   /// Text del pas actual, per ensenyar a sobre de la foto.
   String get instruccio => switch (_fase) {
+    FaseMoneda.vora when _buscant && _vora.isEmpty => 'Buscant la moneda…',
     FaseMoneda.vora =>
       '1. Toqueu la vora de la moneda, ben repartit '
           '(${_vora.length} punts, millor $puntsRecomanats o més).',
@@ -49,7 +62,7 @@ class ControladorMoneda extends ChangeNotifier {
         'Els punts no fan un cercle rodó: foto torta o punt mal posat.',
       if (2 * m.cercle.radi < diametreMinimPx)
         'La moneda surt petita: feu la foto més a prop.',
-      if (_vora.length < puntsRecomanats - 1)
+      if (_ellipse == null && _vora.length < puntsRecomanats - 1)
         'Poques marques a la vora: en poseu $puntsRecomanats o més.',
     ];
   }
@@ -69,15 +82,16 @@ class ControladorMoneda extends ChangeNotifier {
     }
   });
 
-  /// La vora trobada sola. No trepitja res que el recepcionista ja hagi marcat.
-  void proposaVora(List<Offset> punts) {
-    if (_fase != FaseMoneda.vora || _vora.isNotEmpty) return;
-    if (ajustaCercle(punts) == null) return;
-    _canvia(() {
-      _vora.addAll(punts);
-      _fase = FaseMoneda.goma;
-    });
-  }
+  void comencaCerca() => _canvia(() => _buscant = true);
+
+  /// El resultat de la cerca (null si no n'ha trobat cap). No trepitja res que el
+  /// recepcionista ja hagi marcat.
+  void proposaVora(Ellipse? vora) => _canvia(() {
+    _buscant = false;
+    if (vora == null || _fase != FaseMoneda.vora || _vora.isNotEmpty) return;
+    _ellipse = vora;
+    _fase = FaseMoneda.goma;
+  });
 
   void passaAGoma() {
     if (potPassarAGoma) _canvia(() => _fase = FaseMoneda.goma);
@@ -88,6 +102,7 @@ class ControladorMoneda extends ChangeNotifier {
       _goma.removeLast();
     } else if (_fase == FaseMoneda.goma) {
       _fase = FaseMoneda.vora;
+      _ellipse = null;
     } else if (_vora.isNotEmpty) {
       _vora.removeLast();
     }
@@ -96,6 +111,7 @@ class ControladorMoneda extends ChangeNotifier {
   void reinicia() => _canvia(() {
     _vora.clear();
     _goma.clear();
+    _ellipse = null;
     _fase = FaseMoneda.vora;
   });
 

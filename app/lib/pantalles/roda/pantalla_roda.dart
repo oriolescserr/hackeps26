@@ -100,9 +100,9 @@ class _PantallaRodaState extends State<PantallaRoda> {
     _text.text = _c.textFlanc;
   }
 
-  Future<void> _mesuraAmbMoneda(Zona zona) async {
+  Future<void> _mesuraAmbMoneda(Zona zona, ImageSource font) async {
     final foto = await ImagePicker().pickImage(
-      source: ImageSource.camera,
+      source: font,
       maxWidth: 2400,
       maxHeight: 2400,
       imageQuality: 95,
@@ -267,10 +267,26 @@ class _PantallaRodaState extends State<PantallaRoda> {
         onChanged: (text) => _c.canviaProfunditat(zona, text),
       ),
       const SizedBox(height: 8),
-      OutlinedButton.icon(
-        onPressed: _c.ocupat ? null : () => _mesuraAmbMoneda(zona),
-        icon: const Icon(Icons.photo_camera_outlined),
-        label: const Text('AMB MONEDA'),
+      Row(
+        spacing: 8,
+        children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: _c.ocupat
+                  ? null
+                  : () => _mesuraAmbMoneda(zona, ImageSource.camera),
+              icon: const Icon(Icons.photo_camera_outlined),
+              label: const Text('AMB MONEDA'),
+            ),
+          ),
+          IconButton.outlined(
+            tooltip: 'Triar de la galeria',
+            onPressed: _c.ocupat
+                ? null
+                : () => _mesuraAmbMoneda(zona, ImageSource.gallery),
+            icon: const Icon(Icons.photo_library),
+          ),
+        ],
       ),
       const SizedBox(height: 18),
     ],

@@ -1,4 +1,4 @@
-// La moneda es troba sola: monedes pintades sobre goma, de centre i radi coneguts.
+// La moneda es troba sola: monedes pintades sobre goma, també inclinades.
 
 import 'dart:math';
 import 'dart:typed_data';
@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rodi_vision/pantalles/moneda/controlador_moneda.dart';
 import 'package:rodi_vision/profunditat/detecta_moneda.dart';
+import 'package:rodi_vision/profunditat/ellipse.dart';
 import 'package:rodi_vision/profunditat/moneda.dart';
 
 const ample = 900, alt = 1200;
@@ -23,46 +24,92 @@ Uint8List foto((int, int, int) Function(int x, int y) color) {
   return rgba;
 }
 
+/// Quant lluny del centre és un punt, en radis de la moneda (1 és la vora).
+double radis(Ellipse e, double x, double y) =>
+    (e.redreca(Offset(x, y)) - e.centre).distance / e.semiMajor;
+
 /// Moneda d'1 € amb un dit que en tapa la part de dalt.
-Uint8List ambMoneda(Offset centre, double radi) => foto((x, y) {
-  final d = (Offset(x.toDouble(), y.toDouble()) - centre).distance;
-  if (y < centre.dy - 0.5 * radi && (x - centre.dx).abs() < radi) return pell;
-  if (d > radi) return goma;
-  return d > 0.7 * radi ? or : plata;
+Uint8List ambMoneda(Ellipse e) => foto((x, y) {
+  final d = radis(e, x.toDouble(), y.toDouble());
+  if (y < e.centre.dy - 0.6 * e.semiMajor &&
+      (x - e.centre.dx).abs() < e.semiMajor) {
+    return pell;
+  }
+  if (d > 1) return goma;
+  return d > 1 / 1.41 ? or : plata;
 });
 
 void main() {
-  for (final (centre, radi) in [
-    (const Offset(450, 600), 200.0),
-    (const Offset(300, 800), 140.0),
-    (const Offset(600, 450), 280.0),
+  for (final e in const [
+    Ellipse(Offset(450, 600), 200, 200, 0),
+    Ellipse(Offset(400, 700), 220, 155, pi / 2),
+    Ellipse(Offset(500, 500), 240, 170, 1.2),
   ]) {
-    test('troba la moneda de radi $radi a $centre', () {
-      final punts = detectaMoneda(ambMoneda(centre, radi), ample, alt);
-      final cercle = ajustaCercle(punts)!;
-      expect((cercle.centre - centre).distance, lessThan(0.03 * radi));
-      expect(cercle.radi, closeTo(radi, 0.02 * radi));
+    test('troba la moneda amb proporció ${e.proporcio.toStringAsFixed(2)}', () {
+      final trobada = detectaMoneda(ambMoneda(e), ample, alt)!;
+      expect(
+        (trobada.centre - e.centre).distance,
+        lessThan(0.03 * e.semiMajor),
+      );
+      expect(trobada.semiMajor, closeTo(e.semiMajor, 0.03 * e.semiMajor));
+      expect(trobada.proporcio, closeTo(e.proporcio, 0.04));
     });
   }
 
   test('sense moneda no proposa res', () {
-    expect(detectaMoneda(foto((_, _) => goma), ample, alt), isEmpty);
-    expect(
-      detectaMoneda(foto((_, y) => y < alt ~/ 3 ? pell : goma), ample, alt),
-      isEmpty,
-    );
+    const e = Ellipse(Offset(450, 600), 200, 200, 0);
+    expect(detectaMoneda(foto((_, _) => goma), ample, alt), isNull);
+    // Una rodona daurada sense anell no és la moneda.
+    final disc = foto((x, y) => radis(e, x * 1.0, y * 1.0) > 1 ? goma : or);
+    expect(detectaMoneda(disc, ample, alt), isNull);
+    final dit = foto((_, y) => y < alt ~/ 3 ? pell : goma);
+    expect(detectaMoneda(dit, ample, alt), isNull);
+  });
+
+  test('inclinada, la fondària és la mateixa que de cara', () {
+    // Moneda de radi 300 px amb la goma 90 px per sobre del punt de baix.
+    const e = Ellipse(Offset(1000, 900), 300, 195, 0.4);
+    Offset inclina(Offset p) {
+      final d = p - e.centre;
+      final u = d.dx * cos(e.angle) + d.dy * sin(e.angle);
+      final v = (-d.dx * sin(e.angle) + d.dy * cos(e.angle)) * e.proporcio;
+      return e.centre +
+          Offset(
+            u * cos(e.angle) - v * sin(e.angle),
+            u * sin(e.angle) + v * cos(e.angle),
+          );
+    }
+
+    final mesura = mesuraInclinada(e, (
+      inclina(const Offset(600, 1110)),
+      inclina(const Offset(1400, 1110)),
+    ), 23.25)!;
+    expect(mesura.profunditatMm, closeTo(90 * 23.25 / 600, 1e-6));
   });
 
   group('al controlador', () {
-    final vora = [
-      for (var i = 0; i < 8; i++)
-        Offset(500 + 200 * cos(i * pi / 4), 500 + 200 * sin(i * pi / 4)),
-    ];
+    const vora = Ellipse(Offset(500, 500), 200, 150, 0.3);
 
-    test('la vora trobada encercla la moneda i passa a la goma', () {
+    test('la vora trobada passa directament a la goma', () {
       final c = ControladorMoneda()..proposaVora(vora);
-      expect(c.cercle!.radi, closeTo(200, 1e-6));
+      expect(c.ellipse, vora);
       expect(c.fase, FaseMoneda.goma);
+      c
+        ..afegeix(const Offset(300, 600))
+        ..afegeix(const Offset(700, 600));
+      expect(c.mesura, isNotNull);
+    });
+
+    test('desfer o tornar a començar permet marcar a mà', () {
+      final c = ControladorMoneda()
+        ..proposaVora(vora)
+        ..desfes();
+      expect(c.buit, isTrue);
+      expect(c.fase, FaseMoneda.vora);
+      c
+        ..proposaVora(vora)
+        ..reinicia();
+      expect(c.ellipse, isNull);
     });
 
     test('no trepitja el que ja s\'ha marcat a mà', () {
@@ -70,7 +117,7 @@ void main() {
         ..afegeix(const Offset(1, 2))
         ..proposaVora(vora);
       expect(c.vora, [const Offset(1, 2)]);
-      expect(c.fase, FaseMoneda.vora);
+      expect(c.ellipse, isNull);
     });
   });
 }

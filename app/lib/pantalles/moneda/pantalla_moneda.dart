@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../../core/format.dart';
 import '../../core/tema.dart';
 import '../../profunditat/detecta_moneda.dart';
+import '../../profunditat/ellipse.dart';
 import '../../profunditat/moneda.dart';
 import 'controlador_moneda.dart';
 
@@ -64,14 +65,15 @@ class _PantallaMonedaState extends State<PantallaMoneda> {
 
   /// Si no la troba, la vora es marca a mà com sempre.
   Future<void> _buscaMoneda(ui.Image imatge) async {
+    _c.comencaCerca();
     final dades = await imatge.toByteData();
     if (dades == null || !mounted) return;
-    final punts = await _enUnAltreFil(
+    final vora = await _enUnAltreFil(
       dades.buffer.asUint8List(),
       imatge.width,
       imatge.height,
     );
-    if (mounted) _c.proposaVora(punts);
+    if (mounted) _c.proposaVora(vora);
   }
 
   void _fesServir() {
@@ -169,7 +171,7 @@ class _PantallaMonedaState extends State<PantallaMoneda> {
 }
 
 // Fora de la classe perquè el fil nou no s'endugui la pantalla.
-Future<List<Offset>> _enUnAltreFil(Uint8List rgba, int ample, int alt) =>
+Future<Ellipse?> _enUnAltreFil(Uint8List rgba, int ample, int alt) =>
     Isolate.run(() => detectaMoneda(rgba, ample, alt));
 
 class _Capcalera extends StatelessWidget {
@@ -237,11 +239,11 @@ class _Peu extends StatelessWidget {
                 ),
                 const Spacer(),
                 TextButton(
-                  onPressed: c.vora.isEmpty ? null : c.desfes,
+                  onPressed: c.buit ? null : c.desfes,
                   child: const Text('DESFÉS'),
                 ),
                 TextButton(
-                  onPressed: c.vora.isEmpty ? null : c.reinicia,
+                  onPressed: c.buit ? null : c.reinicia,
                   child: const Text('DE NOU'),
                 ),
               ],
@@ -302,6 +304,13 @@ class _Marques extends CustomPainter {
         cercle.radi * escala,
         linia..color = ColorsRodi.groc,
       );
+    }
+    if (c.ellipse case final e?) {
+      final vora = Path()
+        ..addPolygon([
+          for (var i = 0; i < 96; i++) e.punt(i * pi / 48) * escala,
+        ], true);
+      canvas.drawPath(vora, linia..color = ColorsRodi.groc);
     }
     final goma = c.goma;
     if (goma.length == 2) {

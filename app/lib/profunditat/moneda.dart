@@ -5,9 +5,12 @@
 // tros de cercle que queda per sota de la línia de la goma.
 //
 // Mateix càlcul que servidor/src/rodi/profunditat/moneda.py i prototip/moneda.html.
+// El redreçat d'una moneda inclinada (mesuraInclinada) només és a l'app.
 
 import 'dart:math';
 import 'dart:ui' show Offset;
+
+import 'ellipse.dart';
 
 enum Moneda {
   unEuro('1 €', 23.25),
@@ -117,3 +120,18 @@ MesuraMoneda? mesuraMoneda(
     cercle: cercle,
   );
 }
+
+/// Fondària amb la moneda inclinada: es redrecen la vora i la goma fins que la
+/// moneda és rodona i es fa el mateix càlcul.
+MesuraMoneda? mesuraInclinada(
+  Ellipse vora,
+  (Offset, Offset) goma,
+  double diametreMm,
+) => mesuraMoneda(
+  [
+    for (var i = 0; i < 24; i++)
+      vora.centre + Offset(cos(i * pi / 12), sin(i * pi / 12)) * vora.semiMajor,
+  ],
+  (vora.redreca(goma.$1), vora.redreca(goma.$2)),
+  diametreMm,
+);
