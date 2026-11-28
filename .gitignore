@@ -1,0 +1,24 @@
+# Dades: la base de dades local i les fotos i vídeos de Rodi.
+# Les dades de Rodi no es poden publicar ni reutilitzar fora de la HackEPS.
+/dades/
+/data/
+*.sqlite
+*.sqlite-*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Resultats del script de correcció
+/resultats/
+
+# Editors i sistema
+.vscode/
+.idea/
+.DS_Store

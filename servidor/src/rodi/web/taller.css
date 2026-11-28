@@ -1,0 +1,11 @@
+/* Pàgina del taller. Els colors i components surten de kit/rodi.css. */
+main { max-width: 1100px; margin: 0 auto; padding: 16px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); display: grid; gap: 12px; }
+.vehicles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+.vehicle { display: grid; gap: 12px; align-content: start; }
+.vehicle header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.rodes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.roda { border: 1px solid var(--line); border-radius: var(--r); padding: 8px; display: grid; gap: 4px; min-width: 0; }
+.roda .num { font-size: 24px; }
+.chip--none { background: var(--ground); color: var(--secondary); }
+.recomanacions { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.error { color: var(--illegal-text); font-weight: 700; }

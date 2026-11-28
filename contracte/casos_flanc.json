@@ -1,0 +1,499 @@
+{
+  "_descripcio": "Casos del Nivell 1: text del flanc → camps esperats. Els passen els tests del servidor (pytest) i de l'app (flutter test). El camp 'avisos' no es compara.",
+  "avui": "2026-11-28",
+  "casos": [
+    {
+      "nom": "exemple de la presentació de Rodi",
+      "text": "205/55 R16 91V 3423",
+      "esperat": {
+        "marca": null,
+        "mida": {
+          "amplada": 205,
+          "perfil": 55,
+          "construccio": "R",
+          "llanta": 16
+        },
+        "carrega": {
+          "index": 91,
+          "kg": 615
+        },
+        "velocitat": {
+          "codi": "V",
+          "kmh": 240
+        },
+        "dot": {
+          "setmana": 34,
+          "any": 2023,
+          "edat_anys": 3
+        },
+        "extres": []
+      }
+    },
+    {
+      "nom": "flanc complet amb marca i codi DOT",
+      "text": "MICHELIN PRIMACY 4 205/55 R16 91V DOT EX 4B2X 3HT 2319",
+      "esperat": {
+        "marca": "Michelin",
+        "mida": {
+          "amplada": 205,
+          "perfil": 55,
+          "construccio": "R",
+          "llanta": 16
+        },
+        "carrega": {
+          "index": 91,
+          "kg": 615
+        },
+        "velocitat": {
+          "codi": "V",
+          "kmh": 240
+        },
+        "dot": {
+          "setmana": 23,
+          "any": 2019,
+          "edat_anys": 7
+        },
+        "extres": []
+      }
+    },
+    {
+      "nom": "sense espais, ZR i XL",
+      "text": "225/45ZR17 94W XL",
+      "esperat": {
+        "marca": null,
+        "mida": {
+          "amplada": 225,
+          "perfil": 45,
+          "construccio": "ZR",
+          "llanta": 17
+        },
+        "carrega": {
+          "index": 94,
+          "kg": 670
+        },
+        "velocitat": {
+          "codi": "W",
+          "kmh": 270
+        },
+        "dot": null,
+        "extres": [
+          "XL"
+        ]
+      }
+    },
+    {
+      "nom": "text en diverses línies, com el torna l'OCR",
+      "text": "CONTINENTAL\nPremiumContact 6\n195/65 R15\n91H\nDOT 1JX2 0820",
+      "esperat": {
+        "marca": "Continental",
+        "mida": {
+          "amplada": 195,
+          "perfil": 65,
+          "construccio": "R",
+          "llanta": 15
+        },
+        "carrega": {
+          "index": 91,
+          "kg": 615
+        },
+        "velocitat": {
+          "codi": "H",
+          "kmh": 210
+        },
+        "dot": {
+          "setmana": 8,
+          "any": 2020,
+          "edat_anys": 6
+        },
+        "extres": []
+      }
+    },
+    {
+      "nom": "lletres que l'OCR confon amb xifres (O, I)",
+      "text": "2O5/55 RI6 9IV",
+      "esperat": {
+        "marca": null,
+        "mida": {
+          "amplada": 205,
+          "perfil": 55,
+          "construccio": "R",
+          "llanta": 16
+        },
+        "carrega": {
+          "index": 91,
+          "kg": 615
+        },
+        "velocitat": {
+          "codi": "V",
+          "kmh": 240
+        },
+        "dot": null,
+        "extres": []
+      }
+    },
+    {
+      "nom": "S llegida en lloc de 5",
+      "text": "2O5/S5 R16 91V",
+      "esperat": {
+        "marca": null,
+        "mida": {
+          "amplada": 205,
+          "perfil": 55,
+          "construccio": "R",
+          "llanta": 16
+        },
+        "carrega": {
+          "index": 91,
+          "kg": 615
+        },
+        "velocitat": {
+          "codi": "V",
+          "kmh": 240
+        },
+        "dot": null,
+        "extres": []
+      }
+    },
+    {
+      "nom": "furgoneta (C) amb doble índex de càrrega",
+      "text": "215/65 R16C 109/107T",
+      "esperat": {
+        "marca": null,
+        "mida": {
+          "amplada": 215,
+          "perfil": 65,
+          "construccio": "R",
+          "llanta": 16
+        },
+        "carrega": {
+          "index": 109,
+          "kg": 1030
+        },
+        "velocitat": {
+          "codi": "T",
+          "kmh": 190
+        },
+        "dot": null,
+        "extres": []
+      }
+    },
+    {
+      "nom": "hivern: M+S i 3PMSF",
+      "text": "NOKIAN WR SNOWPROOF 205/55 R16 91H M+S 3PMSF",
+      "esperat": {
+        "marca": "Nokian",
+        "mida": {
+          "amplada": 205,
+          "perfil": 55,
+          "construccio": "R",
+          "llanta": 16
+        },
+        "carrega": {
+          "index": 91,
+          "kg": 615
+        },
+        "velocitat": {
+          "codi": "H",
+          "kmh": 210
+        },
+        "dot": null,
+        "extres": [
+          "M+S",
+          "3PMSF"
+        ]
+      }
+    },
+    {
+      "nom": "M&S equival a M+S",
+      "text": "155/70 R13 75T M&S",
+      "esperat": {
+        "marca": null,
+        "mida": {
+          "amplada": 155,
+          "perfil": 70,
+          "construccio": "R",
+          "llanta": 13
+        },
+        "carrega": {
+          "index": 75,
+          "kg": 387
+        },
+        "velocitat": {
+          "codi": "T",
+          "kmh": 190
+        },
+        "dot": null,
+        "extres": [
+          "M+S"
+        ]
+      }
+    },
+    {
+      "nom": "run flat",
+      "text": "BRIDGESTONE TURANZA 225/45 R17 91W RFT DOT 4521",
+      "esperat": {
+        "marca": "Bridgestone",
+        "mida": {
+          "amplada": 225,
+          "perfil": 45,
+          "construccio": "R",
+          "llanta": 17
+        },
+        "carrega": {
+          "index": 91,
+          "kg": 615
+        },
+        "velocitat": {
+          "codi": "W",
+          "kmh": 270
+        },
+        "dot": {
+          "setmana": 45,
+          "any": 2021,
+          "edat_anys": 5
+        },
+        "extres": [
+          "RUNFLAT"
+        ]
+      }
+    },
+    {
+      "nom": "càrrega de tres xifres i velocitat Y",
+      "text": "275/40 R20 106Y XL",
+      "esperat": {
+        "marca": null,
+        "mida": {
+          "amplada": 275,
+          "perfil": 40,
+          "construccio": "R",
+          "llanta": 20
+        },
+        "carrega": {
+          "index": 106,
+          "kg": 950
+        },
+        "velocitat": {
+          "codi": "Y",
+          "kmh": 300
+        },
+        "dot": null,
+        "extres": [
+          "XL"
+        ]
+      }
+    },
+    {
+      "nom": "S com a índex de velocitat",
+      "text": "175/65 R14 82S",
+      "esperat": {
+        "marca": null,
+        "mida": {
+          "amplada": 175,
+          "perfil": 65,
+          "construccio": "R",
+          "llanta": 14
+        },
+        "carrega": {
+          "index": 82,
+          "kg": 475
+        },
+        "velocitat": {
+          "codi": "S",
+          "kmh": 180
+        },
+        "dot": null,
+        "extres": []
+      }
+    },
+    {
+      "nom": "pneumàtic antic",
+      "text": "185/65 R14 86T DOT 1209",
+      "esperat": {
+        "marca": null,
+        "mida": {
+          "amplada": 185,
+          "perfil": 65,
+          "construccio": "R",
+          "llanta": 14
+        },
+        "carrega": {
+          "index": 86,
+          "kg": 530
+        },
+        "velocitat": {
+          "codi": "T",
+          "kmh": 190
+        },
+        "dot": {
+          "setmana": 12,
+          "any": 2009,
+          "edat_anys": 17
+        },
+        "extres": []
+      }
+    },
+    {
+      "nom": "Z llegida en lloc de 2 al DOT",
+      "text": "195/65 R15 91H DOT 4B2X 3HT 34Z3",
+      "esperat": {
+        "marca": null,
+        "mida": {
+          "amplada": 195,
+          "perfil": 65,
+          "construccio": "R",
+          "llanta": 15
+        },
+        "carrega": {
+          "index": 91,
+          "kg": 615
+        },
+        "velocitat": {
+          "codi": "H",
+          "kmh": 210
+        },
+        "dot": {
+          "setmana": 34,
+          "any": 2023,
+          "edat_anys": 3
+        },
+        "extres": []
+      }
+    },
+    {
+      "nom": "mida impossible: l'amplada sempre acaba en 5",
+      "text": "207/55 R16 91V",
+      "esperat": {
+        "marca": null,
+        "mida": null,
+        "carrega": {
+          "index": 91,
+          "kg": 615
+        },
+        "velocitat": {
+          "codi": "V",
+          "kmh": 240
+        },
+        "dot": null,
+        "extres": []
+      }
+    },
+    {
+      "nom": "DOT amb un any futur no és vàlid",
+      "text": "205/55 R16 91V DOT 4B2X 3HT 0128",
+      "esperat": {
+        "marca": null,
+        "mida": {
+          "amplada": 205,
+          "perfil": 55,
+          "construccio": "R",
+          "llanta": 16
+        },
+        "carrega": {
+          "index": 91,
+          "kg": 615
+        },
+        "velocitat": {
+          "codi": "V",
+          "kmh": 240
+        },
+        "dot": null,
+        "extres": []
+      }
+    },
+    {
+      "nom": "només la marca",
+      "text": "PIRELLI CINTURATO P7",
+      "esperat": {
+        "marca": "Pirelli",
+        "mida": null,
+        "carrega": null,
+        "velocitat": null,
+        "dot": null,
+        "extres": []
+      }
+    },
+    {
+      "nom": "text buit",
+      "text": "",
+      "esperat": {
+        "marca": null,
+        "mida": null,
+        "carrega": null,
+        "velocitat": null,
+        "dot": null,
+        "extres": []
+      }
+    },
+    {
+      "nom": "només el model: la marca es dedueix",
+      "text": "EfficientGrip Performance 2 205/55R16 94W",
+      "esperat": {
+        "marca": "Goodyear",
+        "mida": {
+          "amplada": 205,
+          "perfil": 55,
+          "construccio": "R",
+          "llanta": 16
+        },
+        "carrega": {
+          "index": 94,
+          "kg": 670
+        },
+        "velocitat": {
+          "codi": "W",
+          "kmh": 270
+        },
+        "dot": null,
+        "extres": []
+      }
+    },
+    {
+      "nom": "marca amb una lletra mal llegida",
+      "text": "MICHELN PRIMACY 4",
+      "esperat": {
+        "marca": "Michelin",
+        "mida": null,
+        "carrega": null,
+        "velocitat": null,
+        "dot": null,
+        "extres": []
+      }
+    },
+    {
+      "nom": "model amb una lletra de menys",
+      "text": "EFICIENTGRIP",
+      "esperat": {
+        "marca": "Goodyear",
+        "mida": null,
+        "carrega": null,
+        "velocitat": null,
+        "dot": null,
+        "extres": []
+      }
+    },
+    {
+      "nom": "la marca escrita guanya al model",
+      "text": "DUNLOP TURANZA",
+      "esperat": {
+        "marca": "Dunlop",
+        "mida": null,
+        "carrega": null,
+        "velocitat": null,
+        "dot": null,
+        "extres": []
+      }
+    },
+    {
+      "nom": "paraules curtes no es corregeixen",
+      "text": "TOY0 RADIAL",
+      "esperat": {
+        "marca": null,
+        "mida": null,
+        "carrega": null,
+        "velocitat": null,
+        "dot": null,
+        "extres": []
+      }
+    }
+  ]
+}

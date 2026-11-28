@@ -1,0 +1,60 @@
+{
+  "versio_contracte": 1,
+  "id": "6f1c2a9e-3b4d-4c8e-9a1f-2d3e4f5a6b7c",
+  "matricula": "1234KLM",
+  "creat": "2026-11-28T10:02:11Z",
+  "actualitzat": "2026-11-28T10:04:05Z",
+  "pneumatics": {
+    "DE": {
+      "flanc": {
+        "marca": "Michelin",
+        "mida": { "amplada": 205, "perfil": 55, "construccio": "R", "llanta": 16 },
+        "carrega": { "index": 91, "kg": 615 },
+        "velocitat": { "codi": "V", "kmh": 240 },
+        "dot": { "setmana": 34, "any": 2023, "edat_anys": 3 },
+        "extres": [],
+        "avisos": []
+      },
+      "text_ocr": "MICHELIN PRIMACY 4 205/55 R16 91V DOT EX 4B2X 3HT 3423",
+      "profunditat_mm": { "interior": 4.8, "centre": 5.0, "exterior": 4.9 },
+      "origen": { "flanc": "ocr", "profunditat": "manual" }
+    },
+    "DD": {
+      "flanc": {
+        "marca": "Michelin",
+        "mida": { "amplada": 205, "perfil": 55, "construccio": "R", "llanta": 16 },
+        "carrega": { "index": 91, "kg": 615 },
+        "velocitat": { "codi": "V", "kmh": 240 },
+        "dot": { "setmana": 34, "any": 2023, "edat_anys": 3 },
+        "extres": [],
+        "avisos": []
+      },
+      "text_ocr": "MICHELIN 205/55 R16 91V DOT 3423",
+      "profunditat_mm": { "interior": 4.5, "centre": 4.7, "exterior": 4.6 },
+      "origen": { "flanc": "corregit", "profunditat": "foto" }
+    },
+    "PE": {
+      "flanc": {
+        "marca": null,
+        "mida": { "amplada": 205, "perfil": 55, "construccio": "R", "llanta": 16 },
+        "carrega": { "index": 91, "kg": 615 },
+        "velocitat": { "codi": "V", "kmh": 240 },
+        "dot": null,
+        "extres": [],
+        "avisos": ["No s'ha trobat la data de fabricació (DOT)."]
+      },
+      "text_ocr": null,
+      "profunditat_mm": { "interior": 2.7, "centre": 2.9, "exterior": 3.0 },
+      "origen": { "flanc": "manual", "profunditat": "manual" }
+    },
+    "PD": {
+      "flanc": null,
+      "text_ocr": null,
+      "profunditat_mm": { "interior": 2.9, "centre": 3.0, "exterior": null },
+      "origen": { "flanc": null, "profunditat": "manual" }
+    }
+  },
+  "danys": [
+    { "zona": "para-xocs davanter", "tipus": "ratllada", "origen": "manual", "confianca": null }
+  ]
+}
