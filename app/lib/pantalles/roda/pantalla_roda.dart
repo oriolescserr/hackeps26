@@ -158,7 +158,7 @@ class _PantallaRodaState extends State<PantallaRoda> {
         if (!didPop) setState(() => _pas = 0);
       },
       child: Scaffold(
-        appBar: BarraRodi(titol: flanc ? 'FLANC' : 'PROFUNDITAT'),
+        appBar: const BarraRodi(),
         body: ListenableBuilder(
           listenable: _c,
           builder: (context, _) => Column(
@@ -170,7 +170,8 @@ class _PantallaRodaState extends State<PantallaRoda> {
                   padding: const EdgeInsets.all(18),
                   children: [
                     Text(
-                      widget.posicio.nom,
+                      '${flanc ? 'Flanc' : 'Profunditat'} - '
+                      '${widget.posicio.nom}',
                       style: const TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.w700,

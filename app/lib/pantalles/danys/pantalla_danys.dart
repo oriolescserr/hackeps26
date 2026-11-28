@@ -114,7 +114,7 @@ class _PantallaDanysState extends State<PantallaDanys> {
     final pendent = _fotoNova;
     final complet = _on.text.trim().isNotEmpty && _que.text.trim().isNotEmpty;
     return Scaffold(
-      appBar: const BarraRodi(titol: 'COS DEL COTXE'),
+      appBar: const BarraRodi(),
       body: Column(
         children: [
           RailProgres(progresDe(_vehicle, obert: Pas.danys)),
@@ -122,6 +122,10 @@ class _PantallaDanysState extends State<PantallaDanys> {
             child: ListView(
               padding: const EdgeInsets.all(18),
               children: [
+                const Text(
+                  'Cos del cotxe',
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+                ),
                 const Text(
                   'Feu una foto de cada cosa que estigui malament. '
                   "S'afegeix a l'informe. El vídeo de 360° vindrà després.",

@@ -7,9 +7,9 @@ import '../../core/progres.dart';
 import '../../core/tema.dart';
 import '../../dades/taller.dart';
 import '../../widgets/barra_rodi.dart';
+import '../../widgets/icona_roda.dart';
 import '../../widgets/peu_accio.dart';
 import '../../widgets/rail_progres.dart';
-import '../../widgets/xip_estat.dart';
 import '../danys/pantalla_danys.dart';
 import '../roda/pantalla_roda.dart';
 
@@ -64,6 +64,11 @@ class _PantallaVehicleState extends State<PantallaVehicle> {
 
   /// Els danys es poden fer encara que faltin rodes: l'informe ensenya el que hi ha.
   Future<void> _obreDanys() async {
+    final incomplet = Posicio.values.any(
+      (p) => !_completa(_vehicle.pneumatics[p]),
+    );
+    if (incomplet && !await _confirmaIncomplet()) return;
+    if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) =>
@@ -71,6 +76,47 @@ class _PantallaVehicleState extends State<PantallaVehicle> {
       ),
     );
     await _recarrega();
+  }
+
+  /// Tancar el full sense triar és quedar-se a les rodes.
+  Future<bool> _confirmaIncomplet() async {
+    final continua = await showModalBottomSheet<bool>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 24, 18, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Estàs segur?',
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Encara falten dades de les rodes.',
+                style: TextStyle(color: ColorsRodi.secundari),
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('COMPLETAR DADES'),
+              ),
+              const SizedBox(height: 4),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('CONTINUAR IGUALMENT'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return continua ?? false;
   }
 
   @override
@@ -148,6 +194,10 @@ class _PantallaVehicleState extends State<PantallaVehicle> {
   }
 }
 
+/// Una roda és completa quan té la mida del flanc i el dibuix.
+bool _completa(Pneumatic? pneumatic) =>
+    pneumatic?.flanc?.mida != null && pneumatic?.profunditatMm?.minima != null;
+
 /// Una roda del cotxe: el costat i les dues feines, una sota l'altra.
 class _Roda extends StatelessWidget {
   const _Roda({
@@ -164,7 +214,7 @@ class _Roda extends StatelessWidget {
   Widget build(BuildContext context) {
     final mida = pneumatic?.flanc?.mida;
     final mm = pneumatic?.profunditatMm?.minima;
-    final feta = mida != null && mm != null;
+    final feta = _completa(pneumatic);
     final costat = switch (posicio) {
       Posicio.de || Posicio.pe => 'Esquerra',
       Posicio.dd || Posicio.pd => 'Dreta',
@@ -190,7 +240,7 @@ class _Roda extends StatelessWidget {
             ),
           ),
           _Feina(
-            icona: Icons.photo_camera_outlined,
+            icona: const IconaFlanc(color: ColorsRodi.tinta, size: 24),
             nom: 'Flanc',
             resultat: mida?.toString(),
             onTap: () => onObre(false),
@@ -202,10 +252,9 @@ class _Roda extends StatelessWidget {
             color: ColorsRodi.linia,
           ),
           _Feina(
-            icona: Icons.straighten,
+            icona: const Icon(Icons.straighten, size: 20),
             nom: 'Dibuix',
             resultat: mm == null ? null : '${formataMm(mm)} mm',
-            estat: mm == null ? null : estatDeProfunditat(mm),
             onTap: () => onObre(true),
           ),
         ],
@@ -222,13 +271,11 @@ class _Feina extends StatelessWidget {
     required this.nom,
     required this.resultat,
     required this.onTap,
-    this.estat,
   });
 
-  final IconData icona;
+  final Widget icona;
   final String nom;
   final String? resultat;
-  final Estat? estat;
   final VoidCallback onTap;
 
   @override
@@ -249,34 +296,23 @@ class _Feina extends StatelessWidget {
                   radius: 18,
                   backgroundColor: fet ? ColorsRodi.groc : ColorsRodi.fons,
                   foregroundColor: ColorsRodi.tinta,
-                  child: Icon(fet ? Icons.check_rounded : icona, size: 20),
+                  child: fet
+                      ? const Icon(Icons.check_rounded, size: 20)
+                      : icona,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          resultat ?? nom,
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            fontFeatures: [FontFeature.tabularFigures()],
-                          ),
-                        ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      resultat ?? nom,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: [FontFeature.tabularFigures()],
                       ),
-                      if (estat case final estat?)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: XipEstat(estat),
-                          ),
-                        ),
-                    ],
+                    ),
                   ),
                 ),
               ],

@@ -9,6 +9,8 @@ import '../../core/tema.dart';
 import '../../dades/arxiu_fotos.dart';
 import '../../flanc/desenrotlla.dart';
 import '../../flanc/preparador_imatge.dart';
+import '../../widgets/barra_rodi.dart';
+import '../../widgets/titol_fosc.dart';
 import '../roda/controlador_roda.dart';
 import 'controlador_linies.dart';
 
@@ -94,11 +96,12 @@ class _PantallaLiniesState extends State<PantallaLinies> {
     canPop: !_llegint,
     child: Scaffold(
       backgroundColor: ColorsRodi.tinta,
-      appBar: AppBar(title: const Text('LLEGIR EL FLANC')),
+      appBar: const BarraRodi(),
       body: Column(
         children: [
+          TitolFosc('Flanc - ${widget.roda.posicio.nom}'),
           const Padding(
-            padding: EdgeInsets.fromLTRB(16, 12, 16, 8),
+            padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: Text(
               'Passeu el dit per sobre del text, de principi a fi. Primer la '
               'mida i després el DOT.',

@@ -86,7 +86,7 @@ class _PantallaInformeState extends State<PantallaInforme> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const BarraRodi(titol: 'INFORME'),
+      appBar: const BarraRodi(),
       body: Column(
         children: [
           RailProgres(progresDe(widget.vehicle, obert: Pas.informe)),
@@ -188,6 +188,11 @@ class _Contingut extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        const Text(
+          'Informe',
+          style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 12),
         Card(
           color: ColorsRodi.tinta,
           child: Padding(

@@ -13,6 +13,8 @@ import '../../profunditat/detecta_goma.dart';
 import '../../profunditat/detecta_moneda.dart';
 import '../../profunditat/ellipse.dart';
 import '../../profunditat/moneda.dart';
+import '../../widgets/barra_rodi.dart';
+import '../../widgets/titol_fosc.dart';
 import 'controlador_moneda.dart';
 
 const _blau = Color(0xFF00D5FF);
@@ -93,11 +95,12 @@ class _PantallaMonedaState extends State<PantallaMoneda> {
     final imatge = _imatge;
     return Scaffold(
       backgroundColor: ColorsRodi.tinta,
-      appBar: AppBar(title: Text('MONEDA · ${widget.zona.toUpperCase()}')),
+      appBar: const BarraRodi(),
       body: ListenableBuilder(
         listenable: _c,
         builder: (context, _) => Column(
           children: [
+            TitolFosc('Moneda - ${widget.zona}'),
             _Capcalera(_c),
             Expanded(
               child: imatge == null

@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../core/tema.dart';
 
-/// La capçalera: barra de carbó i la banda de dibuix groga.
+/// La capçalera de totes les pantalles: barra de carbó amb el logotip i la banda de
+/// dibuix groga. El títol de cada pantalla va al cos.
 class BarraRodi extends StatelessWidget implements PreferredSizeWidget {
-  const BarraRodi({super.key, this.titol});
-
-  /// Sense títol hi va el logotip.
-  final String? titol;
+  const BarraRodi({super.key});
 
   static const _alcadaBarra = 44.0;
 
@@ -18,14 +16,11 @@ class BarraRodi extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) => AppBar(
     titleSpacing: Navigator.canPop(context) ? 0 : 18,
-    title: switch (titol) {
-      final titol? => Text(titol),
-      null => Image.asset(
-        'assets/logo-vision.png',
-        height: 14,
-        semanticLabel: 'Rodi Vision',
-      ),
-    },
+    title: Image.asset(
+      'assets/logo-vision.png',
+      height: 14,
+      semanticLabel: 'Rodi Vision',
+    ),
     bottom: const PreferredSize(
       preferredSize: Size.fromHeight(_BandaDibuix.alcada),
       child: _BandaDibuix(),

@@ -12,7 +12,7 @@ El que l'app i el script de correcció han d'entendre igual. Si canvieu alguna c
 
 - `id`: UUID que genera el mòbil. Identifica el vehicle al mòbil.
 - `matricula`: en majúscules i sense espais ni guions (`1234KLM`).
-- `creat` i `actualitzat`: opcionals; ara l'app no els omple.
+- `creat` i `actualitzat`: opcionals. L'app omple `creat` quan registra el vehicle i, al cap d'un any, l'esborra amb les seves fotos; `actualitzat` no l'omple.
 - `pneumatics`: un objecte per posició. Les rodes que encara no s'han fet no hi surten.
   - `DE` davanter esquerre, `DD` davanter dret, `PE` posterior esquerre, `PD` posterior dret.
 - Cada pneumàtic:

@@ -24,4 +24,29 @@ void main() {
     expect(informe.falten, [Posicio.dd, Posicio.pe, Posicio.pd]);
     expect(informe.recomanacions.single, startsWith('Eix davanter'));
   });
+
+  test('el vehicle s\'esborra sol al cap d\'un any de registrar-lo', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    var ara = DateTime.utc(2026, 11, 28);
+    final fotosEsborrades = <String>[];
+    final taller = Taller(
+      prefs,
+      ara: () => ara,
+      esborraFotos: (id) async => fotosEsborrades.add(id),
+    );
+    final v = await taller.desaVehicle(Vehicle.nou('1234KLM'));
+
+    // Tocar-lo no torna a començar el compte.
+    ara = DateTime.utc(2027, 6, 1);
+    await taller.desaPneumatic(v.id, Posicio.de, const Pneumatic());
+
+    ara = DateTime.utc(2027, 11, 28);
+    expect(await taller.vehicles(), hasLength(1));
+
+    ara = DateTime.utc(2027, 11, 29);
+    expect(await taller.vehicles(), isEmpty);
+    expect(fotosEsborrades, [v.id]);
+    expect(await Taller(prefs, ara: () => ara).vehicles(), isEmpty);
+  });
 }

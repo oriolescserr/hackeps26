@@ -47,8 +47,25 @@ void main() {
     );
 
     expect(find.text('3,2 mm'), findsOneWidget);
-    expect(find.text('PLANIFICAR'), findsOneWidget);
+    expect(find.text('PLANIFICAR'), findsNothing);
     expect(find.text('Flanc'), findsNWidgets(4));
     expect(find.text('Dibuix'), findsNWidgets(3));
+
+    // Amb dades per completar, els danys demanen confirmació.
+    await tester.tap(find.text('AFEGIR DANYS'));
+    await tester.pumpAndSettle();
+    expect(find.text('Estàs segur?'), findsOneWidget);
+    expect(find.byType(BottomSheet), findsOneWidget);
+
+    await tester.tap(find.text('COMPLETAR DADES'));
+    await tester.pumpAndSettle();
+    expect(find.text('Estàs segur?'), findsNothing);
+    expect(find.text('Cos del cotxe'), findsNothing);
+
+    await tester.tap(find.text('AFEGIR DANYS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CONTINUAR IGUALMENT'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cos del cotxe'), findsOneWidget);
   });
 }

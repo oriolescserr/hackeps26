@@ -12,6 +12,20 @@ Future<String> copiaFoto(String cami, String nom) async {
   return fitxer.path;
 }
 
+/// Esborra les fotos d'un vehicle: totes porten el seu id al nom.
+Future<void> esborraFotosVehicle(String vehicleId) async {
+  try {
+    final arrel = await getApplicationSupportDirectory();
+    final dir = Directory('${arrel.path}/fotos');
+    if (!dir.existsSync()) return;
+    for (final f in dir.listSync().whereType<File>()) {
+      if (f.uri.pathSegments.last.contains(vehicleId)) f.deleteSync();
+    }
+  } on Exception catch (e) {
+    debugPrint("No s'han pogut esborrar les fotos de $vehicleId: $e");
+  }
+}
+
 /// Desa una còpia de les fotos i franges a la carpeta interna de l'app
 /// (files/fotos). Amb la versió de depuració es poden baixar per millorar la
 /// lectura: `adb exec-out run-as cat.rodi.rodi_vision cat files/fotos/<nom>`.
