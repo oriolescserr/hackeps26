@@ -93,13 +93,17 @@ class ControladorRoda extends ChangeNotifier {
   /// Quantes fotos coincideixen en cada camp (null si no hi ha fotos).
   LecturaCombinada? get combinada => _combinada;
 
-  /// Llegeix una foto més (totes les seves versions, i les línies redreçades si
-  /// n'hi ha) i torna a votar amb totes. La foto i les seves línies són un sol vot.
+  /// Llegeix una foto (les línies redreçades i, si `sencera`, les versions de tota la
+  /// foto) i torna a votar amb totes. Si la foto ja hi era, s'hi afegeix el que s'ha
+  /// llegit: la foto i les seves línies són un sol vot.
   Future<void> afegeixFoto(
     String camiImatge, {
     List<String> franges = const [],
+    bool sencera = true,
   }) async {
-    final numero = _fotos.length + 1;
+    final index = _fotos.indexWhere((f) => f.cami == camiImatge);
+    final abans = index < 0 ? null : _fotos[index];
+    final numero = (index < 0 ? _fotos.length : index) + 1;
     _canvia(() {
       _ocupat = true;
       _error = null;
@@ -107,14 +111,17 @@ class ControladorRoda extends ChangeNotifier {
     });
     try {
       final versions = [
-        for (final franja in franges)
-          ...await preparador.variantsFranja(franja),
-        ...await preparador.variants(camiImatge),
+        // Alhora, cada una al seu fil: és el que més triga.
+        for (final v in await Future.wait(
+          franges.map(preparador.variantsFranja),
+        ))
+          ...v,
+        if (sencera) ...await preparador.variants(camiImatge),
       ];
       final lectures = <DadesFlanc>[];
       final textos = <String>[];
-      var millorText = '';
-      var millorPunts = -1;
+      var millorText = abans?.text ?? '';
+      var millorPunts = abans?.campsTrobats ?? -1;
       for (final (i, versio) in versions.indexed) {
         _canvia(
           () => _progres =
@@ -133,17 +140,21 @@ class ControladorRoda extends ChangeNotifier {
           millorText = text.trim();
         }
       }
-      _fotos.add(
-        FotoFlanc(
-          cami: camiImatge,
-          lectures: lectures,
-          text: millorText,
-          textos: textos,
-          franges: franges.length,
-        ),
+      final foto = FotoFlanc(
+        cami: camiImatge,
+        lectures: [...?abans?.lectures, ...lectures],
+        text: millorText,
+        textos: [...?abans?.textos, ...textos],
+        linies: (abans?.linies ?? 0) + (franges.isEmpty ? 0 : 1),
       );
+      if (abans == null) {
+        _fotos.add(foto);
+      } else {
+        _fotos[index] = foto;
+      }
       _recombina();
-      _triaHabitual();
+      // Amb una línia sola encara en poden venir més: no es tria res per ell.
+      if (sencera) _triaHabitual();
     } on Exception catch (e) {
       debugPrint('Error llegint la foto: $e'); // el detall, només al registre
       _canvia(

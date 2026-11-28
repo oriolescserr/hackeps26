@@ -77,4 +77,35 @@ void main() {
     expect(dalt.x, closeTo(300, 1e-6));
     expect(dalt.y, closeTo(190, 1e-6));
   });
+
+  test(
+    "el dit que tremola segueix l'arc, una mica més llarg pels dos costats",
+    () {
+      final atzar = Random(3);
+      for (final (g0, g1) in [(-140, -40), (170, 230), (-40, -140)]) {
+        final pas = (g1 - g0) / 40;
+        final arc = Arc.trac([
+          for (var i = 0; i <= 40; i++)
+            sobreCercle(g0 + pas * i, 300 + 8 * (atzar.nextDouble() - .5)),
+        ])!;
+        for (final t in [0.0, .25, .5, .75, 1.0]) {
+          final p = arc.punt(t, 0);
+          final r = sqrt(pow(p.x - _c.x, 2) + pow(p.y - _c.y, 2));
+          expect(r, closeTo(300, 12), reason: '$g0..$g1 t=$t');
+        }
+        final llarg = 300 * (g1 - g0).abs() * pi / 180;
+        expect(arc.longitud, greaterThan(llarg));
+        expect(arc.longitud, lessThan(llarg * 1.35));
+      }
+    },
+  );
+
+  test('un traç recte dona una línia recta, i un de curt no val', () {
+    final arc = Arc.trac([
+      for (var x = 0.0; x <= 400; x += 20) (x: 100 + x, y: 200),
+    ])!;
+    expect(arc.punt(.5, 0).y, closeTo(200, 1e-6));
+    expect(arc.punt(.5, 10).y, closeTo(190, 1e-6)); // cap amunt
+    expect(Arc.trac([(x: 0, y: 0), (x: 5, y: 0)], llargadaMinima: 20), isNull);
+  });
 }

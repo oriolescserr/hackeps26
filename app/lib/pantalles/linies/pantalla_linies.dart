@@ -4,24 +4,27 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../contracte/model.dart';
 import '../../core/tema.dart';
+import '../../dades/arxiu_fotos.dart';
 import '../../flanc/desenrotlla.dart';
 import '../../flanc/preparador_imatge.dart';
+import '../roda/controlador_roda.dart';
 import 'controlador_linies.dart';
 
-const _blau = Color(0xFF00D5FF);
-
-/// Després de la foto del flanc: el recepcionista marca les línies de text (la mida,
-/// el DOT) i l'app les redreça per llegir-les. Torna els camins de les franges, una
-/// llista buida per llegir només la foto, o null si es cancel·la.
+/// Després de la foto del flanc: el recepcionista passa el dit per sobre del text (la
+/// mida, el DOT) i, en deixar-lo anar, l'app el redreça i el llegeix. Torna true amb
+/// FET, o null si se surt enrere.
 class PantallaLinies extends StatefulWidget {
   const PantallaLinies({
     super.key,
     required this.camiFoto,
+    required this.roda,
     this.eines = const EinesFoto(),
   });
 
   final String camiFoto;
+  final ControladorRoda roda;
   final EinesFoto eines;
 
   @override
@@ -31,117 +34,115 @@ class PantallaLinies extends StatefulWidget {
 class _PantallaLiniesState extends State<PantallaLinies> {
   final _c = ControladorLinies();
   FotoBase? _base;
-  String? _previa;
-  bool _ocupat = false;
+  bool _llegint = false;
   String? _error;
-  Timer? _espera;
 
   @override
   void initState() {
     super.initState();
-    _c.addListener(_programaPrevia);
     widget.eines
         .base(widget.camiFoto)
         .then(
           (base) => mounted ? setState(() => _base = base) : null,
-          onError: (Object e) => mounted ? setState(() => _error = '$e') : null,
+          onError: (Object e) {
+            debugPrint('Error obrint la foto: $e');
+            if (mounted) {
+              setState(() => _error = "No s'ha pogut obrir la foto.");
+            }
+          },
         );
   }
 
   @override
   void dispose() {
-    _espera?.cancel();
     _c.dispose();
     super.dispose();
   }
 
-  // La previsualització es fa quan el dit es para, no a cada moviment del control.
-  void _programaPrevia() {
-    _espera?.cancel();
-    if (_c.arc == null) {
-      if (_previa != null) setState(() => _previa = null);
-      return;
-    }
-    _espera = Timer(const Duration(milliseconds: 250), () async {
-      final franja = await _franja();
-      if (mounted && franja != null) setState(() => _previa = franja);
+  Future<void> _acaba(FotoBase base) async {
+    final arc = _c.acaba(max(base.ample, base.alt));
+    if (arc == null) return;
+    setState(() {
+      _llegint = true;
+      _error = null;
     });
-  }
-
-  Future<String?> _franja() async {
-    final (base, arc, migAlt) = (_base, _c.arc, _c.migAlt);
-    if (base == null || arc == null || migAlt == null) return null;
-    return widget.eines.franja(base, arc, migAlt);
-  }
-
-  Future<void> _afegeixLinia() async {
-    setState(() => _ocupat = true);
-    final franja = _previa ?? await _franja();
-    if (franja != null) _c.guardaFranja(franja);
-    if (mounted) setState(() => _ocupat = false);
-  }
-
-  Future<void> _acaba() async {
-    if (_c.arc != null) await _afegeixLinia();
-    if (mounted) Navigator.of(context).pop(_c.franges);
+    try {
+      final franges = await widget.eines.franges(base, arc);
+      final marca = DateTime.now().millisecondsSinceEpoch;
+      unawaited(
+        arxivaFoto(
+          franges.first,
+          '${widget.roda.posicio.codi}_${marca}_linia.jpg',
+        ),
+      );
+      await widget.roda.afegeixFoto(
+        widget.camiFoto,
+        franges: franges,
+        sencera: false,
+      );
+    } on Exception catch (e) {
+      debugPrint('Error llegint la línia: $e');
+      if (mounted) {
+        setState(() => _error = "No s'ha pogut llegir. Torneu-ho a provar.");
+      }
+    } finally {
+      if (mounted) setState(() => _llegint = false);
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
-    final base = _base;
-    return Scaffold(
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_llegint,
+    child: Scaffold(
       backgroundColor: ColorsRodi.tinta,
-      appBar: AppBar(title: const Text('LÍNIES DE TEXT')),
-      body: ListenableBuilder(
-        listenable: _c,
-        builder: (context, _) => Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: Text(
-                _c.instruccio,
-                style: const TextStyle(color: Colors.white, fontSize: 15),
+      appBar: AppBar(title: const Text('LLEGIR EL FLANC')),
+      body: Column(
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: Text(
+              'Passeu el dit per sobre del text, de principi a fi. Primer la '
+              'mida i després el DOT.',
+              style: TextStyle(color: Colors.white, fontSize: 15),
+            ),
+          ),
+          Expanded(
+            child: switch (_base) {
+              final base? => LayoutBuilder(
+                builder: (context, espai) => _foto(base, espai.biggest),
               ),
+              null when _error == null => const Center(
+                child: CircularProgressIndicator(),
+              ),
+              null => const SizedBox.shrink(),
+            },
+          ),
+          ListenableBuilder(
+            listenable: widget.roda,
+            builder: (context, _) => _Peu(
+              roda: widget.roda,
+              llegint: _llegint,
+              error: _error ?? widget.roda.error,
+              onFet: _llegint ? null : () => Navigator.of(context).pop(true),
             ),
-            Expanded(
-              child: switch ((base, _error)) {
-                (_, final String error) => Center(
-                  child: Text(
-                    error,
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                ),
-                (final FotoBase b, _) => LayoutBuilder(
-                  builder: (context, espai) => _foto(b, espai.biggest),
-                ),
-                _ => const Center(child: CircularProgressIndicator()),
-              },
-            ),
-            _Peu(
-              c: _c,
-              previa: _previa,
-              ocupat: _ocupat,
-              onAfegeix: _afegeixLinia,
-              onAcaba: _acaba,
-              onNomesFoto: () => Navigator.of(context).pop(const <String>[]),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 
   Widget _foto(FotoBase base, Size espai) {
     final escala = min(espai.width / base.ample, espai.height / base.alt);
     final mida = Size(base.ample * escala, base.alt * escala);
+    Punt punt(Offset o) => (x: o.dx / escala, y: o.dy / escala);
     return Center(
       child: SizedBox.fromSize(
         size: mida,
         child: GestureDetector(
-          onTapUp: (d) => _c.afegeixPunt((
-            x: d.localPosition.dx / escala,
-            y: d.localPosition.dy / escala,
-          )),
+          // Tot el traç compta, des d'on s'ha posat el dit.
+          onPanDown: _llegint ? null : (d) => _c.comenca(punt(d.localPosition)),
+          onPanUpdate: _llegint ? null : (d) => _c.mou(punt(d.localPosition)),
+          onPanEnd: _llegint ? null : (_) => unawaited(_acaba(base)),
           child: Stack(
             children: [
               Image.file(
@@ -150,7 +151,7 @@ class _PantallaLiniesState extends State<PantallaLinies> {
                 height: mida.height,
                 fit: BoxFit.fill,
               ),
-              CustomPaint(size: mida, painter: _Franja(_c, escala)),
+              CustomPaint(size: mida, painter: _Trac(_c, escala)),
             ],
           ),
         ),
@@ -159,143 +160,102 @@ class _PantallaLiniesState extends State<PantallaLinies> {
   }
 }
 
+/// El que s'ha llegit fins ara.
 class _Peu extends StatelessWidget {
   const _Peu({
-    required this.c,
-    required this.previa,
-    required this.ocupat,
-    required this.onAfegeix,
-    required this.onAcaba,
-    required this.onNomesFoto,
+    required this.roda,
+    required this.llegint,
+    required this.error,
+    required this.onFet,
   });
 
-  final ControladorLinies c;
-  final String? previa;
-  final bool ocupat;
-  final VoidCallback onAfegeix;
-  final VoidCallback onAcaba;
-  final VoidCallback onNomesFoto;
+  final ControladorRoda roda;
+  final bool llegint;
+  final String? error;
+  final VoidCallback? onFet;
 
   @override
-  Widget build(BuildContext context) => Container(
-    color: Colors.white,
-    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-    child: SafeArea(
-      top: false,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 6,
-        children: [
-          if (previa case final p?) ...[
-            const Text(
-              'Així ho llegirà:',
-              style: TextStyle(color: ColorsRodi.secundari),
-            ),
-            Image.file(
-              File(p),
-              height: 56,
-              fit: BoxFit.contain,
-              gaplessPlayback: true,
-            ),
+  Widget build(BuildContext context) {
+    final d = roda.dades;
+    final servei = [?d?.carrega?.index, ?d?.velocitat?.codi].join();
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
+          children: [
+            if (llegint) const LinearProgressIndicator(),
+            if (error case final e?)
+              Text(e, style: TextStyle(color: aspecte(Estat.illegal).text)),
             Row(
               children: [
-                const Text('Alçada'),
-                Expanded(
-                  child: Slider(
-                    value: c.alcada,
-                    min: 0.02,
-                    max: 0.15,
-                    onChanged: c.canviaAlcada,
+                for (final (nom, valor) in [
+                  ('Mida', d?.mida?.toString() ?? ''),
+                  ('Càrrega', servei),
+                  ('DOT', d?.dot?.codi ?? ''),
+                ])
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          nom,
+                          style: const TextStyle(color: ColorsRodi.secundari),
+                        ),
+                        Text(
+                          valor.isEmpty ? '—' : valor,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
               ],
             ),
+            FilledButton(
+              onPressed: onFet,
+              child: Text(llegint ? 'LLEGINT…' : 'FET'),
+            ),
           ],
-          Row(
-            children: [
-              Text(
-                c.franges.isEmpty
-                    ? 'Cap línia afegida'
-                    : '${c.franges.length} ${c.franges.length == 1 ? 'línia afegida' : 'línies afegides'}',
-              ),
-              const Spacer(),
-              TextButton(
-                onPressed: c.punts.isEmpty ? null : c.desfes,
-                child: const Text('DESFÉS'),
-              ),
-              TextButton(
-                onPressed: c.arc == null || ocupat ? null : onAfegeix,
-                child: const Text('AFEGEIX LÍNIA'),
-              ),
-            ],
-          ),
-          Row(
-            spacing: 8,
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: ocupat ? null : onNomesFoto,
-                  child: const Text('NOMÉS LA FOTO'),
-                ),
-              ),
-              Expanded(
-                child: FilledButton(
-                  onPressed: ocupat || (c.franges.isEmpty && c.arc == null)
-                      ? null
-                      : onAcaba,
-                  child: const Text('LLEGEIX'),
-                ),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
-/// Els punts marcats i la franja que es redreçarà.
-class _Franja extends CustomPainter {
-  _Franja(this.c, this.escala) : super(repaint: c);
+/// El rastre del dit i, quan es deixa anar, la línia que es llegeix.
+class _Trac extends CustomPainter {
+  _Trac(this.c, this.escala) : super(repaint: c);
   final ControladorLinies c;
   final double escala;
 
   @override
   void paint(Canvas canvas, Size size) {
-    Offset o(Punt p) => Offset(p.x * escala, p.y * escala);
-    final arc = c.arc, migAlt = c.migAlt;
-    if (arc != null && migAlt != null) {
-      final vora = Path();
-      const passos = 48;
-      for (var i = 0; i <= passos; i++) {
-        final p = o(arc.punt(i / passos, migAlt));
-        i == 0 ? vora.moveTo(p.dx, p.dy) : vora.lineTo(p.dx, p.dy);
-      }
-      for (var i = passos; i >= 0; i--) {
-        final p = o(arc.punt(i / passos, -migAlt));
-        vora.lineTo(p.dx, p.dy);
-      }
-      vora.close();
-      canvas
-        ..drawPath(
-          vora,
-          Paint()..color = ColorsRodi.groc.withValues(alpha: 0.18),
-        )
-        ..drawPath(
-          vora,
-          Paint()
-            ..color = ColorsRodi.groc
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2,
-        );
-      // Punt gros a l'inici: la franja es llegeix des d'aquí.
-      canvas.drawCircle(o(arc.punt(0, 0)), 7, Paint()..color = ColorsRodi.groc);
+    final arc = c.arc;
+    final punts = arc == null
+        ? c.trac
+        : [for (var i = 0; i <= 48; i++) arc.punt(i / 48, 0)];
+    if (punts.length < 2) return;
+    final cami = Path()..moveTo(punts.first.x * escala, punts.first.y * escala);
+    for (final p in punts.skip(1)) {
+      cami.lineTo(p.x * escala, p.y * escala);
     }
-    for (final p in c.punts) {
-      canvas.drawCircle(o(p), 6, Paint()..color = _blau);
-    }
+    canvas.drawPath(
+      cami,
+      Paint()
+        ..color = ColorsRodi.groc.withValues(alpha: arc == null ? .55 : .35)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 22
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
   }
 
   @override
-  bool shouldRepaint(_Franja old) => old.escala != escala;
+  bool shouldRepaint(_Trac old) => old.escala != escala;
 }

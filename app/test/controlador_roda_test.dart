@@ -196,10 +196,28 @@ void main() {
       perFoto: {'foto.jpg': 'EfficientGrip', 'linia.jpg': '205/55R16 94W'},
     );
     await c.afegeixFoto('foto.jpg', franges: ['linia.jpg']);
-    expect(c.fotos.single.franges, 1);
+    expect(c.fotos.single.linies, 1);
     expect(c.dades?.mida?.toString(), '205/55 R16');
     expect(c.dades?.marca, 'Goodyear');
     expect(c.combinada?.vots['mida'], 1);
+  });
+
+  test('cada línia repassada s\'afegeix a la mateixa foto', () async {
+    final c = controlador(
+      perFoto: {
+        'mida.jpg': '205/55R16 94W',
+        'dot.jpg': 'DOT 3423',
+        'foto.jpg': 'EfficientGrip',
+      },
+    );
+    await c.afegeixFoto('foto.jpg', franges: ['mida.jpg'], sencera: false);
+    expect(c.dades?.mida?.toString(), '205/55 R16');
+    expect(c.dades?.marca, isNull); // la foto sencera encara no s'ha llegit
+    await c.afegeixFoto('foto.jpg', franges: ['dot.jpg'], sencera: false);
+    await c.afegeixFoto('foto.jpg');
+    expect(c.dades?.textCanonic, 'Goodyear 205/55 R16 94W DOT 3423');
+    expect(c.fotos.single.linies, 2);
+    expect(c.combinada?.fotos, 1);
   });
 
   test('mida dubtosa: ofereix les opcions i el recepcionista tria', () async {

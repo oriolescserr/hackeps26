@@ -41,9 +41,8 @@ class PreparadorImatgeReal implements PreparadorImatge {
 
   @override
   Future<List<String>> variantsFranja(String cami) async {
-    final base =
-        '${(await getTemporaryDirectory()).path}/'
-        'franja_${DateTime.now().microsecondsSinceEpoch}';
+    // Al costat de la franja: se'n poden preparar unes quantes alhora.
+    final base = cami.replaceFirst(RegExp(r'\.jpg$'), '_versio');
     return Isolate.run(() {
       final franja = img.decodeImage(File(cami).readAsBytesSync());
       if (franja == null) return [cami];
@@ -107,20 +106,37 @@ class EinesFoto {
     });
   }
 
-  /// La línia marcada amb `arc`, redreçada i desada en un fitxer nou.
-  Future<String> franja(FotoBase base, Arc arc, double migAlt) async {
+  /// Alçades de la franja a cada costat del traç, en proporció a la seva llargada:
+  /// una línia llarga (205/55 R16 91V) fins a una de curta (1624).
+  static const alcades = [.06, .1, .2];
+
+  /// La línia repassada amb el dit, redreçada i desada en un fitxer per alçada.
+  Future<List<String>> franges(FotoBase base, Arc arc) async {
     final desti =
         '${(await getTemporaryDirectory()).path}/'
-        'franja_${DateTime.now().microsecondsSinceEpoch}.jpg';
-    final cami = base.cami;
-    return Isolate.run(() {
-      final foto = img.decodeImage(File(cami).readAsBytesSync())!;
-      final recta = desenrotlla(img.grayscale(foto), arc, migAlt: migAlt);
+        'franja_${DateTime.now().microsecondsSinceEpoch}';
+    return Future.wait([
+      for (final (i, alcada) in alcades.indexed)
+        _franja(base.cami, arc, alcada, '${desti}_$i.jpg'),
+    ]);
+  }
+}
+
+// Fora de la classe perquè el fil només s'endugui el que necessita.
+Future<String> _franja(String foto, Arc arc, double alcada, String desti) =>
+    Isolate.run(() {
+      final gris = img.grayscale(
+        img.decodeImage(File(foto).readAsBytesSync())!,
+      );
+      final recta = desenrotlla(
+        gris,
+        arc,
+        migAlt: arc.longitud * alcada,
+        ampleMaxim: 1600,
+      );
       File(desti).writeAsBytesSync(img.encodeJpg(recta, quality: 95));
       return desti;
     });
-  }
-}
 
 /// Escriu les versions al costat de `base` i en torna els camins (original primer).
 List<String> fesVariants(String cami, String base) {

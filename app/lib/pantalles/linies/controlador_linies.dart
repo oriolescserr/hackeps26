@@ -2,53 +2,37 @@ import 'package:flutter/foundation.dart';
 
 import '../../flanc/desenrotlla.dart';
 
-/// Les línies de text que el recepcionista marca sobre una foto del flanc.
+/// El que el recepcionista repassa amb el dit sobre una foto del flanc.
 class ControladorLinies extends ChangeNotifier {
-  /// Alçada de la franja a cada costat de la línia, en proporció a la seva
-  /// longitud. Amb la mida del flanc, un 6% agafa les lletres senceres.
-  static const alcadaPerDefecte = 0.06;
+  /// Part del costat llarg de la foto que ha de fer un traç perquè compti.
+  static const tracMinim = 0.05;
 
-  final _punts = <Punt>[];
-  final _franges = <String>[];
-  double _alcada = alcadaPerDefecte;
+  final _trac = <Punt>[];
+  Arc? _arc;
 
-  List<Punt> get punts => List.unmodifiable(_punts);
-  List<String> get franges => List.unmodifiable(_franges);
-  double get alcada => _alcada;
+  /// Per on passa el dit, en píxels de la foto.
+  List<Punt> get trac => List.unmodifiable(_trac);
 
-  /// L'arc marcat, quan ja hi ha els tres punts.
-  Arc? get arc =>
-      _punts.length == 3 ? Arc(_punts[0], _punts[1], _punts[2]) : null;
+  /// La línia que s'està llegint o l'última que s'ha llegit.
+  Arc? get arc => _arc;
 
-  /// Píxels de la foto a banda i banda de la línia.
-  double? get migAlt => switch (arc) {
-    final a? => a.longitud * _alcada,
-    null => null,
-  };
-
-  String get instruccio => switch (_punts.length) {
-    0 => 'Toqueu el mig de les lletres al principi de la línia (per exemple, el 2 de 205/55 R16).',
-    1 => 'Ara el mig de la mateixa línia.',
-    2 => 'I el final de la línia.',
-    _ =>
-      'Comproveu que la franja agafa les lletres senceres i afegiu la línia.',
-  };
-
-  void afegeixPunt(Punt p) {
-    if (_punts.length < 3) _canvia(() => _punts.add(p));
-  }
-
-  void desfes() {
-    if (_punts.isNotEmpty) _canvia(_punts.removeLast);
-  }
-
-  void canviaAlcada(double alcada) => _canvia(() => _alcada = alcada);
-
-  /// Guarda la franja ja redreçada i deixa la foto a punt per a una altra línia.
-  void guardaFranja(String cami) => _canvia(() {
-    _franges.add(cami);
-    _punts.clear();
+  void comenca(Punt p) => _canvia(() {
+    _arc = null;
+    _trac
+      ..clear()
+      ..add(p);
   });
+
+  void mou(Punt p) => _canvia(() => _trac.add(p));
+
+  /// En deixar anar el dit: la línia que s'ha repassat, o null si és massa curta.
+  Arc? acaba(int costatFoto) {
+    _canvia(() {
+      _arc = Arc.trac(_trac, llargadaMinima: tracMinim * costatFoto);
+      _trac.clear();
+    });
+    return _arc;
+  }
 
   void _canvia(void Function() canvi) {
     canvi();

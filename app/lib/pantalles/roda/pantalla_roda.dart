@@ -84,21 +84,25 @@ class _PantallaRodaState extends State<PantallaRoda> {
     super.dispose();
   }
 
-  /// Foto → marcar les línies de text → llegir-ho tot.
+  /// Foto → passar el dit per sobre del text → la resta de la foto.
   Future<void> _foto(ImageSource font) async {
     final foto = await ImagePicker().pickImage(source: font, imageQuality: 95);
     if (foto == null || !mounted) return;
-    final franges = await Navigator.of(context).push<List<String>>(
-      MaterialPageRoute(builder: (_) => PantallaLinies(camiFoto: foto.path)),
+    unawaited(
+      arxivaFoto(
+        foto.path,
+        '${widget.posicio.codi}_${DateTime.now().millisecondsSinceEpoch}.jpg',
+      ),
     );
-    if (franges == null) return;
-    final marca =
-        '${widget.posicio.codi}_${DateTime.now().millisecondsSinceEpoch}';
-    unawaited(arxivaFoto(foto.path, '$marca.jpg'));
-    for (final (i, franja) in franges.indexed) {
-      unawaited(arxivaFoto(franja, '${marca}_linia${i + 1}.jpg'));
-    }
-    await _c.afegeixFoto(foto.path, franges: franges);
+    final fet = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => PantallaLinies(camiFoto: foto.path, roda: _c),
+      ),
+    );
+    if (!mounted) return;
+    final llegida = _c.fotos.any((f) => f.cami == foto.path);
+    if (fet != true && !llegida) return; // enrere sense llegir res
+    await _c.afegeixFoto(foto.path);
     if (mounted) _omple();
   }
 
