@@ -1,0 +1,59 @@
+🔧 Rodi Motor Services — Rodi Vision
+🎯 En què consisteix el repte?
+
+Actualment, moltes revisions d'entrada dels vehicles al taller es fan manualment. Rodi Motor Services us proposa desenvolupar una aplicació capaç d'analitzar pneumàtics i detectar danys en vehicles mitjançant la càmera del mòbil.
+
+L'objectiu és facilitar la feina del recepcionista i proporcionar al client un informe clar sobre l'estat del seu vehicle, amb menys de 3 minuts de dedicació per vehicle.
+
+🚗 Els cinc nivells del repte
+
+Nivell 1 — Desxifra el codi (100 punts)
+Interpreta les dades del pneumàtic a partir del text transcrit.
+
+Nivell 2 — Llegeix el flanc (200 punts)
+Extreu automàticament les dades del pneumàtic a partir d'una fotografia real.
+
+Nivell 3 — Quant dibuix queda? (300 punts)
+Mesura la profunditat del dibuix del pneumàtic a les zones interior, central i exterior. Un error mitjà de fins a 0,5 mm permet obtenir la puntuació completa, i fins a 1 mm, puntuació parcial.
+
+Nivell 4 — Informe per al client (200 punts)
+Genera un informe amb l'estat dels quatre pneumàtics i recomanacions.
+
+Nivell 5 — La volta de 360° (400 punts)
+Detecta i localitza els danys del vehicle, generant una fitxa d'entrada al taller.
+
+💻 Recursos disponibles
+
+Fotografies reals de taller.
+Pneumàtics i profundímetre per fer proves.
+Vídeos de 360° amb els danys anotats.
+Suport de l'equip digital de Rodi.
+
+Podeu utilitzar qualsevol tecnologia, incloses APIs d'IA, OCR i visió artificial.
+
+📦 Lliuraments
+
+Repositori amb README.
+Script de correcció que rebi imatges i retorni un JSON per element.
+Prototip funcional accessible des del mòbil.
+Demo de 5 a 10 minuts, més 3 minuts de preguntes.
+
+📊 Criteris d'avaluació
+
+60% — Nivells superats.
+20% — Utilitat real.
+10% — Qualitat tècnica.
+10% — Presentació.
+
+No cal completar tots els nivells. Val més un nivell ben resolt que cinc a mitges!
+
+Recordeu que les dades proporcionades per Rodi no es poden publicar ni reutilitzar fora de la HackEPS.
+
+🏆 Premi
+
+1.000 € per a l'equip guanyador del repte de Rodi Motor Services!
+
+🚀 Voleu participar en aquest repte?
+
+Premeu el botó inferior per accedir als canals de Rodi Motor Services, consultar la documentació i resoldre els vostres dubtes.
+HackEPS2026 | 10a edició
