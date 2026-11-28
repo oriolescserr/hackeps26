@@ -17,6 +17,7 @@ import '../../widgets/rail_progres.dart';
 import '../linies/pantalla_linies.dart';
 import '../moneda/pantalla_moneda.dart';
 import 'controlador_roda.dart';
+import 'foto_flanc.dart';
 
 /// Una roda en dues pantalles: primer el flanc, després la profunditat.
 class PantallaRoda extends StatefulWidget {
