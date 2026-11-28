@@ -14,7 +14,13 @@ class PantallaInfo extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: const BarraRodi(),
     body: ListView(
-      padding: const EdgeInsets.all(18),
+      // El marge de baix deixa respirar la versió per sobre de la barra del mòbil.
+      padding: EdgeInsets.fromLTRB(
+        18,
+        18,
+        18,
+        56 + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         const Text(
           'Rodi Vision',
