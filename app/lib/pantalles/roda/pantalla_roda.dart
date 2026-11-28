@@ -16,6 +16,7 @@ import '../../flanc/regles.dart' show midaValida;
 import '../../widgets/barra_rodi.dart';
 import '../../widgets/peu_accio.dart';
 import '../../widgets/rail_progres.dart';
+import '../../widgets/titol_pantalla.dart';
 import '../linies/pantalla_linies.dart';
 import '../moneda/pantalla_moneda.dart';
 import 'controlador_roda.dart';
@@ -164,19 +165,16 @@ class _PantallaRodaState extends State<PantallaRoda> {
           builder: (context, _) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              RailProgres(progresDe(widget.vehicle, obert: Pas.rodes)),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
                   children: [
-                    Text(
+                    RailProgres(progresDe(widget.vehicle, obert: Pas.rodes)),
+                    const SizedBox(height: 18),
+                    TitolPantalla(
                       '${flanc ? 'Flanc' : 'Profunditat'} - '
                       '${widget.posicio.nom}',
-                      style: const TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w700,
-                        height: 1.1,
-                      ),
+                      matricula: widget.vehicle.matricula,
                     ),
                     Text(
                       flanc ? 'Pas 1 de 2' : 'Pas 2 de 2',
@@ -296,7 +294,11 @@ class _PantallaRodaState extends State<PantallaRoda> {
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         textInputAction: TextInputAction.next,
         style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800),
-        decoration: const InputDecoration(suffixText: 'mm'),
+        // Sense `always`, el sufix s'amaga mentre la casella és buida.
+        decoration: const InputDecoration(
+          suffixText: 'mm',
+          floatingLabelBehavior: FloatingLabelBehavior.always,
+        ),
         onChanged: (text) => _c.canviaProfunditat(zona, text),
       ),
       const SizedBox(height: 8),

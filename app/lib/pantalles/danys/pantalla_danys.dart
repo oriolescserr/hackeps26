@@ -12,6 +12,7 @@ import '../../dades/taller.dart';
 import '../../widgets/barra_rodi.dart';
 import '../../widgets/peu_accio.dart';
 import '../../widgets/rail_progres.dart';
+import '../../widgets/titol_pantalla.dart';
 import '../informe/pantalla_informe.dart';
 
 /// Fotos manuals del que està malament al cotxe. Van a l'informe.
@@ -117,15 +118,13 @@ class _PantallaDanysState extends State<PantallaDanys> {
       appBar: const BarraRodi(),
       body: Column(
         children: [
-          RailProgres(progresDe(_vehicle, obert: Pas.danys)),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
               children: [
-                const Text(
-                  'Cos del cotxe',
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
-                ),
+                RailProgres(progresDe(_vehicle, obert: Pas.danys)),
+                const SizedBox(height: 18),
+                TitolPantalla('Cos del cotxe', matricula: _vehicle.matricula),
                 const Text(
                   'Feu una foto de cada cosa que estigui malament. '
                   "S'afegeix a l'informe. El vídeo de 360° vindrà després.",
@@ -202,11 +201,9 @@ class _PantallaDanysState extends State<PantallaDanys> {
             text: 'VEURE INFORME',
             icona: Icons.description,
             onPressed: () => Navigator.of(context).push(
-              PageRouteBuilder<void>(
-                pageBuilder: (_, _, _) =>
+              MaterialPageRoute<void>(
+                builder: (_) =>
                     PantallaInforme(serveis: widget.serveis, vehicle: _vehicle),
-                transitionDuration: Duration.zero,
-                reverseTransitionDuration: Duration.zero,
               ),
             ),
           ),

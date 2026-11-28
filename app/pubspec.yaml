@@ -1,7 +1,7 @@
 name: rodi_vision
 description: "A new Flutter project."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.13.0
@@ -29,6 +29,7 @@ flutter:
   assets:
     - assets/logo-white.png
     - assets/logo-vision.png
+    - assets/logo-hackeps.png
   fonts:
     - family: Fira Sans Condensed
       fonts:

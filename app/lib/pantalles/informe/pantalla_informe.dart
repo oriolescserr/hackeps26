@@ -13,6 +13,7 @@ import '../../core/tema.dart';
 import '../../dades/recursos_informe.dart';
 import '../../widgets/barra_rodi.dart';
 import '../../widgets/rail_progres.dart';
+import '../../widgets/titol_pantalla.dart';
 import '../../widgets/xip_estat.dart';
 
 /// L'informe per al client, calculat al mòbil.
@@ -89,21 +90,24 @@ class _PantallaInformeState extends State<PantallaInforme> {
       appBar: const BarraRodi(),
       body: Column(
         children: [
-          RailProgres(progresDe(widget.vehicle, obert: Pas.informe)),
           Expanded(
-            child: FutureBuilder<Informe>(
-              future: _informe,
-              builder: (context, estat) => switch (estat) {
-                AsyncSnapshot(:final error?) => Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text('$error'),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+              children: [
+                RailProgres(progresDe(widget.vehicle, obert: Pas.informe)),
+                const SizedBox(height: 16),
+                FutureBuilder<Informe>(
+                  future: _informe,
+                  builder: (context, estat) => switch (estat) {
+                    AsyncSnapshot(:final error?) => Text('$error'),
+                    AsyncSnapshot(data: final informe?) => _Contingut(
+                      informe,
+                      danys: widget.vehicle.danys,
+                    ),
+                    _ => const Center(child: CircularProgressIndicator()),
+                  },
                 ),
-                AsyncSnapshot(data: final informe?) => _Contingut(
-                  informe,
-                  danys: widget.vehicle.danys,
-                ),
-                _ => const Center(child: CircularProgressIndicator()),
-              },
+              ],
             ),
           ),
           FutureBuilder<Informe>(
@@ -185,13 +189,10 @@ class _Contingut extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          'Informe',
-          style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
-        ),
+        TitolPantalla('Informe', matricula: informe.matricula),
         const SizedBox(height: 12),
         Card(
           color: ColorsRodi.tinta,

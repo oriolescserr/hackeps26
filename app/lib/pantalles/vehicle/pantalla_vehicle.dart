@@ -10,6 +10,7 @@ import '../../widgets/barra_rodi.dart';
 import '../../widgets/icona_roda.dart';
 import '../../widgets/peu_accio.dart';
 import '../../widgets/rail_progres.dart';
+import '../../widgets/titol_pantalla.dart';
 import '../danys/pantalla_danys.dart';
 import '../roda/pantalla_roda.dart';
 
@@ -48,15 +49,13 @@ class _PantallaVehicleState extends State<PantallaVehicle> {
 
   Future<void> _obreRoda(Posicio posicio, {required bool profunditat}) async {
     await Navigator.of(context).push(
-      PageRouteBuilder<void>(
-        pageBuilder: (_, _, _) => PantallaRoda(
+      MaterialPageRoute<void>(
+        builder: (_) => PantallaRoda(
           serveis: widget.serveis,
           vehicle: _vehicle,
           posicio: posicio,
           pasInicial: profunditat ? 1 : 0,
         ),
-        transitionDuration: Duration.zero,
-        reverseTransitionDuration: Duration.zero,
       ),
     );
     await _recarrega();
@@ -154,22 +153,16 @@ class _PantallaVehicleState extends State<PantallaVehicle> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          RailProgres(progresDe(_vehicle)),
           Expanded(
             child: RefreshIndicator(
               color: ColorsRodi.tinta,
               onRefresh: _recarrega,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
                 children: [
-                  Text(
-                    formataMatricula(_vehicle.matricula),
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1,
-                    ),
-                  ),
+                  RailProgres(progresDe(_vehicle)),
+                  const SizedBox(height: 16),
+                  TitolPantalla('Pneumàtics', matricula: _vehicle.matricula),
                   eix('DAVANT', Posicio.de, Posicio.dd),
                   eix('DARRERE', Posicio.pe, Posicio.pd),
                   if (_error case final error?) ...[
@@ -252,7 +245,7 @@ class _Roda extends StatelessWidget {
             color: ColorsRodi.linia,
           ),
           _Feina(
-            icona: const Icon(Icons.straighten, size: 20),
+            icona: const IconaDibuix(color: ColorsRodi.tinta, size: 24),
             nom: 'Dibuix',
             resultat: mm == null ? null : '${formataMm(mm)} mm',
             onTap: () => onObre(true),

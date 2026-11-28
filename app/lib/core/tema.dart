@@ -58,6 +58,26 @@ AspecteEstat aspecte(Estat estat) => switch (estat) {
   ),
 };
 
+/// Les pantalles canvien a l'instant, sense desplaçament ni fosa.
+class _SenseTransicio extends PageTransitionsBuilder {
+  const _SenseTransicio();
+
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Duration get reverseTransitionDuration => Duration.zero;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => child;
+}
+
 ThemeData temaRodi() {
   final esquema =
       ColorScheme.fromSeed(
@@ -92,6 +112,12 @@ ThemeData temaRodi() {
     colorScheme: esquema,
     fontFamily: fontRodi,
     scaffoldBackgroundColor: ColorsRodi.fons,
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {
+        for (final plataforma in TargetPlatform.values)
+          plataforma: const _SenseTransicio(),
+      },
+    ),
     appBarTheme: const AppBarTheme(
       backgroundColor: ColorsRodi.tinta,
       foregroundColor: Colors.white,

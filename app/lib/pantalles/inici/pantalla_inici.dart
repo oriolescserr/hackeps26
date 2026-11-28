@@ -3,11 +3,12 @@ import 'package:flutter/services.dart';
 
 import '../../app.dart';
 import '../../contracte/model.dart';
-import '../../core/progres.dart';
+import '../../core/data.dart';
 import '../../core/salutacio.dart';
 import '../../core/tema.dart';
 import '../../dades/taller.dart';
 import '../../widgets/barra_rodi.dart';
+import '../info/pantalla_info.dart';
 import '../vehicle/pantalla_vehicle.dart';
 
 /// Primera pantalla: matrícula i vehicles recents.
@@ -75,11 +76,9 @@ class _PantallaIniciState extends State<PantallaInici> {
 
   Future<void> _obre(Vehicle vehicle) async {
     await Navigator.of(context).push(
-      PageRouteBuilder<void>(
-        pageBuilder: (_, _, _) =>
+      MaterialPageRoute<void>(
+        builder: (_) =>
             PantallaVehicle(serveis: widget.serveis, vehicle: vehicle),
-        transitionDuration: Duration.zero,
-        reverseTransitionDuration: Duration.zero,
       ),
     );
     await _refresca();
@@ -89,7 +88,17 @@ class _PantallaIniciState extends State<PantallaInici> {
   Widget build(BuildContext context) {
     final buida = normalitzaMatricula(_matricula.text).isEmpty;
     return Scaffold(
-      appBar: const BarraRodi(),
+      appBar: BarraRodi(
+        accions: [
+          IconButton(
+            tooltip: 'Informació',
+            icon: const Icon(Icons.info_outline),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const PantallaInfo()),
+            ),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
@@ -151,11 +160,6 @@ class _PantallaIniciState extends State<PantallaInici> {
             const SizedBox(height: 12),
             Text(error, style: TextStyle(color: aspecte(Estat.illegal).text)),
           ],
-          const SizedBox(height: 10),
-          const Text(
-            'Les dades es queden en aquest mòbil.',
-            style: TextStyle(color: ColorsRodi.secundari),
-          ),
           if (_recents.isNotEmpty) ...[
             const SizedBox(height: 24),
             const Text(
@@ -186,9 +190,7 @@ class _FilaRecent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fetes = Posicio.values
-        .where((p) => rodaFeta(vehicle.pneumatics[p]))
-        .length;
+    final creat = DateTime.tryParse(vehicle.creat ?? '');
     return Card(
       clipBehavior: Clip.antiAlias,
       child: ListTile(
@@ -202,7 +204,7 @@ class _FilaRecent extends StatelessWidget {
           formataMatricula(vehicle.matricula),
           style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1),
         ),
-        subtitle: Text('$fetes de 4 rodes'),
+        subtitle: creat == null ? null : Text(dataBonica(creat)),
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
       ),

@@ -5,7 +5,10 @@ import '../core/tema.dart';
 /// La capçalera de totes les pantalles: barra de carbó amb el logotip i la banda de
 /// dibuix groga. El títol de cada pantalla va al cos.
 class BarraRodi extends StatelessWidget implements PreferredSizeWidget {
-  const BarraRodi({super.key});
+  const BarraRodi({super.key, this.accions});
+
+  /// Els botons de la dreta.
+  final List<Widget>? accions;
 
   static const _alcadaBarra = 44.0;
 
@@ -21,6 +24,7 @@ class BarraRodi extends StatelessWidget implements PreferredSizeWidget {
       height: 14,
       semanticLabel: 'Rodi Vision',
     ),
+    actions: accions,
     bottom: const PreferredSize(
       preferredSize: Size.fromHeight(_BandaDibuix.alcada),
       child: _BandaDibuix(),

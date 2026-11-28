@@ -103,9 +103,52 @@ class _PintaFlanc extends CustomPainter {
       );
     }
     canvas.drawPath(goma, Paint()..color = color);
-    canvas.drawCircle(Offset.zero, 2.4, Paint()..color = color);
   }
 
   @override
   bool shouldRepaint(_PintaFlanc anterior) => anterior.color != color;
+}
+
+/// El dibuix: la banda de rodament tallada, amb la serra que fan els tres solcs
+/// centrals, que és on es mesura la profunditat.
+class IconaDibuix extends StatelessWidget {
+  const IconaDibuix({super.key, required this.color, this.size = 24});
+
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: _PintaDibuix(color));
+}
+
+class _PintaDibuix extends CustomPainter {
+  const _PintaDibuix(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // La mateixa graella de 24 que la roda.
+    canvas.scale(size.width / 24, size.height / 24);
+    canvas.translate(12, 12);
+
+    // La goma, amb les espatlles arrodonides.
+    var goma = Path()
+      ..addRRect(
+        RRect.fromRectAndCorners(
+          const Rect.fromLTRB(-11.5, -6.5, 11.5, 6.5),
+          topLeft: const Radius.circular(3),
+          topRight: const Radius.circular(3),
+        ),
+      );
+    for (final x in const [-5.6, 0.0, 5.6]) {
+      final solc = Path()..addRect(Rect.fromLTRB(x - 1.3, -7, x + 1.3, 1.5));
+      goma = Path.combine(PathOperation.difference, goma, solc);
+    }
+    canvas.drawPath(goma, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_PintaDibuix anterior) => anterior.color != color;
 }
