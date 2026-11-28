@@ -92,7 +92,8 @@ class _PantallaIniciState extends State<PantallaInici> {
         accions: [
           IconButton(
             tooltip: 'Informació',
-            icon: const Icon(Icons.info_outline),
+            // El cercle ocupa 20 de 24: a 17 fa l'alçada del logotip (14).
+            icon: const Icon(Icons.info_outline, size: 17),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const PantallaInfo()),
             ),
