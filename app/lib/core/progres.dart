@@ -2,17 +2,14 @@ import '../contracte/model.dart';
 
 /// El camí de la revisió, en ordre. Les quatre rodes són un sol pas.
 enum Pas {
-  matricula('Matrícula', 'Matrícula'),
-  rodes('Rodes', 'Les quatre rodes'),
-  danys('Danys', 'Coses del cotxe'),
-  informe('Informe', 'Informe');
+  matricula('Matrícula'),
+  rodes('Les quatre rodes'),
+  danys('Coses del cotxe'),
+  informe('Informe');
 
-  const Pas(this.etiqueta, this.nom);
+  const Pas(this.nom);
 
-  /// El text curt sota el cercle.
-  final String etiqueta;
-
-  /// El nom sencer, per al lector de pantalla.
+  /// El nom del pas, per al lector de pantalla.
   final String nom;
 }
 

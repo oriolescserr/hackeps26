@@ -2,16 +2,17 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../app.dart';
 import '../../contracte/model.dart';
+import '../../contracte/taules.dart';
 import '../../core/progres.dart';
 import '../../core/tema.dart';
 import '../../dades/arxiu_fotos.dart';
 import '../../dades/fotos_locals.dart';
-import '../../flanc/consens.dart';
-import '../../flanc/regles.dart' show puntuacioMaxima;
+import '../../flanc/regles.dart' show midaValida, puntuacioMaxima;
 import '../../widgets/barra_rodi.dart';
 import '../../widgets/peu_accio.dart';
 import '../../widgets/rail_progres.dart';
@@ -54,7 +55,10 @@ class _PantallaRodaState extends State<PantallaRoda> {
     posicio: widget.posicio,
     inicial: widget.vehicle.pneumatics[widget.posicio],
   );
-  late final _text = TextEditingController(text: _c.textFlanc);
+  late final _camps = {
+    for (final camp in CampFlanc.values)
+      camp: TextEditingController(text: _c.camp(camp)),
+  };
   late final _profunditats = {
     for (final zona in Zona.values)
       zona: TextEditingController(
@@ -71,7 +75,9 @@ class _PantallaRodaState extends State<PantallaRoda> {
   @override
   void dispose() {
     _c.dispose();
-    _text.dispose();
+    for (final camp in _camps.values) {
+      camp.dispose();
+    }
     for (final camp in _profunditats.values) {
       camp.dispose();
     }
@@ -93,12 +99,19 @@ class _PantallaRodaState extends State<PantallaRoda> {
       unawaited(arxivaFoto(franja, '${marca}_linia${i + 1}.jpg'));
     }
     await _c.afegeixFoto(foto.path, franges: franges);
-    _text.text = _c.textFlanc;
+    if (mounted) _omple();
   }
 
   void _treuFoto(int index) {
     _c.treuFoto(index);
-    _text.text = _c.textFlanc;
+    _omple();
+  }
+
+  /// Posa a les caselles el que ha canviat sense que ho escrivís ningú.
+  void _omple() {
+    for (final MapEntry(:key, :value) in _camps.entries) {
+      if (value.text != _c.camp(key)) value.text = _c.camp(key);
+    }
   }
 
   Future<void> _mesuraAmbMoneda(Zona zona, ImageSource font) async {
@@ -194,7 +207,7 @@ class _PantallaRodaState extends State<PantallaRoda> {
 
   List<Widget> _flanc() => [
     const Text(
-      'Foto de la mida, del DOT i de la marca. Després, marqueu la línia de text.',
+      'Feu una foto del flanc o escriviu les dades a les caselles.',
       style: TextStyle(color: ColorsRodi.secundari),
     ),
     const SizedBox(height: 12),
@@ -229,8 +242,6 @@ class _PantallaRodaState extends State<PantallaRoda> {
       const SizedBox(height: 8),
       Text(avis, style: TextStyle(color: aspecte(Estat.canviar).text)),
     ],
-    const SizedBox(height: 12),
-    _ResumFlanc(_c.dades, combinada: _c.combinada),
     if (_c.alternativesMida.isNotEmpty) ...[
       const SizedBox(height: 8),
       _TriaMida(
@@ -238,20 +249,33 @@ class _PantallaRodaState extends State<PantallaRoda> {
         llegida: _c.dades?.mida != null,
         onTria: (mida) {
           _c.triaMida(mida);
-          _text.text = _c.textFlanc;
+          _omple();
         },
       ),
     ],
     const SizedBox(height: 12),
-    TextField(
-      controller: _text,
-      onChanged: _c.corregeixText,
-      textCapitalization: TextCapitalization.characters,
-      decoration: const InputDecoration(
-        labelText: 'Lectura',
-        helperText: 'Si hi ha una dada malament, corregiu-la aquí',
+    Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: Column(
+          children: [
+            for (final camp in CampFlanc.values)
+              _FilaFlanc(
+                camp: camp,
+                text: _camps[camp]!,
+                dades: _c.dades,
+                enabled: !_c.ocupat,
+                onCanvia: (text) => _c.canviaCamp(camp, text),
+              ),
+          ],
+        ),
       ),
     ),
+    if (_c.midaIncompleta)
+      Text(
+        'Per desar la mida calen amplada, perfil, construcció i llanta vàlids.',
+        style: TextStyle(color: aspecte(Estat.canviar).text),
+      ),
   ];
 
   List<Widget> _profunditat() => [

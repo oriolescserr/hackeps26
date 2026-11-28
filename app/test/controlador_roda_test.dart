@@ -66,16 +66,54 @@ void main() {
     );
     await c.afegeixFoto('foto.jpg');
     expect(c.dades?.mida?.toString(), '205/55 R16');
-    expect(c.textFlanc, 'Michelin 205/55 R16 91V DOT 3423');
+    expect(c.dades?.textCanonic, 'Michelin 205/55 R16 91V DOT 3423');
+    expect(c.camp(CampFlanc.amplada), '205');
     expect(c.origenFlanc, Origen.ocr);
   });
 
-  test('corregir la lectura la torna a interpretar', () async {
+  test('corregir una casella després de la foto', () async {
     final c = controlador(ocr: '207/55 R16 91V');
     await c.afegeixFoto('foto.jpg');
     expect(c.dades?.mida, isNull);
-    c.corregeixText('205/55 R16 91V');
-    expect(c.dades?.mida?.amplada, 205);
+    c.canviaCamp(CampFlanc.amplada, '205');
+    c.canviaCamp(CampFlanc.perfil, '55');
+    c.canviaCamp(CampFlanc.construccio, 'r');
+    c.canviaCamp(CampFlanc.llanta, '16');
+    expect(c.dades?.mida?.toString(), '205/55 R16');
+    expect(c.origenFlanc, Origen.corregit);
+  });
+
+  test('sense foto es pot escriure tot a mà', () {
+    final c = controlador();
+    c.canviaCamp(CampFlanc.amplada, '205');
+    expect(c.dades?.mida, isNull); // falten tres caselles
+    expect(c.midaIncompleta, isTrue);
+    c.canviaCamp(CampFlanc.perfil, '55');
+    c.canviaCamp(CampFlanc.construccio, 'R');
+    c.canviaCamp(CampFlanc.llanta, '16');
+    c.canviaCamp(CampFlanc.carrega, '91');
+    c.canviaCamp(CampFlanc.velocitat, 'v');
+    c.canviaCamp(CampFlanc.dot, '3423');
+    c.canviaCamp(CampFlanc.marca, 'Michelin');
+    expect(c.dades?.textCanonic, 'Michelin 205/55 R16 91V DOT 3423');
+    expect(c.dades?.carrega?.kg, 615);
+    expect(c.origenFlanc, Origen.manual);
+
+    c.canviaCamp(CampFlanc.dot, '9923');
+    expect(c.dades?.dot, isNull);
+    for (final camp in CampFlanc.values) {
+      c.canviaCamp(camp, '');
+    }
+    expect(c.pneumatic.flanc, isNull);
+    expect(c.pneumatic.origen.flanc, isNull);
+  });
+
+  test('una foto nova no trepitja el que s\'ha escrit a mà', () async {
+    final c = controlador(ocr: '205/55 R16 91V');
+    c.canviaCamp(CampFlanc.marca, 'Pirelli');
+    await c.afegeixFoto('foto.jpg');
+    expect(c.dades?.marca, 'Pirelli');
+    expect(c.dades?.mida?.toString(), '205/55 R16');
     expect(c.origenFlanc, Origen.corregit);
   });
 
@@ -119,7 +157,8 @@ void main() {
   test('si llegeix text sense dades, deixa el text cru per corregir', () async {
     final c = controlador(ocr: 'TUBELESS\nRADIAL');
     await c.afegeixFoto('foto.jpg');
-    expect(c.textFlanc, 'TUBELESS RADIAL');
+    expect(c.fotos.single.text, 'TUBELESS\nRADIAL');
+    expect(c.dades?.mida, isNull);
     expect(c.avis, contains('cap dada'));
   });
 
@@ -146,7 +185,7 @@ void main() {
     expect(c.avis, contains('DOT'));
     await c.afegeixFoto('dot.jpg');
     await c.afegeixFoto('marca.jpg');
-    expect(c.textFlanc, 'Michelin 205/55 R16 91V DOT 3423');
+    expect(c.dades?.textCanonic, 'Michelin 205/55 R16 91V DOT 3423');
     expect(c.avis, isNull);
     c.treuFoto(1);
     expect(c.dades?.dot, isNull);
@@ -175,7 +214,7 @@ void main() {
     c.triaMida('205/55 R15');
     expect(c.dades?.mida?.toString(), '205/55 R15');
     c.triaMida('205/55 R16');
-    expect(c.avis, contains('94W'));
+    expect(c.avis, contains('94 i W'));
 
     c.triaMida('205/55 R16');
     expect(c.dades?.mida?.toString(), '205/55 R16');

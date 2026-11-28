@@ -1,106 +1,141 @@
 // Les peces del primer pas de la roda: el que s'ha llegit del flanc.
 part of 'pantalla_roda.dart';
 
-/// Els camps interpretats. El que falta surt marcat perquè es vegi d'un cop d'ull.
-class _ResumFlanc extends StatelessWidget {
-  const _ResumFlanc(this.dades, {this.combinada});
+/// Una fila del flanc: el nom, la casella on es llegeix i s'escriu, i què vol dir.
+class _FilaFlanc extends StatelessWidget {
+  const _FilaFlanc({
+    required this.camp,
+    required this.text,
+    required this.dades,
+    required this.enabled,
+    required this.onCanvia,
+  });
+
+  final CampFlanc camp;
+  final TextEditingController text;
   final DadesFlanc? dades;
-  final LecturaCombinada? combinada;
+  final bool enabled;
+  final void Function(String) onCanvia;
+
+  String get _nom => switch (camp) {
+    CampFlanc.amplada => 'Amplada',
+    CampFlanc.perfil => 'Perfil',
+    CampFlanc.construccio => 'Construcció',
+    CampFlanc.llanta => 'Llanta',
+    CampFlanc.carrega => 'Índex de càrrega',
+    CampFlanc.velocitat => 'Velocitat màxima',
+    CampFlanc.dot => 'Data (DOT)',
+    CampFlanc.marca => 'Marca',
+  };
+
+  /// Les xifres o lletres que hi caben.
+  int get _llargada => switch (camp) {
+    CampFlanc.amplada || CampFlanc.carrega => 3,
+    CampFlanc.perfil || CampFlanc.construccio || CampFlanc.llanta => 2,
+    CampFlanc.velocitat => 1,
+    CampFlanc.dot => 4,
+    CampFlanc.marca => 30,
+  };
+
+  bool get _numeric => const [
+    CampFlanc.amplada,
+    CampFlanc.perfil,
+    CampFlanc.llanta,
+    CampFlanc.carrega,
+    CampFlanc.dot,
+  ].contains(camp);
+
+  /// Què vol dir el que hi ha escrit; null si no és un valor possible.
+  String? _significat(String v) {
+    final n = int.tryParse(v);
+    return switch (camp) {
+      CampFlanc.amplada => n != null && midaValida(n, 55, 16) ? 'mm' : null,
+      CampFlanc.perfil =>
+        n != null && midaValida(205, n, 16) ? "% de l'amplada" : null,
+      CampFlanc.construccio => switch (v.toUpperCase()) {
+        'R' || 'ZR' => 'radial',
+        _ => null,
+      },
+      CampFlanc.llanta =>
+        n != null && midaValida(205, 55, n) ? 'polzades' : null,
+      CampFlanc.carrega => switch (Taules.indexCarregaKg[n]) {
+        final kg? => '$kg kg',
+        null => null,
+      },
+      CampFlanc.velocitat => switch (Taules.indexVelocitatKmh[v
+          .toUpperCase()]) {
+        final kmh? => '$kmh km/h',
+        null => null,
+      },
+      CampFlanc.dot => switch (dades?.dot) {
+        final d? => '${d.edatAnys} ${d.edatAnys == 1 ? 'any' : 'anys'}',
+        null => null,
+      },
+      CampFlanc.marca => '',
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
-    final d = dades;
-    final files = <(String, String?, String?)>[
-      ('Mida', d?.mida?.toString(), 'mida'),
-      (
-        'Càrrega',
-        switch (d?.carrega) {
-          final c? => '${c.index} (${c.kg} kg)',
-          null => null,
-        },
-        'carrega',
+    final valor = text.text.trim();
+    final significat = valor.isEmpty ? '' : _significat(valor);
+    final marca = camp == CampFlanc.marca;
+    // Mentre s'escriu no es renya: l'error surt amb la casella plena.
+    final erroni = significat == null && valor.length >= _llargada;
+    OutlineInputBorder vora(Color color) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(6),
+      borderSide: BorderSide(color: color, width: 1.5),
+    );
+    final casella = TextField(
+      key: ValueKey(camp),
+      controller: text,
+      enabled: enabled,
+      onChanged: onCanvia,
+      keyboardType: _numeric ? TextInputType.number : TextInputType.text,
+      textCapitalization: marca
+          ? TextCapitalization.words
+          : TextCapitalization.characters,
+      textInputAction: marca ? TextInputAction.done : TextInputAction.next,
+      inputFormatters: [
+        LengthLimitingTextInputFormatter(_llargada),
+        if (_numeric) FilteringTextInputFormatter.digitsOnly,
+      ],
+      style: const TextStyle(
+        fontSize: 17,
+        fontWeight: FontWeight.w700,
+        fontFeatures: [FontFeature.tabularFigures()],
       ),
-      (
-        'Velocitat',
-        switch (d?.velocitat) {
-          final v? => '${v.codi} (${v.kmh} km/h)',
-          null => null,
-        },
-        'velocitat',
-      ),
-      (
-        'Fabricació',
-        switch (d?.dot) {
-          final dot? =>
-            'Setmana ${dot.setmana} de ${dot.any} (${dot.edatAnys} ${dot.edatAnys == 1 ? 'any' : 'anys'})',
-          null => null,
-        },
-        'dot',
-      ),
-      ('Marca', d?.marca, 'marca'),
-      if (d != null && d.extres.isNotEmpty)
-        ('Altres', d.extres.join(', '), null),
-    ];
-    final falta = aspecte(Estat.senseDades);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          spacing: 6,
-          children: [
-            for (final (nom, valor, camp) in files)
-              Row(
-                children: [
-                  SizedBox(
-                    width: 96,
-                    child: Text(
-                      nom,
-                      style: const TextStyle(color: ColorsRodi.secundari),
-                    ),
-                  ),
-                  Expanded(
-                    child: valor == null
-                        ? Row(
-                            spacing: 4,
-                            children: [
-                              Icon(falta.icona, size: 16, color: falta.text),
-                              Text(
-                                'No llegit',
-                                style: TextStyle(color: falta.text),
-                              ),
-                            ],
-                          )
-                        : Text(
-                            valor,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                  ),
-                  if (combinada case final c?
-                      when camp != null && valor != null)
-                    _Vots(c.vots[camp] ?? 0, c.fotos),
-                ],
-              ),
-          ],
+      decoration: InputDecoration(
+        isDense: true,
+        fillColor: ColorsRodi.fons,
+        // El significat va dins la casella, a la dreta.
+        suffixText: erroni ? 'No vàlid' : significat,
+        suffixStyle: TextStyle(
+          color: erroni ? aspecte(Estat.illegal).text : ColorsRodi.secundari,
+          fontSize: 14,
         ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        enabledBorder: vora(
+          erroni ? aspecte(Estat.illegal).text : ColorsRodi.linia,
+        ),
+        disabledBorder: vora(ColorsRodi.linia),
+        focusedBorder: vora(ColorsRodi.tinta),
       ),
     );
-  }
-}
-
-/// Quantes fotos coincideixen en un camp. Verd si n'hi ha més d'una.
-class _Vots extends StatelessWidget {
-  const _Vots(this.vots, this.fotos);
-  final int vots;
-  final int fotos;
-
-  @override
-  Widget build(BuildContext context) {
-    final a = aspecte(vots >= 2 ? Estat.correcte : Estat.planificar);
-    return Tooltip(
-      message: 'Fotos que coincideixen en aquest valor',
-      child: Text(
-        '$vots/$fotos',
-        style: TextStyle(color: a.text, fontWeight: FontWeight.w700),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 130,
+            child: Text(
+              _nom,
+              style: const TextStyle(color: ColorsRodi.secundari),
+            ),
+          ),
+          // Totes les caselles omplen la resta de la fila: fan el mateix.
+          Expanded(child: casella),
+        ],
       ),
     );
   }

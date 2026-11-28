@@ -10,6 +10,30 @@ import '../../flanc/preparador_imatge.dart';
 import '../../flanc/regles.dart';
 import 'foto_flanc.dart';
 
+/// Les caselles del flanc, en l'ordre de la pantalla.
+enum CampFlanc {
+  amplada,
+  perfil,
+  construccio,
+  llanta,
+  carrega,
+  velocitat,
+  dot,
+  marca,
+}
+
+/// El que hi ha d'escrit a cada casella per a unes dades.
+Map<CampFlanc, String> _caselles(DadesFlanc? d) => {
+  CampFlanc.amplada: '${d?.mida?.amplada ?? ''}',
+  CampFlanc.perfil: '${d?.mida?.perfil ?? ''}',
+  CampFlanc.construccio: d?.mida?.construccio ?? '',
+  CampFlanc.llanta: '${d?.mida?.llanta ?? ''}',
+  CampFlanc.carrega: '${d?.carrega?.index ?? ''}',
+  CampFlanc.velocitat: d?.velocitat?.codi ?? '',
+  CampFlanc.dot: d?.dot?.codi ?? '',
+  CampFlanc.marca: d?.marca ?? '',
+};
+
 /// La lògica d'una roda, separada de la pantalla perquè es pugui provar sense
 /// càmera ni xarxa (test/controlador_roda_test.dart).
 class ControladorRoda extends ChangeNotifier {
@@ -22,7 +46,7 @@ class ControladorRoda extends ChangeNotifier {
     Pneumatic? inicial,
   }) : _dades = inicial?.flanc,
        _textOcr = inicial?.textOcr,
-       _textFlanc = inicial?.flanc?.textCanonic ?? '',
+       _camps = _caselles(inicial?.flanc),
        _origenFlanc = inicial?.origen.flanc,
        _profunditat = inicial?.profunditatMm ?? const Profunditat(),
        _origenProfunditat = inicial?.origen.profunditat;
@@ -35,7 +59,10 @@ class ControladorRoda extends ChangeNotifier {
 
   DadesFlanc? _dades;
   String? _textOcr;
-  String _textFlanc;
+  Map<CampFlanc, String> _camps;
+
+  /// Les caselles escrites a mà: una foto nova no les trepitja.
+  final _aMa = <CampFlanc>{};
   Origen? _origenFlanc;
   Profunditat _profunditat;
   Origen? _origenProfunditat;
@@ -48,8 +75,8 @@ class ControladorRoda extends ChangeNotifier {
 
   DadesFlanc? get dades => _dades;
 
-  /// La línia que veu i corregeix el recepcionista.
-  String get textFlanc => _textFlanc;
+  /// El que hi ha escrit en una casella, encara que no sigui vàlid.
+  String camp(CampFlanc c) => _camps[c]!;
   Origen? get origenFlanc => _origenFlanc;
   Profunditat get profunditat => _profunditat;
   bool get ocupat => _ocupat;
@@ -145,16 +172,15 @@ class ControladorRoda extends ChangeNotifier {
     final combinada = combina([for (final f in _fotos) f.lectures]);
     final textos = [for (final f in _fotos) f.text].where((t) => t.isNotEmpty);
     _combinada = combinada;
-    _dades = combinada.dades;
     _textOcr = textos.join('\n---\n');
-    _origenFlanc = Origen.ocr;
+    final llegides = _caselles(combinada.dades);
+    _camps = {
+      for (final c in CampFlanc.values)
+        c: _aMa.contains(c) ? _camps[c]! : llegides[c]!,
+    };
+    _dades = _interpreta(combinada.dades.extres);
+    _origenFlanc = _aMa.isEmpty ? Origen.ocr : Origen.corregit;
     final trobats = combinada.vots.length;
-    final cru = textos
-        .join(' ')
-        .split(RegExp(r'\s+'))
-        .where((p) => p.isNotEmpty)
-        .join(' ');
-    _textFlanc = trobats > 0 ? combinada.dades.textCanonic : cru;
     if (textos.isEmpty) {
       _avis =
           "No s'ha trobat cap text. Acosteu-vos, enfoqueu les lletres i il·lumineu "
@@ -162,7 +188,7 @@ class ControladorRoda extends ChangeNotifier {
     } else if (trobats == 0) {
       _avis =
           "S'ha llegit text però cap dada del pneumàtic. Afegiu una foto més a prop "
-          'de la mida (205/55 R16...) o corregiu el text.';
+          'de la mida (205/55 R16...) o escriviu les dades a les caselles.';
     } else if (combinada.dades.mida == null || combinada.dades.dot == null) {
       _avis =
           'Falta ${combinada.dades.mida == null ? 'la mida' : 'el DOT'}: '
@@ -170,8 +196,8 @@ class ControladorRoda extends ChangeNotifier {
     } else if (combinada.dades.carrega == null ||
         combinada.dades.velocitat == null) {
       _avis =
-          "No s'han llegit la càrrega i la velocitat: escriviu-les a la lectura "
-          'darrere la mida (per exemple 94W).';
+          "No s'han llegit la càrrega i la velocitat: escriviu-les a les caselles "
+          '(per exemple 94 i W).';
     }
     _alternativesMida = _midesDubtoses(combinada.dades.mida);
   });
@@ -216,25 +242,91 @@ class ControladorRoda extends ChangeNotifier {
     }
   }
 
+  /// Hi ha caselles de la mida escrites, però no n'hi ha prou per desar-la.
+  bool get midaIncompleta =>
+      _dades?.mida == null &&
+      const [
+        CampFlanc.amplada,
+        CampFlanc.perfil,
+        CampFlanc.construccio,
+        CampFlanc.llanta,
+      ].any((c) => camp(c).isNotEmpty);
+
   /// El recepcionista tria la mida bona entre les possibles.
   void triaMida(String mida) {
-    final actual = _dades?.mida?.toString();
-    if (actual == mida) return;
-    corregeixText(
-      actual == null
-          ? '$mida $_textFlanc'.trim()
-          : _textFlanc.replaceFirst(actual, mida),
-    );
-    _alternativesMida = [mida, ..._alternativesMida.where((m) => m != mida)];
-    notifyListeners();
+    if (_dades?.mida?.toString() == mida) return;
+    final triada = _caselles(llegeixText(mida));
+    _canvia(() {
+      for (final c in const [
+        CampFlanc.amplada,
+        CampFlanc.perfil,
+        CampFlanc.construccio,
+        CampFlanc.llanta,
+      ]) {
+        _camps[c] = triada[c]!;
+        _aMa.add(c);
+      }
+      _desaCaselles();
+      _alternativesMida = [mida, ..._alternativesMida.where((m) => m != mida)];
+    });
   }
 
-  /// El recepcionista esmena la línia: es torna a interpretar a l'instant.
-  void corregeixText(String text) => _canvia(() {
-    _textFlanc = text;
-    _dades = llegeixText(text);
-    _origenFlanc = _textOcr == null ? Origen.manual : Origen.corregit;
+  /// El recepcionista escriu una casella, amb foto o sense.
+  void canviaCamp(CampFlanc camp, String text) => _canvia(() {
+    _camps[camp] = text.trim();
+    _aMa.add(camp);
+    _desaCaselles();
   });
+
+  void _desaCaselles() {
+    final dades = _interpreta(_dades?.extres ?? const []);
+    final buides = _camps.values.every((v) => v.isEmpty);
+    _dades = buides && dades.extres.isEmpty ? null : dades;
+    _origenFlanc = _dades == null
+        ? null
+        : (_textOcr == null ? Origen.manual : Origen.corregit);
+  }
+
+  /// De les caselles a les dades. El que és incomplet o impossible queda a null;
+  /// la mida només hi és si les quatre caselles ho són.
+  DadesFlanc _interpreta(List<String> extres) {
+    final amplada = int.tryParse(camp(CampFlanc.amplada));
+    final perfil = int.tryParse(camp(CampFlanc.perfil));
+    final llanta = int.tryParse(camp(CampFlanc.llanta));
+    final construccio = camp(CampFlanc.construccio).toUpperCase();
+    final mida =
+        amplada != null &&
+            perfil != null &&
+            llanta != null &&
+            const ['R', 'ZR'].contains(construccio) &&
+            midaValida(amplada, perfil, llanta)
+        ? Mida(
+            amplada: amplada,
+            perfil: perfil,
+            construccio: construccio,
+            llanta: llanta,
+          )
+        : null;
+    final index = int.tryParse(camp(CampFlanc.carrega));
+    final kg = Taules.indexCarregaKg[index];
+    final codi = camp(CampFlanc.velocitat).toUpperCase();
+    final kmh = Taules.indexVelocitatKmh[codi];
+    final data = camp(CampFlanc.dot);
+    final dot = data.length == 4 ? llegeixText('DOT $data').dot : null;
+    final marca = camp(CampFlanc.marca);
+    return DadesFlanc(
+      marca: marca.isEmpty ? null : marca,
+      mida: mida,
+      carrega: kg == null ? null : Carrega(index: index!, kg: kg),
+      velocitat: kmh == null ? null : Velocitat(codi: codi, kmh: kmh),
+      dot: dot,
+      extres: extres,
+      avisos: [
+        if (mida == null) "No s'ha trobat la mida (com 205/55 R16).",
+        if (dot == null) "No s'ha trobat la data de fabricació (DOT).",
+      ],
+    );
+  }
 
   /// Zones mesurades amb la foto de la moneda (la resta, a mà).
   final _zonesFoto = <Zona>{};
