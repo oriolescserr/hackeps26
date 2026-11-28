@@ -1,8 +1,6 @@
-# Dades: la base de dades local i les fotos i vídeos de Rodi.
+# Dades: les fotos i vídeos de Rodi.
 # Les dades de Rodi no es poden publicar ni reutilitzar fora de la HackEPS.
 /dades/
-*.sqlite
-*.sqlite-*
 
 # Python
 __pycache__/

@@ -6,11 +6,11 @@ import '../../contracte/model.dart';
 import '../../core/progres.dart';
 import '../../core/salutacio.dart';
 import '../../core/tema.dart';
-import '../../dades/client_taller.dart';
+import '../../dades/taller.dart';
 import '../../widgets/barra_rodi.dart';
 import '../vehicle/pantalla_vehicle.dart';
 
-/// Primera pantalla: matrícula i connexió amb l'ordinador del taller.
+/// Primera pantalla: matrícula i vehicles recents.
 class PantallaInici extends StatefulWidget {
   const PantallaInici({super.key, required this.serveis});
 
@@ -22,12 +22,11 @@ class PantallaInici extends StatefulWidget {
 
 class _PantallaIniciState extends State<PantallaInici> {
   final _matricula = TextEditingController();
-  bool? _connectat;
   List<Vehicle> _recents = const [];
   bool _ocupat = false;
   String? _error;
 
-  ClientTaller get _taller => widget.serveis.taller;
+  Taller get _taller => widget.serveis.taller;
 
   @override
   void initState() {
@@ -42,23 +41,12 @@ class _PantallaIniciState extends State<PantallaInici> {
   }
 
   Future<void> _refresca() async {
-    final connectat = await _taller.salut();
-    var recents = const <Vehicle>[];
-    if (connectat) {
-      try {
-        recents = await _taller.vehicles();
-      } on ErrorTaller {
-        // La llista és una ajuda: si falla, es pot començar igualment.
-      }
-    }
+    final recents = await _taller.vehicles();
     if (!mounted) return;
-    setState(() {
-      _connectat = connectat;
-      _recents = recents;
-    });
+    setState(() => _recents = recents);
   }
 
-  /// Si la matrícula ja hi és (un altre mòbil l'ha començada), s'hi afegeix.
+  /// Si la matrícula ja hi és, es continua la mateixa revisió.
   Future<void> _comenca() async {
     final matricula = normalitzaMatricula(_matricula.text);
     if (matricula.isEmpty) return;
@@ -97,138 +85,94 @@ class _PantallaIniciState extends State<PantallaInici> {
     await _refresca();
   }
 
-  Future<void> _canviaServidor() async {
-    final configuracio = widget.serveis.configuracio;
-    final camp = TextEditingController(text: configuracio.urlServidor);
-    final url = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Ordinador del taller'),
-        content: TextField(
-          controller: camp,
-          keyboardType: TextInputType.url,
-          autofocus: true,
-          decoration: const InputDecoration(
-            helperText: "L'adreça que mostra «rodi serveix»",
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('CANCEL·LA'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, camp.text),
-            child: const Text('DESA'),
-          ),
-        ],
-      ),
-    );
-    camp.dispose();
-    if (url == null || url.trim().isEmpty) return;
-    await configuracio.canviaUrlServidor(url);
-    await _refresca();
-  }
-
   @override
   Widget build(BuildContext context) {
     final buida = normalitzaMatricula(_matricula.text).isEmpty;
     return Scaffold(
       appBar: const BarraRodi(),
-      body: RefreshIndicator(
-        color: ColorsRodi.tinta,
-        onRefresh: _refresca,
-        child: ListView(
-          padding: const EdgeInsets.all(18),
-          children: [
-            Text(
-              '${salutacio(DateTime.now())}!',
-              style: const TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.w700,
-                height: 1.1,
-              ),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          Text(
+            '${salutacio(DateTime.now())}!',
+            style: const TextStyle(
+              fontSize: 26,
+              fontWeight: FontWeight.w700,
+              height: 1.1,
             ),
-            const Text(
-              'Escriviu la matrícula per començar la revisió.',
-              style: TextStyle(color: ColorsRodi.secundari),
-            ),
-            const SizedBox(height: 14),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TextField(
-                      controller: _matricula,
-                      inputFormatters: const [_FormatMatricula()],
-                      textCapitalization: TextCapitalization.characters,
-                      style: const TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1,
-                      ),
-                      decoration: const InputDecoration(labelText: 'Matrícula'),
-                      onChanged: (_) => setState(() {}),
-                      onSubmitted: (_) => _comenca(),
+          ),
+          const Text(
+            'Escriviu la matrícula per començar la revisió.',
+            style: TextStyle(color: ColorsRodi.secundari),
+          ),
+          const SizedBox(height: 14),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextField(
+                    controller: _matricula,
+                    inputFormatters: const [_FormatMatricula()],
+                    textCapitalization: TextCapitalization.characters,
+                    style: const TextStyle(
+                      fontSize: 34,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1,
                     ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        disabledBackgroundColor: ColorsRodi.linia,
-                        disabledForegroundColor: ColorsRodi.secundari,
-                      ),
-                      onPressed: _ocupat || buida ? null : _comenca,
-                      icon: const Icon(Icons.arrow_forward),
-                      iconAlignment: IconAlignment.end,
-                      label: Text(_ocupat ? 'UN MOMENT…' : 'OBRIR LA REVISIÓ'),
+                    decoration: const InputDecoration(labelText: 'Matrícula'),
+                    onChanged: (_) => setState(() {}),
+                    onSubmitted: (_) => _comenca(),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      disabledBackgroundColor: ColorsRodi.linia,
+                      disabledForegroundColor: ColorsRodi.secundari,
                     ),
-                    if (buida) ...[
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Escriviu la matrícula',
-                        style: TextStyle(color: ColorsRodi.secundari),
-                      ),
-                    ],
+                    onPressed: _ocupat || buida ? null : _comenca,
+                    icon: const Icon(Icons.arrow_forward),
+                    iconAlignment: IconAlignment.end,
+                    label: Text(_ocupat ? 'UN MOMENT…' : 'OBRIR LA REVISIÓ'),
+                  ),
+                  if (buida) ...[
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Escriviu la matrícula',
+                      style: TextStyle(color: ColorsRodi.secundari),
+                    ),
                   ],
-                ),
+                ],
               ),
             ),
-            if (_error case final error?) ...[
-              const SizedBox(height: 12),
-              Text(error, style: TextStyle(color: aspecte(Estat.illegal).text)),
-            ],
-            const SizedBox(height: 10),
-            if (_taller.local)
-              const Text(
-                'Les dades es queden en aquest mòbil.',
-                style: TextStyle(color: ColorsRodi.secundari),
-              )
-            else
-              _EstatServidor(
-                url: widget.serveis.configuracio.urlServidor,
-                connectat: _connectat,
-                onTap: _canviaServidor,
-              ),
-            if (_recents.isNotEmpty) ...[
-              const SizedBox(height: 24),
-              const Text(
-                'VEHICLES RECENTS',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.6,
-                ),
-              ),
-              for (final v in _recents)
-                Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: _FilaRecent(v, onTap: () => _obre(v)),
-                ),
-            ],
+          ),
+          if (_error case final error?) ...[
+            const SizedBox(height: 12),
+            Text(error, style: TextStyle(color: aspecte(Estat.illegal).text)),
           ],
-        ),
+          const SizedBox(height: 10),
+          const Text(
+            'Les dades es queden en aquest mòbil.',
+            style: TextStyle(color: ColorsRodi.secundari),
+          ),
+          if (_recents.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            const Text(
+              'VEHICLES RECENTS',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.6,
+              ),
+            ),
+            for (final v in _recents)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: _FilaRecent(v, onTap: () => _obre(v)),
+              ),
+          ],
+        ],
       ),
     );
   }
@@ -260,38 +204,6 @@ class _FilaRecent extends StatelessWidget {
         ),
         subtitle: Text('$fetes de 4 rodes'),
         trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
-      ),
-    );
-  }
-}
-
-class _EstatServidor extends StatelessWidget {
-  const _EstatServidor({
-    required this.url,
-    required this.connectat,
-    required this.onTap,
-  });
-
-  final String url;
-  final bool? connectat;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final (estat, text) = switch (connectat) {
-      null => (Estat.senseDades, 'Comprovant…'),
-      true => (Estat.correcte, 'Connectat'),
-      false => (Estat.illegal, 'Sense connexió'),
-    };
-    final a = aspecte(estat);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        leading: Icon(a.icona, color: a.text),
-        title: Text(text),
-        subtitle: Text(url),
-        trailing: const Icon(Icons.edit),
         onTap: onTap,
       ),
     );

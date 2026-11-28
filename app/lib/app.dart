@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'core/configuracio.dart';
 import 'core/tema.dart';
-import 'dades/client_taller.dart';
+import 'dades/taller.dart';
 import 'flanc/lector_text.dart';
 import 'flanc/preparador_imatge.dart';
 import 'pantalles/inici/pantalla_inici.dart';
@@ -11,14 +10,12 @@ import 'pantalles/inici/pantalla_inici.dart';
 /// passa per constructor: als tests s'hi posen versions falses.
 class Serveis {
   const Serveis({
-    required this.configuracio,
     required this.taller,
     required this.lector,
     required this.preparador,
   });
 
-  final Configuracio configuracio;
-  final ClientTaller taller;
+  final Taller taller;
   final LectorText lector;
   final PreparadorImatge preparador;
 }

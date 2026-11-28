@@ -1,8 +1,8 @@
 """Nivell 5: danys de la volta de 360°.
 
 `detecta_danys` és el punt d'entrada. Quan hi hagi un detector (fotogrames del vídeo
-→ model → zona del cotxe), entra aquí i la resta del programa no canvia: l'API, el
-script de correcció i l'informe ja treballen amb una llista de `Dany`.
+→ model → zona del cotxe), entra aquí i la resta del programa no canvia: el script de
+correcció i l'app ja treballen amb una llista de `Dany`.
 """
 
 from __future__ import annotations

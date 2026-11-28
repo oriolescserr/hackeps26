@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rodi_vision/app.dart';
 import 'package:rodi_vision/contracte/model.dart';
-import 'package:rodi_vision/core/configuracio.dart';
 import 'package:rodi_vision/core/tema.dart';
-import 'package:rodi_vision/dades/taller_local.dart';
+import 'package:rodi_vision/dades/taller.dart';
 import 'package:rodi_vision/flanc/lector_text.dart';
 import 'package:rodi_vision/flanc/preparador_imatge.dart';
 import 'package:rodi_vision/pantalles/inici/pantalla_inici.dart';
@@ -37,8 +36,7 @@ void main() {
 
     SharedPreferences.setMockInitialValues({});
     final serveis = Serveis(
-      configuracio: await Configuracio.carrega(),
-      taller: TallerLocal(await SharedPreferences.getInstance()),
+      taller: Taller(await SharedPreferences.getInstance()),
       lector: _LectorFals(),
       preparador: _PreparadorFals(),
     );

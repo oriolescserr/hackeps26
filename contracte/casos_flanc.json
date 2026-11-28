@@ -1,5 +1,5 @@
 {
-  "_descripcio": "Casos del Nivell 1: text del flanc → camps esperats. Els passen els tests del servidor (pytest) i de l'app (flutter test). El camp 'avisos' no es compara.",
+  "_descripcio": "Casos del Nivell 1: text del flanc → camps esperats. Els passen els tests del script (pytest) i de l'app (flutter test). El camp 'avisos' no es compara.",
   "avui": "2026-11-28",
   "casos": [
     {

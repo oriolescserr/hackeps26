@@ -1,4 +1,4 @@
-// Nivell 1. Els casos són els mateixos que passa el servidor (contracte/casos_flanc.json).
+// Nivell 1. Els casos són els mateixos que passa el script (contracte/casos_flanc.json).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rodi_vision/flanc/regles.dart';

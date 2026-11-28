@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rodi_vision/contracte/model.dart';
-import 'package:rodi_vision/dades/taller_local.dart';
+import 'package:rodi_vision/dades/taller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  test('sense servidor: desa al mòbil i fa l\'informe', () async {
+  test('desa al mòbil i fa l\'informe', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    final taller = TallerLocal(prefs);
+    final taller = Taller(prefs);
     final nou = await taller.desaVehicle(Vehicle.nou('1234KLM'));
     await taller.desaPneumatic(
       nou.id,
@@ -16,7 +16,7 @@ void main() {
     );
 
     // Un taller nou és el que passa en tornar a obrir l'app.
-    final reobert = TallerLocal(prefs);
+    final reobert = Taller(prefs);
     final trobat = (await reobert.vehicles(matricula: '1234-klm')).single;
     expect(trobat.pneumatics.keys, [Posicio.de]);
     final informe = await reobert.informe(nou.id);

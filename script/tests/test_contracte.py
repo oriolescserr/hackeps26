@@ -1,4 +1,4 @@
-"""El model del servidor llegeix i torna a escriure exactament l'exemple del contracte."""
+"""El model del script llegeix i torna a escriure exactament l'exemple del contracte."""
 
 from conftest import llegeix_contracte
 

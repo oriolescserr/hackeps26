@@ -1,10 +1,6 @@
-import 'dart:convert';
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:rodi_vision/contracte/model.dart';
-import 'package:rodi_vision/dades/client_taller.dart';
+import 'package:rodi_vision/dades/taller.dart';
 import 'package:rodi_vision/flanc/lector_text.dart';
 import 'package:rodi_vision/pantalles/roda/controlador_roda.dart';
 
@@ -26,25 +22,39 @@ class LectorFals implements LectorText {
   Future<void> tanca() async {}
 }
 
+/// Apunta les rodes que es desen, o falla amb `error`.
+class TallerFals implements Taller {
+  TallerFals({this.error});
+  final String? error;
+  final desats = <(String, Posicio, Pneumatic)>[];
+
+  @override
+  Future<Vehicle> desaPneumatic(
+    String vehicleId,
+    Posicio posicio,
+    Pneumatic pneumatic,
+  ) async {
+    if (error case final error?) throw ErrorTaller(error);
+    desats.add((vehicleId, posicio, pneumatic));
+    return Vehicle.nou('1234KLM');
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
-  late List<http.Request> peticions;
+  late TallerFals taller;
 
   ControladorRoda controlador({
     String ocr = '',
     Map<String, String> perFoto = const {},
-    int estatHttp = 200,
+    String? error,
   }) {
-    peticions = [];
-    final client = MockClient((peticio) async {
-      peticions.add(peticio);
-      return http.Response(
-        jsonEncode({'id': _id, 'matricula': '1234KLM'}),
-        estatHttp,
-      );
-    });
+    taller = TallerFals(error: error);
     return ControladorRoda(
       lector: LectorFals(ocr, perFoto: perFoto),
-      taller: ClientTaller(urlBase: () => 'http://taller:8000', client: client),
+      taller: taller,
       vehicleId: _id,
       posicio: Posicio.de,
     );
@@ -79,27 +89,23 @@ void main() {
     expect(c.profunditat.exterior, isNull);
   });
 
-  test('desa envia només aquesta roda', () async {
+  test('desa només aquesta roda', () async {
     final c = controlador();
     c.canviaProfunditat(Zona.centre, '3,2');
     expect(await c.desa(), isTrue);
-    final peticio = peticions.single;
-    expect(peticio.method, 'PUT');
-    expect(peticio.url.path, '/api/vehicles/$_id/pneumatics/DE');
-    final cos = jsonDecode(peticio.body) as Map<String, dynamic>;
-    expect(cos['profunditat_mm'], {
-      'interior': null,
-      'centre': 3.2,
-      'exterior': null,
-    });
-    expect(cos['origen'], {'flanc': null, 'profunditat': 'manual'});
+    final (id, posicio, pneumatic) = taller.desats.single;
+    expect(id, _id);
+    expect(posicio, Posicio.de);
+    expect(pneumatic.profunditatMm?.centre, 3.2);
+    expect(pneumatic.origen.flanc, isNull);
+    expect(pneumatic.origen.profunditat, Origen.manual);
   });
 
   test('si el taller falla, es veu un missatge i no es perd res', () async {
-    final c = controlador(estatHttp: 500);
+    final c = controlador(error: 'No es pot desar.');
     c.canviaProfunditat(Zona.centre, '3,2');
     expect(await c.desa(), isFalse);
-    expect(c.error, contains('500'));
+    expect(c.error, 'No es pot desar.');
     expect(c.profunditat.centre, 3.2);
   });
 

@@ -15,8 +15,7 @@ import '../../widgets/barra_rodi.dart';
 import '../../widgets/rail_progres.dart';
 import '../../widgets/xip_estat.dart';
 
-/// L'informe per al client. El calcula el servidor: és el mateix que surt a la
-/// pàgina del taller. Sense servidor, el calcula el mòbil amb les mateixes regles.
+/// L'informe per al client, calculat al mòbil.
 /// D'aquí surt el PDF: es comparteix, s'imprimeix o es desa al mòbil.
 class PantallaInforme extends StatefulWidget {
   const PantallaInforme({

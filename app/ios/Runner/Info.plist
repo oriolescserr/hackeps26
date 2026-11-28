@@ -6,13 +6,6 @@
 	<string>Per fotografiar el flanc del pneumàtic.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Per triar una foto del flanc ja feta.</string>
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSAllowsLocalNetworking</key>
-		<true/>
-		<key>NSAllowsArbitraryLoads</key>
-		<true/>
-	</dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

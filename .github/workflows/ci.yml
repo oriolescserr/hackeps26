@@ -5,11 +5,11 @@ on:
   pull_request:
 
 jobs:
-  servidor:
+  script:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: servidor
+        working-directory: script
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr

@@ -8,7 +8,7 @@ import '../../contracte/model.dart';
 import '../../core/progres.dart';
 import '../../core/tema.dart';
 import '../../dades/arxiu_fotos.dart';
-import '../../dades/client_taller.dart';
+import '../../dades/taller.dart';
 import '../../widgets/barra_rodi.dart';
 import '../../widgets/peu_accio.dart';
 import '../../widgets/rail_progres.dart';

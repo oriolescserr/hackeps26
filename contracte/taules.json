@@ -1,5 +1,5 @@
 {
-  "_descripcio": "Taules compartides pel servidor (Python) i l'app (Dart). Font: taules ETRTO d'índex de càrrega i velocitat; llindars del semàfor de Rodi (presentació HackEPS 2026). Models: línies conegudes de cada marca, per deduir la marca quan al flanc només hi surt el model. Mides habituals: turismes i furgonetes al mercat espanyol, per desfer dubtes de l'OCR (llista provisional, cal substituir-la pel catàleg de Rodi).",
+  "_descripcio": "Taules compartides pel script (Python) i l'app (Dart). Font: taules ETRTO d'índex de càrrega i velocitat; llindars del semàfor de Rodi (presentació HackEPS 2026). Models: línies conegudes de cada marca, per deduir la marca quan al flanc només hi surt el model. Mides habituals: turismes i furgonetes al mercat espanyol, per desfer dubtes de l'OCR (llista provisional, cal substituir-la pel catàleg de Rodi).",
   "index_carrega_kg": {
     "60": 250,
     "61": 257,

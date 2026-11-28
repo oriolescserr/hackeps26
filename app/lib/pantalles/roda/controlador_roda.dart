@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../contracte/model.dart';
 import '../../contracte/taules.dart';
-import '../../dades/client_taller.dart';
+import '../../dades/taller.dart';
 import '../../flanc/consens.dart';
 import '../../flanc/dubtes.dart';
 import '../../flanc/lector_text.dart';
@@ -29,7 +29,7 @@ class ControladorRoda extends ChangeNotifier {
 
   final LectorText lector;
   final PreparadorImatge preparador;
-  final ClientTaller taller;
+  final Taller taller;
   final String vehicleId;
   final Posicio posicio;
 

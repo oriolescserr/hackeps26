@@ -1,4 +1,4 @@
-"""Model del contracte: el JSON que intercanvien el mòbil i l'ordinador.
+"""Model del contracte: les dades que han d'entendre igual l'app i el script.
 
 La definició viva és contracte/vehicle.exemple.json. Qualsevol canvi aquí s'ha de
 fer també a app/lib/contracte/model.dart (vegeu contracte/README.md).
@@ -24,7 +24,6 @@ NOMS_POSICIO: dict[Posicio, str] = {
 }
 
 Origen = Literal["ocr", "corregit", "manual", "foto"]
-Estat = Literal["correcte", "planificar", "canviar", "illegal", "sense_dades"]
 
 _UUID = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
 
@@ -34,7 +33,7 @@ def normalitza_matricula(text: str) -> str:
 
 
 class Model(BaseModel):
-    # Un camp desconegut és un error: avisa de seguida si l'app i el servidor divergeixen.
+    # Un camp desconegut és un error: avisa de seguida si l'app i el script divergeixen.
     model_config = ConfigDict(extra="forbid")
 
 
@@ -107,7 +106,7 @@ class Dany(Model):
     tipus: str
     origen: Literal["manual", "detector"] = "manual"
     confianca: float | None = Field(default=None, ge=0, le=1)
-    # Camí de la foto al mòbil. El servidor només el guarda; la imatge no hi puja.
+    # Camí de la foto al mòbil. La imatge no surt del mòbil.
     foto: str | None = None
 
 
@@ -124,21 +123,3 @@ class Vehicle(Model):
     @classmethod
     def _matricula(cls, valor: str) -> str:
         return normalitza_matricula(valor)
-
-
-# ---- Nivell 4: l'informe (calculat, no es desa) ----
-
-
-class InformePneumatic(Model):
-    profunditat_minima_mm: float | None
-    estat: Estat
-    avisos: list[str] = Field(default_factory=list)
-
-
-class Informe(Model):
-    vehicle_id: str
-    matricula: str
-    estat_general: Estat
-    pneumatics: dict[Posicio, InformePneumatic]
-    falten: list[Posicio]
-    recomanacions: list[str]

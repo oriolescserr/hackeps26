@@ -1,6 +1,6 @@
 // Nivell 1: del text del flanc a les dades del pneumàtic.
 //
-// Còpia en Dart de servidor/src/rodi/flanc/regles.py. Les dues passen els casos de
+// Còpia en Dart de script/src/rodi/flanc/regles.py. Les dues passen els casos de
 // contracte/casos_flanc.json: si en canvieu una, canvieu l'altra i afegiu-hi el cas.
 
 import '../contracte/model.dart';

@@ -1,9 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Parlar amb l'ordinador del taller per la wifi -->
-    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Rodi Vision"
-        android:usesCleartextTraffic="true"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

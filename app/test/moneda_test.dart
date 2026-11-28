@@ -1,5 +1,5 @@
 // Nivell 3: la geometria de la moneda, amb monedes sintètiques de fondària coneguda.
-// Mateixos casos que servidor/tests/test_moneda.py.
+// Mateixos casos que script/tests/test_moneda.py.
 
 import 'dart:math';
 

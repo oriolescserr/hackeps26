@@ -1,7 +1,6 @@
 // Nivell 4: de les dades dels quatre pneumàtics a l'informe per al client.
 //
-// Bessona de servidor/src/rodi/informe/regles.py, per a la versió sense servidor.
-// Un canvi a una és un canvi a l'altra.
+// Els llindars de taller (alineació, pressió i edat) cal confirmar-los amb Rodi.
 
 import '../contracte/model.dart';
 

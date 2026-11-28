@@ -1,7 +1,7 @@
-// Model del contracte: el JSON que intercanvien el mòbil i l'ordinador.
+// Model del contracte: les dades que han d'entendre igual l'app i el script.
 //
 // La definició viva és contracte/vehicle.exemple.json. Qualsevol canvi aquí s'ha de
-// fer també a servidor/src/rodi/model.py (vegeu contracte/README.md).
+// fer també a script/src/rodi/model.py (vegeu contracte/README.md).
 
 import 'dart:math';
 
@@ -465,7 +465,7 @@ class Vehicle {
   final String id;
   final String matricula;
 
-  /// Dates ISO 8601 que posa el servidor. Es guarden tal com arriben.
+  /// Dates ISO 8601. Es guarden tal com arriben.
   final String? creat;
   final String? actualitzat;
   final Map<Posicio, Pneumatic> pneumatics;
@@ -495,7 +495,7 @@ String _uuidV4() {
       '${h.substring(16, 20)}-${h.substring(20)}';
 }
 
-// ---- Nivell 4: l'informe (el calcula el servidor, o el mòbil si va sol) ----
+// ---- Nivell 4: l'informe (es calcula, no es desa) ----
 
 class InformePneumatic {
   const InformePneumatic({
