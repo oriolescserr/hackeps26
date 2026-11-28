@@ -139,7 +139,7 @@ class _PantallaVehicleState extends State<PantallaVehicle> {
           ),
           PeuAccio(
             text: 'AFEGIR DANYS',
-            icona: Icons.photo_camera_outlined,
+            icona: Icons.threesixty,
             onPressed: _obreDanys,
           ),
         ],

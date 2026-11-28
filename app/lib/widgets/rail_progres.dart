@@ -102,7 +102,7 @@ class _Node extends StatelessWidget {
         : switch (pas) {
             Pas.matricula => Icons.pin,
             Pas.informe => Icons.description_outlined,
-            _ => Icons.photo_camera_outlined,
+            _ => Icons.threesixty,
           };
     return Icon(icona, size: RailProgres._icona, color: color);
   }
