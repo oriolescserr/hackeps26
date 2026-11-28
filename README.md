@@ -31,20 +31,6 @@ El destacable de Rodi Vision és que **tota la intel·ligència s'executa al mò
 
 Tot es pot corregir a mà. L'app és Flutter; un script en Python corregeix els casos dels jutges amb les mateixes regles, i la carpeta [`contracte/`](contracte/README.md) assegura que tots dos coincideixin.
 
-## Estat per nivells
-
-| Nivell | Fet | Falta |
-|---|---|---|
-| 1 \| Codi del pneumàtic | Regles a l'app i al script | Més casos reals |
-| 2 \| Foto del flanc | Lectura a l'app i al script | Més proves amb fotos reals |
-| 3 \| Profunditat | A l'app, a mà o amb moneda | La mesura automàtica al script |
-| 4 \| Informe | Semàfor, recomanacions i PDF | Confirmar els llindars amb Rodi |
-| 5 \| Volta de 360° | Danys detectats dins del mòbil (Android) | Millorar l'encert del model |
-
-## Cronologia
-
-Construït durant la HackEPS, el 28 de novembre de 2026: primera versió (14:06) → dades al mòbil (16:46) → moneda automàtica (17:02) → **fora el servidor** (19:01) → flanc amb el dit (20:22) → versió 1.0.0 (23:18) → danys del 360°.
-
 ## Posada en marxa
 
 Cal [uv](https://docs.astral.sh/uv/), [Flutter](https://docs.flutter.dev/get-started/install), Tesseract i un mòbil Android.
@@ -62,9 +48,6 @@ El model de peces del cotxe s'ha de demanar a l'equip ([detalls](app/assets/mode
 ## Llicències i dades
 
 [ML Kit](https://developers.google.com/ml-kit/vision/text-recognition/v2) (condicions de Google), [Tesseract](https://github.com/tesseract-ocr/tesseract) (Apache-2.0), [ONNX Runtime](https://onnxruntime.ai/) (MIT), [model de danys](https://huggingface.co/sosa123454321/cekicin-damage-yolo11m-neg-onnx) (AGPL-3.0, entrenat només per a recerca), [model de peces](https://huggingface.co/shanexf/car-panel-yolo11s-seg-scratch) (sense llicència declarada) i Fira Sans Condensed ([SIL OFL](skills/rodi-visual/fonts/LICENSE)). El nom i el logotip de Rodi són de Rodi Motor Services.
-
-> [!IMPORTANT]
-> Les dades de Rodi no es poden publicar ni reutilitzar fora de la HackEPS. Van a `dades/`, que no es puja. Abans de fer públic el repositori, traieu-ne la presentació de Rodi.
 
 ## L'equip
 
