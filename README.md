@@ -87,6 +87,8 @@ Tota la documentació és a [`docs/`](docs/README.md):
 
 ## Llicències i dades
 
+El codi d'aquest projecte és [MIT](LICENSE). La llicència no cobreix el que és d'altres: els models, la lletra, les dades i la marca de Rodi, amb les condicions següents.
+
 [ML Kit](https://developers.google.com/ml-kit/vision/text-recognition/v2) (condicions de Google), [Tesseract](https://github.com/tesseract-ocr/tesseract) (Apache-2.0), [ONNX Runtime](https://onnxruntime.ai/) (MIT), [model de danys](https://huggingface.co/sosa123454321/cekicin-damage-yolo11m-neg-onnx) (AGPL-3.0, entrenat només per a recerca), [model de peces](https://huggingface.co/shanexf/car-panel-yolo11s-seg-scratch) (sense llicència declarada) i Fira Sans Condensed ([SIL OFL](app/assets/fonts/LICENSE)). El nom i el logotip de Rodi són de Rodi Motor Services.
 
 ## L'equip
