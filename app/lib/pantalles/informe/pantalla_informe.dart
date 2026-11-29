@@ -14,6 +14,7 @@ import '../../core/tema.dart';
 import '../../dades/baixades.dart';
 import '../../dades/recursos_informe.dart';
 import '../../widgets/barra_rodi.dart';
+import '../../widgets/foto_ampliable.dart';
 import '../../widgets/rail_progres.dart';
 import '../../widgets/titol_pantalla.dart';
 import '../../widgets/xip_estat.dart';
@@ -346,13 +347,16 @@ class _FilaDany extends StatelessWidget {
           child: Row(
             children: [
               if (hiHa)
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.file(
-                    File(foto),
-                    width: 72,
-                    height: 72,
-                    fit: BoxFit.cover,
+                FotoAmpliable(
+                  foto,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.file(
+                      File(foto),
+                      width: 72,
+                      height: 72,
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 )
               else

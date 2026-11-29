@@ -146,8 +146,9 @@ double _tram(
   Curve corba = Curves.linear,
 ]) => corba.transform(((t - inici) / (fi - inici)).clamp(0.0, 1.0));
 
-/// El tros entre `esquerra` i el pas següent: groc si `esquerra` és fet o s'ha
-/// passat de llarg.
+/// El tros entre `esquerra` i el pas següent. El groc és un sol tram, des del
+/// principi fins on s'és: no s'encén un tros més endavant ni es deixa un forat
+/// al mig. Les rodones i el ratllat dels passos saltats van a part.
 class _Connector extends StatelessWidget {
   const _Connector(
     this.esquerra, {
@@ -163,11 +164,13 @@ class _Connector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    double groc(Progres p) =>
-        p.fets.contains(esquerra) || pasSaltat(esquerra, p) ? 1 : 0;
-    final de = groc(abans);
-    final a = groc(ara);
-    final ple = de + (a - de) * _tram(t, 0, 0.55, Curves.easeInOutCubic);
+    // La posició al camí creix d'un pas a l'altre, així el groc s'allarga
+    // seguit i, en tornar enrere, s'escurça pel final.
+    final pos =
+        abans.actual.index +
+        (ara.actual.index - abans.actual.index) *
+            _tram(t, 0, 0.55, Curves.easeInOutCubic);
+    final ple = (pos - esquerra.index).clamp(0.0, 1.0);
     return Container(
       height: 3,
       margin: const EdgeInsets.only(top: (_Node._mida - 3) / 2),
@@ -256,7 +259,7 @@ class _Node extends StatelessWidget {
         ? 1 - _tram(t, 0.3, 0.55, Curves.easeIn)
         : _tram(t, 0.55, 0.9, Curves.easeOut);
 
-    // El ratllat gris apareix o marxa amb el mateix ritme que el color.
+    // El ratllat del color de fons apareix o marxa amb el color del cercle.
     final ratllat = (de.ratllat ? 1 - color : 0.0) + (a.ratllat ? color : 0.0);
 
     return Semantics(
@@ -303,7 +306,7 @@ class _Node extends StatelessWidget {
   }
 }
 
-/// Les ratlles grises sobre el contorn groc d'un pas saltat.
+/// El contorn d'un pas saltat: groc i color de fons, alternats.
 class _Ratlles extends Decoration {
   const _Ratlles(this.opacitat);
 
@@ -326,11 +329,14 @@ class _PintaRatlles extends BoxPainter {
     final cercle = (offset & configuration.size!).deflate(1);
     final pinzell = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
-      ..color = ColorsRodi.apagat.withValues(alpha: opacitat);
+      ..strokeWidth = 2.5;
     const tros = 2 * math.pi / _trams;
     for (var i = 0; i < _trams; i++) {
-      canvas.drawArc(cercle, i * tros, tros / 2, false, pinzell);
+      final inici = i * tros;
+      pinzell.color = ColorsRodi.groc.withValues(alpha: opacitat);
+      canvas.drawArc(cercle, inici, tros / 2, false, pinzell);
+      pinzell.color = ColorsRodi.fons.withValues(alpha: opacitat);
+      canvas.drawArc(cercle, inici + tros / 2, tros / 2, false, pinzell);
     }
   }
 }

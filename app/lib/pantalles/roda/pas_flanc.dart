@@ -165,14 +165,17 @@ class _FotosFlanc extends StatelessWidget {
       children: [
         for (final (i, foto) in fotos.indexed)
           ExpansionTile(
-            leading: ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: Image.file(
-                File(foto.cami),
-                width: 48,
-                height: 48,
-                fit: BoxFit.cover,
-                cacheWidth: 200,
+            leading: FotoAmpliable(
+              foto.cami,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: Image.file(
+                  File(foto.cami),
+                  width: 48,
+                  height: 48,
+                  fit: BoxFit.cover,
+                  cacheWidth: 200,
+                ),
               ),
             ),
             title: Text(
@@ -197,7 +200,10 @@ class _FotosFlanc extends StatelessWidget {
             childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Image.file(File(foto.cami), cacheWidth: 1200),
+              FotoAmpliable(
+                foto.cami,
+                child: Image.file(File(foto.cami), cacheWidth: 1200),
+              ),
               const SizedBox(height: 8),
               SelectableText(foto.text.isEmpty ? '(cap text)' : foto.text),
             ],

@@ -11,6 +11,7 @@ import '../../core/tema.dart';
 import '../../dades/arxiu_fotos.dart';
 import '../../dades/taller.dart';
 import '../../widgets/barra_rodi.dart';
+import '../../widgets/foto_ampliable.dart';
 import '../../widgets/peu_accio.dart';
 import '../../widgets/rail_progres.dart';
 import '../../widgets/titol_pantalla.dart';
@@ -280,12 +281,15 @@ class _PantallaDanysState extends State<PantallaDanys> {
                 ],
                 if (pendent != null) ...[
                   const SizedBox(height: 14),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.file(
-                      File(pendent),
-                      height: 180,
-                      fit: BoxFit.cover,
+                  FotoAmpliable(
+                    pendent,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.file(
+                        File(pendent),
+                        height: 180,
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -429,13 +433,16 @@ class _FotoDesada extends StatelessWidget {
           child: Row(
             children: [
               if (hiHa)
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.file(
-                    File(foto),
-                    width: 64,
-                    height: 64,
-                    fit: BoxFit.cover,
+                FotoAmpliable(
+                  foto,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.file(
+                      File(foto),
+                      width: 64,
+                      height: 64,
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 )
               else
