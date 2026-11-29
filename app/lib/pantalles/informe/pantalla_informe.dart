@@ -242,7 +242,6 @@ class _PeuPdf extends StatelessWidget {
           FilledButton.icon(
             onPressed: actiu ? onComparteix : null,
             icon: const Icon(Icons.share),
-            iconAlignment: IconAlignment.end,
             label: Text(fent ? 'UN MOMENT…' : "COMPARTIR L'INFORME"),
           ),
         ],

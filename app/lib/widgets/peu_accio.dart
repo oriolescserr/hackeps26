@@ -21,7 +21,6 @@ class PeuAccio extends StatelessWidget {
       child: FilledButton.icon(
         onPressed: onPressed,
         icon: Icon(icona),
-        iconAlignment: IconAlignment.end,
         label: Text(text),
       ),
     ),
