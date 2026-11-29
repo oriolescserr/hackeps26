@@ -7,11 +7,15 @@ class PeuAccio extends StatelessWidget {
     required this.text,
     required this.icona,
     required this.onPressed,
+    this.iconaAlFinal = false,
   });
 
   final String text;
   final IconData icona;
   final VoidCallback? onPressed;
+
+  /// La fletxa d'endavant va darrere del text; la resta d'icones, davant.
+  final bool iconaAlFinal;
 
   @override
   Widget build(BuildContext context) => SafeArea(
@@ -21,6 +25,7 @@ class PeuAccio extends StatelessWidget {
       child: FilledButton.icon(
         onPressed: onPressed,
         icon: Icon(icona),
+        iconAlignment: iconaAlFinal ? IconAlignment.end : IconAlignment.start,
         label: Text(text),
       ),
     ),

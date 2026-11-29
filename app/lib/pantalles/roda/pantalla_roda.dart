@@ -229,6 +229,7 @@ class _PantallaRodaState extends State<PantallaRoda> {
                     ? 'UN MOMENT…'
                     : (flanc ? 'PROFUNDITAT' : 'DESA LA RODA'),
                 icona: flanc ? Icons.arrow_forward : Icons.check,
+                iconaAlFinal: flanc,
                 onPressed: _c.ocupat
                     ? null
                     : (flanc ? () => setState(() => _pas = 1) : _desa),
@@ -286,7 +287,10 @@ class _PantallaRodaState extends State<PantallaRoda> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         child: Column(
           children: [
-            for (final camp in CampFlanc.values)
+            // La marca no es demana: si l'OCR la llegeix, es desa igualment.
+            for (final camp in CampFlanc.values.where(
+              (c) => c != CampFlanc.marca,
+            ))
               _FilaFlanc(
                 camp: camp,
                 text: _camps[camp]!,
