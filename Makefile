@@ -15,7 +15,7 @@ SHA_DANYS := 8ce4fd14a2bdfde54dda0aab3ebc1f8b58e23ce1f5d6429337e4675338b4e75c
 models: ## Baixa el model de danys (un sol cop; després no cal xarxa)
 	@echo "$(SHA_DANYS)  $(MODELS)/model_quant.onnx" | sha256sum -c --status 2>/dev/null || curl -fL -o $(MODELS)/model_quant.onnx $(HF)/model_quant.onnx
 	@echo "$(SHA_DANYS)  $(MODELS)/model_quant.onnx" | sha256sum -c
-	@test -f $(MODELS)/peces_quant.onnx || echo "Falta $(MODELS)/peces_quant.onnx: demaneu-lo a l'equip (vegeu $(MODELS)/LLEGEIX.md)"
+	@test -f $(MODELS)/peces_quant.onnx || echo "Falta $(MODELS)/peces_quant.onnx: demaneu-lo a l'equip (vegeu $(MODELS)/README.md)"
 
 VIDEOS := dades/hackeps-2026-videos-360/videos-360
 PROVES := /data/local/tmp/rodi-proves

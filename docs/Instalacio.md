@@ -26,7 +26,7 @@ Provat amb **Flutter 3.50.1** i un **mòbil Android**.
 - **[Flutter](https://docs.flutter.dev/get-started/install)** estable, amb la carpeta `bin` al `PATH`.
 - **[Git](https://git-scm.com/)**, que Flutter utilitza internament.
 - **Un mòbil Android** i un cable que transmeti dades, no només de càrrega.
-- **`peces_quant.onnx`**, el model de peces. Es demana a l'equip ([detalls](../app/assets/models/LLEGEIX.md)); sense ell, tot funciona excepte la volta de 360°.
+- **`peces_quant.onnx`**, el model de peces. Es demana a l'equip ([detalls](../app/assets/models/README.md)); sense ell, tot funciona excepte la volta de 360°.
 ## Preparar l'entorn
  
 Es fa una sola vegada.

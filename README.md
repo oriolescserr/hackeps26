@@ -43,7 +43,7 @@ make instalar     # instal·la l'app al mòbil
 cd script && uv run rodi corregeix flanc ../dades/rodi/flancs/   # també: text, profunditat, danys
 ```
 
-El model de peces del cotxe s'ha de demanar a l'equip ([detalls](app/assets/models/LLEGEIX.md)). Per desenvolupar-hi, vegeu la [guia de desenvolupament](docs/desenvolupament.md).
+El model de peces del cotxe s'ha de demanar a l'equip ([detalls](app/assets/models/README.md)). Per desenvolupar-hi, vegeu la [guia de desenvolupament](docs/desenvolupament.md).
 
 ## Llicències i dades
 
