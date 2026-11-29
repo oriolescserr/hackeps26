@@ -291,7 +291,7 @@ class _PantallaRodaState extends State<PantallaRoda> {
       const SizedBox(height: 8),
       _TriaMida(
         mides: _c.alternativesMida,
-        llegida: _c.dades?.mida != null,
+        triada: _c.dades?.mida?.toString(),
         onTria: _c.triaMida,
       ),
     ],

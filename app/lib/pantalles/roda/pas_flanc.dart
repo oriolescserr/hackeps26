@@ -294,13 +294,13 @@ class _FotosFlanc extends StatelessWidget {
 class _TriaMida extends StatelessWidget {
   const _TriaMida({
     required this.mides,
-    required this.llegida,
+    required this.triada,
     required this.onTria,
   });
   final List<String> mides;
 
-  /// Fals si la llanta no s'ha llegit i cap opció està triada encara.
-  final bool llegida;
+  /// La mida que hi ha a les caselles; null si encara no és sencera.
+  final String? triada;
   final void Function(String) onTria;
 
   @override
@@ -313,7 +313,7 @@ class _TriaMida extends StatelessWidget {
         spacing: 8,
         children: [
           Text(
-            llegida
+            triada != null
                 ? 'Hi ha una xifra dubtosa a la mida. Mireu el pneumàtic: quina és?'
                 : "La mida no s'ha llegit sencera. Toqueu la que hi ha al pneumàtic:",
             style: const TextStyle(
@@ -325,7 +325,7 @@ class _TriaMida extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final (i, mida) in mides.indexed)
+              for (final mida in mides)
                 ChoiceChip(
                   label: Text(
                     mida,
@@ -334,7 +334,7 @@ class _TriaMida extends StatelessWidget {
                       fontSize: 16,
                     ),
                   ),
-                  selected: llegida && i == 0,
+                  selected: mida == triada,
                   onSelected: (_) => onTria(mida),
                 ),
             ],

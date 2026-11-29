@@ -286,6 +286,7 @@ class ControladorRoda extends ChangeNotifier {
   }
 
   void _recombina() => _canvia(() {
+    final abans = _alternativesMida;
     _alternativesMida = const [];
     if (_fotos.isEmpty) return;
     final combinada = combina([for (final f in _fotos) f.lectures]);
@@ -298,9 +299,12 @@ class ControladorRoda extends ChangeNotifier {
     };
     _dades = _interpreta(combinada.extres);
     _origenFlanc = _aMa.isEmpty ? Origen.ocr : Origen.corregit;
-    _alternativesMida = _midesDubtoses(
-      _campsMida.every(_conserva) ? _dades?.mida : combinada.mida,
-    );
+    // Si el recepcionista ja ha triat, les opcions es queden com les ha vist.
+    _alternativesMida = _midaAMa && abans.contains(_dades?.mida?.toString())
+        ? abans
+        : _midesDubtoses(
+            _campsMida.every(_conserva) ? _dades?.mida : combinada.mida,
+          );
   });
 
   static const _campsMida = [
@@ -313,8 +317,8 @@ class ControladorRoda extends ChangeNotifier {
   /// Una lectura nova no toca aquesta casella.
   bool _conserva(CampFlanc c) => _aMa.contains(c) || _confirmades.contains(c);
 
-  /// Les mides possibles si alguna lletra llegida pot ser més d'una xifra. La
-  /// triada ara va primer. Buida si no hi ha dubte.
+  /// Les mides possibles si alguna lletra llegida pot ser més d'una xifra, la més
+  /// probable primer. Triar-ne una no canvia l'ordre. Buida si no hi ha dubte.
   List<String> get alternativesMida => _alternativesMida;
   List<String> _alternativesMida = const [];
 
@@ -350,7 +354,14 @@ class ControladorRoda extends ChangeNotifier {
     if (_campsMida.any(_confirmades.contains)) return;
     final habituals = _alternativesMida.where(_habitual).toList();
     if (habituals.length == 1 && habituals.single != _alternativesMida.first) {
-      _posaMida(habituals.single);
+      final mida = habituals.single;
+      _posaMida(mida);
+      _canvia(
+        () => _alternativesMida = [
+          mida,
+          ..._alternativesMida.where((m) => m != mida),
+        ],
+      );
     }
   }
 
@@ -369,7 +380,6 @@ class ControladorRoda extends ChangeNotifier {
         _aMa.add(c);
       }
       _desaCaselles();
-      _alternativesMida = [mida, ..._alternativesMida.where((m) => m != mida)];
     });
   }
 

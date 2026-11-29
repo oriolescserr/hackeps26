@@ -270,6 +270,8 @@ void main() {
 
     c.triaMida('205/55 R15');
     expect(c.dades?.mida?.toString(), '205/55 R15');
+    // Es mou la tria, no les opcions.
+    expect(c.alternativesMida, ['205/55 R16', '205/55 R15']);
     c.triaMida('205/55 R16');
 
     c.triaMida('205/55 R16');
@@ -417,11 +419,13 @@ void main() {
       lector.acaba('linia.jpg', '2D5/SSR1S');
       await pumpEventQueue();
       final resta = c.accepta(lectura);
-      c.triaMida('205/55 R15');
+      final ordre = c.alternativesMida;
+      expect(ordre, contains('205/65 R15'));
+      c.triaMida('205/65 R15');
       lector.acaba('foto.jpg', '2D5/5SR1S');
       await resta;
-      expect(c.dades?.mida?.toString(), '205/55 R15');
-      expect(c.alternativesMida.first, '205/55 R15');
+      expect(c.dades?.mida?.toString(), '205/65 R15');
+      expect(c.alternativesMida, ordre);
     });
 
     test('sortir de la roda mentre es llegeix no peta', () async {
