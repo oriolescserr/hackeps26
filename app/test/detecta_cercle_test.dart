@@ -67,6 +67,58 @@ void main() {
     expect(c.mesura!.profunditatMm, closeTo(unEuro * 25.75 / 23.25, 1e-9));
   });
 
+  group('els punts trobats sols es poden arrossegar', () {
+    ControladorMoneda trobada() => ControladorMoneda()
+      ..proposaPunts(detectaMonedaClara(fotoMoneda(fondariaMm: 3), ample, alt));
+
+    test('la vora ensenya una mostra de punts, no tots', () {
+      final c = trobada();
+      expect(c.automatica, isTrue);
+      expect(c.nansVora.length, ControladorMoneda.puntsEditables);
+      expect(c.vora.length, greaterThan(ControladorMoneda.puntsEditables));
+    });
+
+    test('moure un punt de la vora la deixa només amb la mostra', () {
+      final c = trobada();
+      final punts = c.nansVora;
+      final nou = punts[0] + const Offset(40, 0);
+      c.movaVora(0, nou);
+      expect(c.automatica, isFalse);
+      expect(c.vora.length, ControladorMoneda.puntsEditables);
+      expect(c.nansVora[0], nou);
+      expect(c.nansVora.sublist(1), punts.sublist(1));
+      expect(c.mesura, isNotNull);
+    });
+
+    test('moure la goma no toca la vora', () {
+      final c = trobada();
+      final vora = c.vora;
+      final abans = c.mesura!.profunditatMm;
+      final goma = c.goma;
+      c.movaGoma(1, goma[1] + const Offset(0, -20));
+      expect(c.automatica, isFalse);
+      expect(c.goma[1], goma[1] + const Offset(0, -20));
+      expect(c.vora, vora);
+      expect(c.mesura!.profunditatMm, isNot(closeTo(abans, 1e-6)));
+    });
+
+    test('tocar la foto no hi afegeix cap punt', () {
+      final c = trobada();
+      final vora = c.vora, goma = c.goma;
+      c.afegeix(const Offset(10, 10));
+      expect(c.automatica, isTrue);
+      expect(c.vora, vora);
+      expect(c.goma, goma);
+    });
+
+    test('desfer deixa la vora com a punts editables', () {
+      final c = trobada()..desfes();
+      expect(c.goma.length, 1);
+      expect(c.vora.length, ControladorMoneda.puntsEditables);
+      expect(c.nansVora, c.vora);
+    });
+  });
+
   test('una foto negra sense moneda no dona cap resultat', () {
     final negra = Uint8List(ample * alt * 4);
     final aleatori = Random(5);

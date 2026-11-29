@@ -151,6 +151,23 @@ void main() {
       expect(c.ellipse, isNull);
     });
 
+    test('els punts de la vora trobada es poden arrossegar', () {
+      final c = ControladorMoneda()..proposa(vora, null);
+      expect(c.nansVora.length, ControladorMoneda.puntsEditables);
+      final p = c.nansVora[0];
+      c.movaVora(0, p + const Offset(25, 0));
+      expect(c.nansVora[0], p + const Offset(25, 0));
+      expect(c.ellipse, isNotNull);
+      expect((c.ellipse!.centre - vora.centre).distance, greaterThan(0));
+    });
+
+    test('desfer la vora trobada en treu també els punts', () {
+      final c = ControladorMoneda()
+        ..proposa(vora, null)
+        ..desfes();
+      expect(c.nansVora, isEmpty);
+    });
+
     test('no trepitja el que ja s\'ha marcat a mà', () {
       final c = ControladorMoneda()
         ..afegeix(const Offset(1, 2))

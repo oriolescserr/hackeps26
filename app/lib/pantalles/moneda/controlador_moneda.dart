@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
@@ -13,10 +15,20 @@ class ControladorMoneda extends ChangeNotifier {
   static const diametreMinimPx = 300.0;
   static const errorMaximMm = 0.3;
 
+  /// Quants punts de la vora es poden arrossegar quan la moneda s'ha trobat sola.
+  static const puntsEditables = 8;
+
   Moneda _moneda = Moneda.unEuro;
   FaseMoneda _fase = FaseMoneda.vora;
   final _vora = <Offset>[];
   final _goma = <Offset>[];
+
+  /// Mostra de la vora trobada sola (cercle): són els punts que s'arrosseguen. Fins
+  /// que se'n mou algun, la mesura segueix fent servir tots els punts de [_vora].
+  final _nansAuto = <Offset>[];
+
+  /// Punts de la vora de l'el·lipse trobada sola; en moure'n un, s'ajusta de nou.
+  final _nansEllipse = <Offset>[];
   Ellipse? _ellipse;
   bool _buscant = false;
   bool _automatica = false;
@@ -27,6 +39,14 @@ class ControladorMoneda extends ChangeNotifier {
   List<Offset> get goma => List.unmodifiable(_goma);
 
   Cercle? get cercle => ajustaCercle(_vora);
+
+  /// Els punts de la vora que es poden arrossegar, en píxels de la foto: els marcats
+  /// a mà o, si la moneda s'ha trobat sola, una mostra de la vora trobada.
+  List<Offset> get nansVora => List.unmodifiable(
+    _ellipse != null
+        ? _nansEllipse
+        : (_nansAuto.isNotEmpty ? _nansAuto : _vora),
+  );
 
   /// La vora trobada sola; null si es marca a mà.
   Ellipse? get ellipse => _ellipse;
@@ -64,13 +84,17 @@ class ControladorMoneda extends ChangeNotifier {
   String get instruccio => switch (_fase) {
     FaseMoneda.vora when _buscant && _vora.isEmpty => 'Buscant la moneda…',
     _ when _automatica =>
-      'Moneda i goma trobades. Si el resultat té sentit, feu-lo servir.',
+      'Moneda i goma trobades. Arrossegueu els punts si cal ajustar-los i, si '
+          'el resultat té sentit, feu-lo servir.',
     FaseMoneda.vora =>
       '1. Toqueu la vora de la moneda, ben repartit '
-          '(${_vora.length} punts, millor $puntsRecomanats o més).',
+          '(${nansVora.length} punts, millor $puntsRecomanats o més). '
+          'Els punts es poden arrossegar.',
     FaseMoneda.goma when _goma.length < 2 =>
       '2. Toqueu la goma on talla la moneda, a cada costat (${_goma.length}/2).',
-    FaseMoneda.goma => 'Fet. Si el resultat té sentit, feu-lo servir.',
+    FaseMoneda.goma =>
+      'Fet. Arrossegueu els punts si cal ajustar-los i, si el resultat té '
+          'sentit, feu-lo servir.',
   };
 
   /// Avisos que fan desconfiar del resultat.
@@ -97,7 +121,8 @@ class ControladorMoneda extends ChangeNotifier {
   void canviaMoneda(Moneda moneda) => _canvia(() => _moneda = moneda);
 
   void afegeix(Offset punt) => _canvia(() {
-    _automatica = false;
+    // A la moneda trobada sola s'ajusten els punts que hi ha, no se'n posen de nous.
+    if (_automatica) return;
     if (_fase == FaseMoneda.vora) {
       _vora.add(punt);
     } else if (_goma.length < 2) {
@@ -113,6 +138,12 @@ class ControladorMoneda extends ChangeNotifier {
     _buscant = false;
     if (vora == null || _fase != FaseMoneda.vora || _vora.isNotEmpty) return;
     _ellipse = vora;
+    _nansEllipse
+      ..clear()
+      ..addAll([
+        for (var i = 0; i < puntsEditables; i++)
+          vora.punt(i * 2 * pi / puntsEditables),
+      ]);
     _fase = FaseMoneda.goma;
     if (goma != null) _goma.addAll([goma.$1, goma.$2]);
   });
@@ -127,6 +158,7 @@ class ControladorMoneda extends ChangeNotifier {
     _fase = FaseMoneda.goma;
     if (superaControls) {
       _automatica = true;
+      _nansAuto.addAll(_mostra(_vora, puntsEditables));
     } else {
       _buida();
     }
@@ -136,13 +168,38 @@ class ControladorMoneda extends ChangeNotifier {
     if (potPassarAGoma) _canvia(() => _fase = FaseMoneda.goma);
   }
 
+  /// Mou el punt [i] de [nansVora] a [punt]. Si la moneda s'ha trobat sola, la vora
+  /// passa a ser només els punts de la mostra i deixa de ser automàtica.
+  void movaVora(int i, Offset punt) => _canvia(() {
+    _automatica = false;
+    if (_ellipse != null) {
+      if (i < 0 || i >= _nansEllipse.length) return;
+      _nansEllipse[i] = punt;
+      final ajustada = ajustaEllipses([_nansEllipse]);
+      if (ajustada != null) _ellipse = ajustada.first;
+      return;
+    }
+    _passaAManual();
+    if (i < 0 || i >= _vora.length) return;
+    _vora[i] = punt;
+  });
+
+  /// Mou el punt [i] (0 o 1) de la línia de la goma a [punt].
+  void movaGoma(int i, Offset punt) => _canvia(() {
+    if (i < 0 || i >= _goma.length) return;
+    _automatica = false;
+    _goma[i] = punt;
+  });
+
   void desfes() => _canvia(() {
     _automatica = false;
+    _passaAManual();
     if (_goma.isNotEmpty) {
       _goma.removeLast();
     } else if (_fase == FaseMoneda.goma) {
       _fase = FaseMoneda.vora;
       _ellipse = null;
+      _nansEllipse.clear();
     } else if (_vora.isNotEmpty) {
       _vora.removeLast();
     }
@@ -150,9 +207,38 @@ class ControladorMoneda extends ChangeNotifier {
 
   void reinicia() => _canvia(_buida);
 
+  /// La vora trobada sola passa a ser només la mostra de punts, que ja es pot editar.
+  void _passaAManual() {
+    if (_nansAuto.isEmpty) return;
+    _vora
+      ..clear()
+      ..addAll(_nansAuto);
+    _nansAuto.clear();
+  }
+
+  /// [n] punts repartits per la vora, ordenats per l'angle al voltant del cercle.
+  static List<Offset> _mostra(List<Offset> punts, int n) {
+    if (punts.length <= n) return List.of(punts);
+    final centre = ajustaCercle(punts)?.centre;
+    if (centre == null) return List.of(punts.take(n));
+    final ordenats = List.of(punts)
+      ..sort(
+        (a, b) => atan2(
+          a.dy - centre.dy,
+          a.dx - centre.dx,
+        ).compareTo(atan2(b.dy - centre.dy, b.dx - centre.dx)),
+      );
+    return [
+      for (var i = 0; i < n; i++)
+        ordenats[(i * (ordenats.length - 1) / (n - 1)).round()],
+    ];
+  }
+
   void _buida() {
     _vora.clear();
     _goma.clear();
+    _nansAuto.clear();
+    _nansEllipse.clear();
     _ellipse = null;
     _fase = FaseMoneda.vora;
     _automatica = false;

@@ -19,6 +19,12 @@ import 'controlador_moneda.dart';
 
 const _blau = Color(0xFF00D5FF);
 
+/// A quina distància del punt (en píxels de pantalla) s'agafa amb el dit.
+const _radiAgafar = 26.0;
+
+/// Un punt que s'està arrossegant: de la línia de la goma o de la vora de la moneda.
+typedef _PuntActiu = ({bool goma, int index});
+
 /// Mesura la fondària d'una ranura: la moneda i la línia de la goma es troben soles
 /// si es veuen clares; si no, es marquen a mà sobre la foto.
 /// Torna els mm amb `Navigator.pop`, o null si es cancel·la.
@@ -37,8 +43,15 @@ class _PantallaMonedaState extends State<PantallaMoneda> {
   ui.Image? _imatge;
   String? _error;
 
-  /// On és el dit mentre es prem, en coordenades de pantalla de la foto.
+  /// On és el dit mentre es prem, en coordenades de pantalla de la foto. Si
+  /// s'arrossega un punt, és on és el punt (el dit pot ser una mica més enllà).
   Offset? _dit;
+
+  /// El punt que s'està arrossegant, si el dit ha començat a sobre d'un.
+  _PuntActiu? _actiu;
+
+  /// Del dit al punt en agafar-lo, perquè no salti cap al dit.
+  Offset _desfasament = Offset.zero;
 
   @override
   void initState() {
@@ -123,6 +136,30 @@ class _PantallaMonedaState extends State<PantallaMoneda> {
     );
   }
 
+  /// El punt (de la vora o de la goma) més a prop de [p], si n'hi ha prou a prop.
+  _PuntActiu? _puntSota(Offset p, double escala) {
+    _PuntActiu? millor;
+    var distancia = _radiAgafar;
+    for (final (i, q) in _c.nansVora.indexed) {
+      final d = (q * escala - p).distance;
+      if (d <= distancia) {
+        distancia = d;
+        millor = (goma: false, index: i);
+      }
+    }
+    for (final (i, q) in _c.goma.indexed) {
+      final d = (q * escala - p).distance;
+      if (d <= distancia) {
+        distancia = d;
+        millor = (goma: true, index: i);
+      }
+    }
+    return millor;
+  }
+
+  Offset _posicio(_PuntActiu a) =>
+      a.goma ? _c.goma[a.index] : _c.nansVora[a.index];
+
   Widget _foto(ui.Image imatge, Size espai) {
     final escala = min(
       espai.width / imatge.width,
@@ -138,14 +175,48 @@ class _PantallaMonedaState extends State<PantallaMoneda> {
       child: SizedBox.fromSize(
         size: mida,
         child: Listener(
-          onPointerDown: (e) => setState(() => _dit = dins(e.localPosition)),
-          onPointerMove: (e) => setState(() => _dit = dins(e.localPosition)),
+          onPointerDown: (e) {
+            final p = dins(e.localPosition);
+            final agafat = _puntSota(p, escala);
+            if (agafat == null) {
+              setState(() => _dit = p);
+              return;
+            }
+            final lloc = _posicio(agafat) * escala;
+            setState(() {
+              _actiu = agafat;
+              _desfasament = lloc - p;
+              _dit = lloc;
+            });
+          },
+          onPointerMove: (e) {
+            final p = dins(e.localPosition);
+            if (_actiu case final a?) {
+              final lloc = dins(p + _desfasament);
+              if (a.goma) {
+                _c.movaGoma(a.index, lloc / escala);
+              } else {
+                _c.movaVora(a.index, lloc / escala);
+              }
+              setState(() => _dit = lloc);
+            } else {
+              setState(() => _dit = p);
+            }
+          },
           onPointerUp: (_) {
             final punt = _dit;
-            setState(() => _dit = null);
-            if (punt != null) _c.afegeix(punt / escala);
+            final arrossegat = _actiu != null;
+            setState(() {
+              _dit = null;
+              _actiu = null;
+            });
+            // En deixar anar un punt arrossegat no se'n posa cap de nou.
+            if (punt != null && !arrossegat) _c.afegeix(punt / escala);
           },
-          onPointerCancel: (_) => setState(() => _dit = null),
+          onPointerCancel: (_) => setState(() {
+            _dit = null;
+            _actiu = null;
+          }),
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -155,7 +226,7 @@ class _PantallaMonedaState extends State<PantallaMoneda> {
                 height: mida.height,
                 fit: BoxFit.fill,
               ),
-              CustomPaint(size: mida, painter: _Marques(_c, escala)),
+              CustomPaint(size: mida, painter: _Marques(_c, escala, _actiu)),
               if (dit != null)
                 Positioned(
                   left: dit.dx - 60,
@@ -304,16 +375,16 @@ class _Peu extends StatelessWidget {
   }
 }
 
-/// Punts de la vora (grocs), cercle reconstruït i línia de la goma (blava).
+/// Punts de la vora (grocs), cercle reconstruït i línia de la goma (blava). Els
+/// punts es poden arrossegar: duen una vora blanca, i el que s'agafa és més gran.
 class _Marques extends CustomPainter {
-  _Marques(this.c, this.escala) : super(repaint: c);
+  _Marques(this.c, this.escala, this.actiu) : super(repaint: c);
   final ControladorMoneda c;
   final double escala;
+  final _PuntActiu? actiu;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final groc = Paint()..color = ColorsRodi.groc;
-    final blau = Paint()..color = _blau;
     final linia = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
@@ -339,19 +410,37 @@ class _Marques extends CustomPainter {
       final d = b - a;
       canvas.drawLine(a - d, b + d, linia..color = _blau);
     }
-    // Els punts trobats sols són molts: n'hi ha prou amb el cercle.
-    if (!c.automatica) {
-      for (final p in c.vora) {
-        canvas.drawCircle(p * escala, 5, groc);
-      }
+    // Si la moneda s'ha trobat sola, se'n veu només una mostra de punts.
+    for (final (i, p) in c.nansVora.indexed) {
+      _punt(
+        canvas,
+        p * escala,
+        ColorsRodi.groc,
+        actiu == (goma: false, index: i),
+      );
     }
-    for (final p in goma) {
-      canvas.drawCircle(p * escala, 5, blau);
+    for (final (i, p) in goma.indexed) {
+      _punt(canvas, p * escala, _blau, actiu == (goma: true, index: i));
     }
   }
 
+  void _punt(Canvas canvas, Offset lloc, Color color, bool agafat) {
+    final radi = agafat ? 11.0 : 7.0;
+    canvas
+      ..drawCircle(lloc, radi, Paint()..color = color)
+      ..drawCircle(
+        lloc,
+        radi,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = Colors.white,
+      );
+  }
+
   @override
-  bool shouldRepaint(_Marques old) => old.escala != escala;
+  bool shouldRepaint(_Marques old) =>
+      old.escala != escala || old.actiu != actiu;
 }
 
 class _Creu extends StatelessWidget {
