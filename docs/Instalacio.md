@@ -20,7 +20,7 @@ Aquesta guia és per a qui descarrega el codi de GitHub per **compilar-lo, prova
 - **L'app no necessita internet un cop instal·lada:** tota la intel·ligència s'executa al mòbil.
 ## Què cal tenir
  
-Provat amb **Flutter 3.50.1** i un **Redmi Note 8 Pro**.
+Provat amb **Flutter 3.50.1** i un **mòbil Android**.
  
 - **[Android Studio](https://developer.android.com/studio)** complet: porta l'SDK d'Android i `adb`.
 - **[Flutter](https://docs.flutter.dev/get-started/install)** estable, amb la carpeta `bin` al `PATH`.
