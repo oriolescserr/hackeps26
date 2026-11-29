@@ -24,7 +24,7 @@ Provat amb **Flutter 3.50.1** i un **mòbil Android**.
  
 - **[Android Studio](https://developer.android.com/studio)** complet: porta l'SDK d'Android i `adb`.
 - **[Flutter](https://docs.flutter.dev/get-started/install)** estable, amb la carpeta `bin` al `PATH`.
-- **[Git](https://git-scm.com/)**, que Flutter exigeix a Windows.
+- **[Git](https://git-scm.com/)**, que Flutter utilitza internament.
 - **Un mòbil Android** i un cable que transmeti dades, no només de càrrega.
 - **`peces_quant.onnx`**, el model de peces. Es demana a l'equip ([detalls](../app/assets/models/LLEGEIX.md)); sense ell, tot funciona excepte la volta de 360°.
 ## Preparar l'entorn
@@ -39,7 +39,7 @@ flutter doctor --android-licenses   # accepteu-les totes amb "y"
 flutter doctor
 ```
  
-Només cal que *Flutter* i *Android toolchain* surtin amb ✓. El ✗ de **Visual Studio** es pot ignorar: només serveix per fer apps de Windows.
+Només cal que *Flutter* i *Android toolchain* surtin amb ✓. El ✗ de **Visual Studio** es pot ignorar.
  
 ## Preparar el mòbil
  
@@ -67,23 +67,7 @@ Els models s'incrusten a l'app en compilar-la: han d'estar a `app/assets/models/
  
 ## Compilar i instal·lar
  
-A **Windows**, des de l'arrel del repositori i amb el mòbil connectat:
- 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\instalar.ps1
-```
- 
-L'script comprova Flutter i el mòbil, baixa i verifica el model de danys, compila la release i la instal·la. Si Flutter es queixa de la versió d'AGP, Gradle o Kotlin, afegiu `-SaltaValidacio`.
- 
-A **Linux i macOS**:
- 
-```bash
-make preparar     # dependències
-make models       # model de danys (un sol cop)
-make instalar     # compila la release i la instal·la al mòbil
-```
- 
-O **a mà**, des de `app/`, en qualsevol sistema:
+En **qualsevol** sistema:
  
 ```bash
 flutter pub get
