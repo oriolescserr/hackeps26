@@ -7,6 +7,7 @@ import '../../core/data.dart';
 import '../../core/salutacio.dart';
 import '../../core/tema.dart';
 import '../../dades/taller.dart';
+import '../../widgets/avis_error.dart';
 import '../../widgets/barra_rodi.dart';
 import '../info/pantalla_info.dart';
 import '../vehicle/pantalla_vehicle.dart';
@@ -138,7 +139,7 @@ class _PantallaIniciState extends State<PantallaInici> {
                   ),
                   if (_error case final error?) ...[
                     const SizedBox(height: 8),
-                    _Error(error),
+                    AvisError(error),
                   ],
                   const SizedBox(height: 12),
                   FilledButton.icon(
@@ -188,40 +189,6 @@ final _voraError = OutlineInputBorder(
   borderRadius: BorderRadius.circular(8),
   borderSide: BorderSide(color: aspecte(Estat.illegal).text, width: 2),
 );
-
-/// Una línia curta sobre fons vermell suau, amb icona.
-class _Error extends StatelessWidget {
-  const _Error(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final a = aspecte(Estat.illegal);
-    return Semantics(
-      liveRegion: true,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: a.fons,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Row(
-          spacing: 8,
-          children: [
-            Icon(Icons.error_outline, size: 20, color: a.text),
-            Expanded(
-              child: Text(
-                text,
-                style: TextStyle(color: a.text, fontWeight: FontWeight.w700),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 class _FilaRecent extends StatelessWidget {
   const _FilaRecent(this.vehicle, {required this.onTap});

@@ -150,7 +150,10 @@ class _PantallaDanysState extends State<PantallaDanys> {
     // L'informe demana un altre pas: el resol la pantalla del vehicle.
     if (mounted && desti != null && desti != Pas.danys) {
       Navigator.of(context).pop(desti);
+      return;
     }
+    // Des de l'informe es poden haver corregit rodes.
+    await _recarrega();
   }
 
   void _vesA(Pas pas) {

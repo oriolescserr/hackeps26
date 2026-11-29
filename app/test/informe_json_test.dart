@@ -48,9 +48,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Descarregar JSON'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Descarregar JSON'));
+    await tester.tap(find.text('JSON'));
     await tester.pump();
     await tester.pump();
 

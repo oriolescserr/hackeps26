@@ -1,11 +1,12 @@
 package cat.rodi.rodi_vision
 
-import android.content.ContentValues
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
-import android.os.Build
-import android.os.Environment
-import android.provider.MediaStore
+import android.net.Uri
+import android.provider.DocumentsContract
+import android.provider.OpenableColumns
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
@@ -29,28 +30,71 @@ class MainActivity : FlutterActivity() {
                     resultat.error("VIDEO", e.message, null)
                 }
             }
-        MethodChannel(missatger, "rodi/baixades", StandardMethodCodec.INSTANCE, fil)
-            .setMethodCallHandler { crida, resultat ->
-                try {
-                    resultat.success(desaBaixada(crida))
-                } catch (e: Exception) {
-                    resultat.error("BAIXADES", e.message, null)
-                }
-            }
+        // Aquest va al fil principal: obre la pantalla del sistema per triar on.
+        MethodChannel(missatger, "rodi/baixades").setMethodCallHandler { crida, resultat ->
+            triaOn(crida, resultat)
+        }
     }
 
-    /** Desa a Baixades. Null abans d'Android 10, que demanaria un permís. */
-    private fun desaBaixada(crida: MethodCall): String? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
-        val valors = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, crida.argument<String>("nom"))
-            put(MediaStore.MediaColumns.MIME_TYPE, crida.argument<String>("mime"))
-            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+    /** El fitxer que espera que es triï on desar-lo. */
+    private class Pendent(val bytes: ByteArray, val resultat: MethodChannel.Result)
+
+    private var pendent: Pendent? = null
+
+    private fun triaOn(crida: MethodCall, resultat: MethodChannel.Result) {
+        if (pendent != null) {
+            resultat.error("BAIXADES", "Ja s'està triant on desar un fitxer.", null)
+            return
         }
-        val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, valors)
-            ?: return null
-        contentResolver.openOutputStream(uri)!!.use { it.write(crida.argument<ByteArray>("bytes")!!) }
-        return "Baixades/${crida.argument<String>("nom")}"
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = crida.argument<String>("mime")
+            putExtra(Intent.EXTRA_TITLE, crida.argument<String>("nom"))
+        }
+        pendent = Pendent(crida.argument<ByteArray>("bytes")!!, resultat)
+        try {
+            startActivityForResult(intent, CODI_DESA)
+        } catch (e: ActivityNotFoundException) {
+            pendent = null
+            resultat.error("BAIXADES", "El mòbil no té cap app de fitxers.", null)
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode != CODI_DESA) {
+            @Suppress("DEPRECATION")
+            super.onActivityResult(requestCode, resultCode, data)
+            return
+        }
+        val fitxer = pendent ?: return
+        pendent = null
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) {
+            fitxer.resultat.success(null)
+            return
+        }
+        // Fora del fil principal: el lloc triat pot ser al núvol.
+        Thread {
+            try {
+                contentResolver.openOutputStream(uri, "wt")!!.use { it.write(fitxer.bytes) }
+                val nom = nomDe(uri)
+                runOnUiThread { fitxer.resultat.success(nom) }
+            } catch (e: Exception) {
+                // Que no en quedi un fitxer buit.
+                runCatching { DocumentsContract.deleteDocument(contentResolver, uri) }
+                runOnUiThread { fitxer.resultat.error("BAIXADES", e.message, null) }
+            }
+        }.start()
+    }
+
+    /** El nom amb què ha quedat: es pot canviar en triar el lloc. */
+    private fun nomDe(uri: Uri): String {
+        val nom = runCatching {
+            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                ?.use { if (it.moveToFirst()) it.getString(0) else null }
+        }.getOrNull()
+        return nom ?: "el lloc triat"
     }
 
     private fun respon(crida: MethodCall): Any? = when (crida.method) {
@@ -95,5 +139,9 @@ class MainActivity : FlutterActivity() {
         val bytes = ByteBuffer.allocate(rgba.width * rgba.height * 4)
         rgba.copyPixelsToBuffer(bytes)
         return mapOf("ample" to rgba.width, "alt" to rgba.height, "rgba" to bytes.array())
+    }
+
+    private companion object {
+        const val CODI_DESA = 7301
     }
 }

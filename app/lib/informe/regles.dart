@@ -8,6 +8,9 @@ const _diferenciaAlineacioMm = 1.0;
 const _diferenciaPressioMm = 0.8;
 const _edatAvisAnys = 6;
 
+/// L'única recomanació quan no cal fer res.
+const totBe = 'Tots els pneumàtics estan en bon estat.';
+
 const _eixos = {
   'davanter': [Posicio.de, Posicio.dd],
   'posterior': [Posicio.pe, Posicio.pd],
@@ -44,7 +47,7 @@ Informe generaInforme(Vehicle vehicle) {
   if (recomanacions.isEmpty &&
       falten.isEmpty &&
       estatGeneral == Estat.correcte) {
-    recomanacions.add('Tots els pneumàtics estan en bon estat.');
+    recomanacions.add(totBe);
   }
 
   return Informe(
