@@ -25,6 +25,39 @@ void main() {
     expect(informe.recomanacions.single, startsWith('Eix davanter'));
   });
 
+  test('les fotos dels danys segueixen la carpeta de l\'app', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final nou = Vehicle.nou('1234KLM');
+    await Taller(prefs).desaVehicle(
+      Vehicle(
+        id: nou.id,
+        matricula: nou.matricula,
+        danys: const [
+          Dany(
+            zona: 'Capó',
+            tipus: 'Bony',
+            origen: 'detector',
+            confianca: 0.5,
+            foto: '/abans/fotos/dany.jpg',
+          ),
+          Dany(zona: 'Porta', tipus: 'Ratllada'),
+        ],
+      ),
+    );
+
+    final reobert = Taller(prefs, carpetaFotos: '/ara/fotos');
+    final danys = (await reobert.vehicle(nou.id)).danys;
+    expect(danys.first.toJson(), {
+      'zona': 'Capó',
+      'tipus': 'Bony',
+      'origen': 'detector',
+      'confianca': 0.5,
+      'foto': '/ara/fotos/dany.jpg',
+    });
+    expect(danys.last.foto, isNull);
+  });
+
   test('el vehicle s\'esborra sol al cap d\'un any de registrar-lo', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();

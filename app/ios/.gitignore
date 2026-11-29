@@ -26,6 +26,8 @@ Flutter/flutter_assets/
 Flutter/flutter_export_environment.sh
 ServiceDefinitions.json
 Runner/GeneratedPluginRegistrant.*
+# Model d'OCR d'iOS: es baixa amb `make models-ios`
+Runner/LatinOCRResources.bundle/
 
 # Exceptions to above rules.
 !default.mode1v3

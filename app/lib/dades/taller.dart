@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../contracte/model.dart';
 import '../informe/regles.dart';
+import 'fotos_locals.dart';
 
 /// Un error que es pot ensenyar tal qual al recepcionista.
 class ErrorTaller implements Exception {
@@ -17,10 +18,17 @@ class ErrorTaller implements Exception {
 /// El taller: els vehicles es guarden al mòbil i no surten d'allà.
 /// Al cap d'un any de registrar-los s'esborren sols.
 class Taller {
-  Taller(this._prefs, {DateTime Function()? ara, this.esborraFotos})
-    : _ara = ara ?? DateTime.now {
+  Taller(
+    this._prefs, {
+    DateTime Function()? ara,
+    this.esborraFotos,
+    String? carpetaFotos,
+  }) : _ara = ara ?? DateTime.now {
     for (final text in _prefs.getStringList(_clau) ?? const <String>[]) {
-      final vehicle = Vehicle.fromJson(jsonDecode(text) as Json);
+      final llegit = Vehicle.fromJson(jsonDecode(text) as Json);
+      final vehicle = carpetaFotos == null
+          ? llegit
+          : ambFotosA(llegit, carpetaFotos);
       // Els desats abans que hi hagués data comencen a comptar ara.
       _vehicles[vehicle.id] = _ambData(vehicle);
     }

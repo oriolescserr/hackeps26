@@ -12,5 +12,8 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    let missatger = engineBridge.applicationRegistrar.messenger()
+    LectorVideo.registra(missatger)
+    Baixades.registra(missatger)
   }
 }

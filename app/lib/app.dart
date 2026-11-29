@@ -21,7 +21,7 @@ class Serveis {
   final LectorText lector;
   final PreparadorImatge preparador;
 
-  /// Null on el vídeo de 360° no es pot llegir (de moment, fora d'Android).
+  /// Null on el vídeo de 360° no es pot llegir (fora d'Android i d'iOS).
   final Voltes? voltes;
 }
 

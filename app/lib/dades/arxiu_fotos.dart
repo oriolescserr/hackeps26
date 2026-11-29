@@ -3,6 +3,12 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
+/// La carpeta de les fotos de l'app.
+Future<Directory> carpetaFotos() async {
+  final dir = await getApplicationSupportDirectory();
+  return Directory('${dir.path}/fotos');
+}
+
 /// Copia la foto a files/fotos i torna el camí de la còpia.
 Future<String> copiaFoto(String cami, String nom) async {
   final dir = await getApplicationSupportDirectory();

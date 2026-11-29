@@ -13,8 +13,9 @@ abstract interface class LectorVideo {
   Future<void> tanca();
 }
 
-/// MediaMetadataRetriever d'Android (MainActivity.kt).
-class LectorVideoAndroid implements LectorVideo {
+/// MediaMetadataRetriever a Android (MainActivity.kt) i AVAssetImageGenerator a iOS
+/// (LectorVideo.swift).
+class LectorVideoNatiu implements LectorVideo {
   static const _canal = MethodChannel('rodi/video');
 
   @override

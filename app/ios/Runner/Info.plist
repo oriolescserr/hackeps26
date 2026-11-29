@@ -3,13 +3,15 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Per fotografiar el flanc del pneumàtic.</string>
+	<string>Per fotografiar els pneumàtics i els danys, i gravar la volta al vehicle.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>La càmera el demana per gravar la volta al vehicle. El so no es fa servir.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Per triar una foto del flanc ja feta.</string>
+	<string>Per triar fotos i vídeos del vehicle ja fets.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<string>ca</string>
 	<key>CFBundleDisplayName</key>
 	<string>Rodi Vision</string>
 	<key>CFBundleExecutable</key>

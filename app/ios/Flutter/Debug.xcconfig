@@ -1,1 +1,3 @@
 #include "Generated.xcconfig"
+// ML Kit ho demana: sense això compila però el reconeixedor falla en obrir-se.
+OTHER_LDFLAGS = $(inherited) -ObjC -all_load

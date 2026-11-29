@@ -72,7 +72,7 @@ void main() {
         // El sistema de vídeo no pot llegir /data/local/tmp: se'n fa una còpia.
         final cami = '${copies.path}/$nom.mp4';
         if (!File(cami).existsSync()) File('$_dir/$nom.mp4').copySync(cami);
-        final video = LectorVideoAndroid();
+        final video = LectorVideoNatiu();
         await video.obre(cami);
         final f = (await video.fotograma(0))!;
         rellotge.reset();

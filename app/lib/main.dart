@@ -15,12 +15,13 @@ Future<void> main() async {
   final taller = Taller(
     await SharedPreferences.getInstance(),
     esborraFotos: esborraFotosVehicle,
+    carpetaFotos: (await carpetaFotos()).path,
   );
   final serveis = Serveis(
     taller: taller,
     lector: LectorTextMlKit(),
     preparador: PreparadorImatgeReal(),
-    voltes: Platform.isAndroid ? Voltes(taller) : null,
+    voltes: Platform.isAndroid || Platform.isIOS ? Voltes(taller) : null,
   );
   runApp(RodiApp(serveis: serveis));
 }

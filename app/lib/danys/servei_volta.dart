@@ -20,7 +20,7 @@ class ServeiVolta {
     }
     return analitzaVolta(
       cami,
-      video: LectorVideoAndroid(),
+      video: LectorVideoNatiu(),
       detector: detector,
       progres: progres,
       cancellat: cancellat,

@@ -8,7 +8,7 @@
 <p align="center">
   <img alt="Versió 1.0.0" src="https://img.shields.io/badge/versi%C3%B3-1.0.0-F6D000?labelColor=36373A">
   <img alt="Flutter" src="https://img.shields.io/badge/Flutter-app-F6D000?labelColor=36373A&logo=flutter&logoColor=white">
-  <img alt="Android" src="https://img.shields.io/badge/plataforma-Android-F6D000?labelColor=36373A&logo=android&logoColor=white">
+  <img alt="Android i iOS" src="https://img.shields.io/badge/plataforma-Android%20%7C%20iOS-F6D000?labelColor=36373A">
   <img alt="Windows, Linux i macOS" src="https://img.shields.io/badge/compila%20a-Windows%20%7C%20Linux%20%7C%20macOS-F6D000?labelColor=36373A">
 </p>
 
@@ -96,6 +96,17 @@ Flutter compila automàticament la nova versió i la instal·la al mòbil, subst
 - **Important:** manteniu el mòbil connectat i desbloquejat durant el procés.
 
  
+## iOS
+
+> [!NOTE]
+> No tenim cap iPhone ni cap Mac: aquests passos **no s'han pogut comprovar**.
+
+L'APK no serveix per a iOS. Cal un **Mac amb Xcode 16 o superior**, **Flutter 3.47 o superior** i un **iPhone amb iOS 16 o superior**, amb el *mode de desenvolupador* activat (*Configuració > Privacitat i seguretat*).
+
+1. **Models.** Poseu `peces_quant.onnx` a `app/assets/models/` i, des de l'arrel del projecte, executeu `make preparar models models-ios`. L'últim baixa el model d'OCR d'iOS, que no és al repositori; sense ell Xcode no compila.
+2. **Signatura.** Obriu `app/ios/Runner.xcworkspace` amb Xcode i, a *Runner > Signing & Capabilities*, trieu el vostre equip (val un Apple ID gratuït). Si l'identificador `cat.rodi.rodiVision` ja està agafat, canvieu-lo.
+3. **Instal·lació.** Amb l'iPhone connectat i desbloquejat, executeu `make instalar-ios`. El primer cop, confieu en el desenvolupador a *Configuració > General > VPN i gestió de dispositius*.
+
 ## Problemes habituals
  
 - **`Device ... is not authorized`:** desbloqueu el mòbil i accepteu l'avís de depuració USB. Si no surt, *Opcions de desenvolupador > Revocar autoritzacions de depuració USB* i torneu a connectar el cable.

@@ -20,4 +20,4 @@ lib/
 
 - **Lògica fora dels widgets.** Si una pantalla fa alguna cosa més que ensenyar dades, la lògica va a un controlador (`ChangeNotifier`), com `pantalles/roda/controlador_roda.dart`, i es prova sense càmera ni xarxa.
 - **Dependències per constructor.** Les pantalles reben `Serveis`; als tests s'hi posen versions falses (`LectorFals`, `TallerFals`).
-- **iOS:** configurat però no provat. Si ML Kit no compila, pugeu la versió mínima d'iOS al Podfile.
+- **iOS:** implementat però ni compilat ni provat, perquè no tenim cap Mac ni cap iPhone. Les dependències van amb Swift Package Manager, sense CocoaPods. El codi natiu és a `ios/Runner/LectorVideo.swift` i `Baixades.swift`, i fa el mateix que `MainActivity.kt`: un canvi a un costat és un canvi a l'altre.

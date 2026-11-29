@@ -11,7 +11,7 @@
   <img alt="Versió 1.0.0" src="https://img.shields.io/badge/versi%C3%B3-1.0.0-F6D000?labelColor=36373A">
   <img alt="Flutter" src="https://img.shields.io/badge/Flutter-app-F6D000?labelColor=36373A&logo=flutter&logoColor=white">
   <img alt="Python 3.12 o superior" src="https://img.shields.io/badge/Python-3.12%2B-F6D000?labelColor=36373A&logo=python&logoColor=white">
-  <img alt="Android" src="https://img.shields.io/badge/plataforma-Android-F6D000?labelColor=36373A&logo=android&logoColor=white">
+  <img alt="Android i iOS" src="https://img.shields.io/badge/plataforma-Android%20%7C%20iOS-F6D000?labelColor=36373A">
 </p>
 
 ## El projecte
@@ -33,15 +33,19 @@ Tot es pot corregir a mà. L'app és Flutter; un script en Python corregeix els 
 
 ## Posada en marxa
 
-Cal [uv](https://docs.astral.sh/uv/), [Flutter](https://docs.flutter.dev/get-started/install), Tesseract i un mòbil Android. [mirar guia](docs/Instalacio.md)
+Cal [uv](https://docs.astral.sh/uv/), [Flutter](https://docs.flutter.dev/get-started/install), Tesseract i un mòbil Android o un iPhone. [mirar guia](docs/Instalacio.md)
 
 ```bash
 make preparar     # dependències
 make models       # model de danys (un sol cop)
 make test         # tots els tests
-make instalar     # instal·la l'app al mòbil
+make instalar     # instal·la l'app al mòbil Android
+make instalar-ios # instal·la l'app a l'iPhone (cal un Mac amb Xcode)
 cd script && uv run rodi corregeix flanc ../dades/rodi/flancs/   # també: text, profunditat, danys
 ```
+
+> [!NOTE]
+> L'app és per a **Android i iOS**. La versió d'Android està provada en un mòbil real. Com que a l'equip no tenim cap iPhone ni cap Mac, la d'iOS **no s'ha pogut compilar ni provar**: el codi i la configuració hi són, però no podem assegurar que funcioni. L'APK només serveix per a Android; a iOS s'ha de compilar amb Xcode ([com fer-ho](docs/Instalacio.md#ios)).
 
 El model de peces del cotxe s'ha de demanar a l'equip ([detalls](app/assets/models/README.md)). Per desenvolupar-hi, vegeu la [guia de desenvolupament](docs/desenvolupament.md).
 

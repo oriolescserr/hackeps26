@@ -13,6 +13,29 @@ import 'package:path_provider/path_provider.dart';
 
 import '../contracte/model.dart';
 
+/// El vehicle amb les fotos dels danys a [carpeta]. A iOS la carpeta de l'app canvia
+/// de lloc a cada actualització, i el camí desat deixa de valer.
+Vehicle ambFotosA(Vehicle v, String carpeta) => Vehicle(
+  id: v.id,
+  matricula: v.matricula,
+  creat: v.creat,
+  actualitzat: v.actualitzat,
+  pneumatics: v.pneumatics,
+  danys: [
+    for (final d in v.danys)
+      Dany(
+        zona: d.zona,
+        tipus: d.tipus,
+        origen: d.origen,
+        confianca: d.confianca,
+        foto: switch (d.foto) {
+          null => null,
+          final cami => '$carpeta/${cami.split('/').last}',
+        },
+      ),
+  ],
+);
+
 class FotosLocals {
   const FotosLocals(this.dir);
 
