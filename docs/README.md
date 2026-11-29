@@ -8,6 +8,8 @@ Tornar al [README principal](../README.md).
 |---|---|
 | Compilar l'app i posar-la al mòbil | [Instal·lació](Instalacio.md) |
 | Entendre com encaixa tot | [Arquitectura](arquitectura.md) |
+| Veure com hem anat millorant l'encert | [Estratègies](estrategies.md) |
+| Saber com ho provem | [Qualitat i proves](qualitat.md) |
 | Canviar codi: ordres, convencions i receptes | [Guia de desenvolupament](desenvolupament.md) |
 
 ## Com funciona cada part

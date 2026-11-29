@@ -31,6 +31,20 @@ El destacable de Rodi Vision és que **tota la intel·ligència s'executa al mò
 
 Tot es pot corregir a mà. L'app és Flutter; un script en Python corregeix els casos dels jutges amb les mateixes regles, i la carpeta [`contracte/`](contracte/README.md) assegura que tots dos coincideixin.
 
+## El que hi ha al darrere
+
+Tot s'executa al mòbil. Un model local té menys potència que un al núvol, i per això algunes parts demanen un gest de l'usuari, com repassar el text amb el dit. La feina és al voltant:
+
+| Repte | La nostra resposta |
+|---|---|
+| Text corbat, negre sobre negre | El dit el repassa, l'app el redreça i fa 18 lectures per línia, que es voten |
+| Mesurar el dibuix sense eines | Geometria d'una moneda, també inclinada, amb controls que rebutgen les mesures dubtoses |
+| Reflexos que semblen danys | Persistència, moviment, un segon model de peces i regles de coherència |
+| Sense servidor | Models quantitzats i feina repartida en fils; el vídeo es mira en segon pla |
+| Que l'app i el script diguin el mateix | Un contracte amb casos compartits i 370 tests automàtics |
+
+El detall: [estratègies per millorar els resultats](docs/estrategies.md) i [qualitat i proves](docs/qualitat.md).
+
 ## Posada en marxa
 
 Cal [uv](https://docs.astral.sh/uv/), [Flutter](https://docs.flutter.dev/get-started/install), Tesseract i un mòbil Android o un iPhone. [mirar guia](docs/Instalacio.md)
@@ -54,6 +68,7 @@ Tota la documentació és a [`docs/`](docs/README.md):
 
 - [Instal·lació](docs/Instalacio.md): compilar l'app i posar-la al mòbil.
 - [Arquitectura](docs/arquitectura.md): com encaixen l'app, el script i el contracte.
+- [Estratègies](docs/estrategies.md) i [qualitat i proves](docs/qualitat.md).
 - [Com funciona cada part](docs/README.md#com-funciona-cada-part): pantalles, flanc, profunditat, danys, informe, dades i script.
 - [Guia de desenvolupament](docs/desenvolupament.md): ordres, convencions i receptes per fer-hi canvis.
 
