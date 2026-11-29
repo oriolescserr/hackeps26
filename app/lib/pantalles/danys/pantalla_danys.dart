@@ -295,16 +295,6 @@ class _PantallaDanysState extends State<PantallaDanys> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _on,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(
-                      labelText: 'On és',
-                      helperText: 'Per exemple, porta dreta',
-                    ),
-                    onChanged: (_) => setState(() {}),
-                  ),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _que,
@@ -312,6 +302,16 @@ class _PantallaDanysState extends State<PantallaDanys> {
                     decoration: const InputDecoration(
                       labelText: 'Què hi ha',
                       helperText: 'Per exemple, ratllada',
+                    ),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _on,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: const InputDecoration(
+                      labelText: 'On és',
+                      helperText: 'Per exemple, porta dreta',
                     ),
                     onChanged: (_) => setState(() {}),
                   ),
