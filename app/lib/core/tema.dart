@@ -197,7 +197,6 @@ ThemeData temaRodi() {
       floatingLabelStyle: const TextStyle(color: ColorsRodi.tinta),
       filled: true,
       fillColor: Colors.white,
-      helperStyle: estilSistema,
     ),
     textSelectionTheme: const TextSelectionThemeData(
       cursorColor: ColorsRodi.tinta,

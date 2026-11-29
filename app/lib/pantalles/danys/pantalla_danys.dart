@@ -331,20 +331,14 @@ class _PantallaDanysState extends State<PantallaDanys> {
                   TextField(
                     controller: _que,
                     textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(
-                      labelText: 'Què hi ha',
-                      helperText: 'Per exemple, ratllada',
-                    ),
+                    decoration: const InputDecoration(labelText: 'Què hi ha'),
                     onChanged: (_) => setState(() {}),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: _on,
                     textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(
-                      labelText: 'On és',
-                      helperText: 'Per exemple, porta dreta',
-                    ),
+                    decoration: const InputDecoration(labelText: 'On és'),
                     onChanged: (_) => setState(() {}),
                   ),
                   const SizedBox(height: 12),
@@ -352,17 +346,6 @@ class _PantallaDanysState extends State<PantallaDanys> {
                     onPressed: _ocupat || !complet ? null : _desa,
                     child: Text(_ocupat ? 'UN MOMENT…' : 'AFEGIR A L\'INFORME'),
                   ),
-                  if (!complet)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 8),
-                      child: Text(
-                        'Digueu on és i què hi ha.',
-                        style: TextStyle(
-                          fontFamily: fontSistema,
-                          color: ColorsRodi.secundari,
-                        ),
-                      ),
-                    ),
                 ],
                 const SizedBox(height: 14),
                 for (final (i, dany) in _vehicle.danys.indexed)

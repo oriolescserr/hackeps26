@@ -113,9 +113,12 @@ class _PantallaLiniesState extends State<PantallaLinies> {
           ),
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: Text(
-              'Passeu el dit per la mida i després pel DOT.',
-              style: TextStyle(fontFamily: fontSistema, fontSize: 14),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Passeu el dit per sobre del text: la mida i després el DOT.',
+                style: TextStyle(fontFamily: fontSistema, fontSize: 14),
+              ),
             ),
           ),
           Expanded(
