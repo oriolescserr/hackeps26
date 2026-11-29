@@ -29,10 +29,18 @@ typedef _PuntActiu = ({bool goma, int index});
 /// si es veuen clares; si no, es marquen a mà sobre la foto.
 /// Torna els mm amb `Navigator.pop`, o null si es cancel·la.
 class PantallaMoneda extends StatefulWidget {
-  const PantallaMoneda({super.key, required this.camiFoto, required this.zona});
+  const PantallaMoneda({
+    super.key,
+    required this.camiFoto,
+    required this.zona,
+    this.onInici,
+  });
 
   final String camiFoto;
   final String zona;
+
+  /// El logotip de la capçalera.
+  final VoidCallback? onInici;
 
   @override
   State<PantallaMoneda> createState() => _PantallaMonedaState();
@@ -108,7 +116,7 @@ class _PantallaMonedaState extends State<PantallaMoneda> {
     final imatge = _imatge;
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: const BarraRodi(),
+      appBar: BarraRodi(onInici: widget.onInici),
       body: ListenableBuilder(
         listenable: _c,
         builder: (context, _) => Column(

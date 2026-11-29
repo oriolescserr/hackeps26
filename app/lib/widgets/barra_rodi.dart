@@ -5,10 +5,14 @@ import '../core/tema.dart';
 /// La capçalera de totes les pantalles: barra de carbó amb el logotip i la banda de
 /// dibuix groga. El títol de cada pantalla va al cos.
 class BarraRodi extends StatelessWidget implements PreferredSizeWidget {
-  const BarraRodi({super.key, this.accions});
+  const BarraRodi({super.key, this.accions, this.onInici});
 
   /// Els botons de la dreta.
   final List<Widget>? accions;
+
+  /// Què fa tocar el logotip. Null torna a l'inici sense més; les pantalles amb
+  /// dades per desar hi posen el seu camí.
+  final VoidCallback? onInici;
 
   static const _alcadaBarra = 44.0;
 
@@ -20,10 +24,26 @@ class BarraRodi extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) => AppBar(
     // La ruta d'aquesta pantalla, no el navegador: també es redibuixa tapada.
     titleSpacing: (ModalRoute.of(context)?.canPop ?? false) ? 0 : 18,
-    title: Image.asset(
-      'assets/logo-vision.png',
-      height: 14,
-      semanticLabel: 'Rodi Vision',
+    // El logotip porta a l'inici. L'àrea de toc és tota l'alçada de la barra.
+    title: Semantics(
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap:
+            onInici ??
+            () => Navigator.of(context).popUntil((ruta) => ruta.isFirst),
+        child: SizedBox(
+          height: _alcadaBarra,
+          child: Align(
+            widthFactor: 1,
+            child: Image.asset(
+              'assets/logo-vision.png',
+              height: 14,
+              semanticLabel: 'Rodi Vision',
+            ),
+          ),
+        ),
+      ),
     ),
     actions: accions,
     bottom: const PreferredSize(

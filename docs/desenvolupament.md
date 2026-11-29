@@ -1,6 +1,6 @@
 # Guia de desenvolupament
 
-Tornar al [README](../README.md).
+Tornar a l'[índex](README.md).
 
 ## Estructura del repositori
 
@@ -16,26 +16,11 @@ script/               script de correcció en Python
   tests/
 contracte/            el que l'app i el script han d'entendre igual
 repte/                enunciat del repte i presentació de Rodi
-docs/                 imatges d'aquest README
+docs/                 documentació i imatges del README
 dades/                (no es puja) fotos i vídeos de Rodi
 ```
 
-## Script de correcció
-
-Funciona en local, a part de l'app: rep imatges, text o vídeos i torna un JSON per element. Com que ML Kit només existeix al mòbil, llegeix les fotos amb Tesseract i aplica les mateixes regles.
-
-```bash
-cd script
-uv run rodi corregeix text "205/55 R16 91V 3423"             # Nivell 1, text directe
-uv run rodi corregeix text ../dades/textos/                  # Nivell 1, un .txt per element
-uv run rodi corregeix flanc ../dades/rodi/flancs/ --sortida ../resultats/flancs   # Nivell 2
-uv run rodi corregeix profunditat ../dades/rodi/dibuix/      # Nivell 3
-uv run rodi corregeix danys ../dades/rodi/videos/            # Nivell 5
-```
-
-Al Nivell 3, un element és un pneumàtic: una subcarpeta (`roda1/interior.jpg`, `roda1/centre.jpg`, `roda1/exterior.jpg`) o les fotos amb el mateix prefix (`roda1_interior.jpg`...). La zona surt del nom; si hi ha tres fotos sense zona al nom, es prenen per ordre com a interior, centre i exterior, i surt un avís. Cada foto ha de tenir una moneda d'1 € dreta dins la ranura. Si la moneda o la goma no es veuen clares, aquella zona queda a `null` amb el motiu.
-
-Escriu una línia JSON per element a la sortida estàndard i, amb `--sortida`, un fitxer `.json` per element. Un element que falla torna `{"error": ...}` i no atura la resta. La forma del JSON és a `script/src/rodi/correccio/format_rodi.py`: si Rodi demana un altre format, només cal canviar aquest fitxer.
+Com funciona cada part s'explica a l'[índex de la documentació](README.md); el script, a [la seva pàgina](parts/script.md).
 
 ## Desenvolupament
 
@@ -45,7 +30,7 @@ make format       # formata tot el codi
 make test         # tests del script (pytest) i de l'app (flutter test)
 ```
 
-Un canvi està **fet** quan `make revisar` i `make test` passen. La CI els comprova a cada push.
+Un canvi està **fet** quan `make revisar` i `make test` passen.
 
 **Convencions.** Català als identificadors del domini, a les claus JSON i als textos; sense accents als identificadors. Cada canvi, amb el seu test.
 

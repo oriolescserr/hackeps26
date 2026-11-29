@@ -24,11 +24,15 @@ class PantallaLinies extends StatefulWidget {
     required this.camiFoto,
     required this.roda,
     this.eines = const EinesFoto(),
+    this.onInici,
   });
 
   final String camiFoto;
   final ControladorRoda roda;
   final EinesFoto eines;
+
+  /// El logotip de la capçalera.
+  final VoidCallback? onInici;
 
   @override
   State<PantallaLinies> createState() => _PantallaLiniesState();
@@ -96,7 +100,7 @@ class _PantallaLiniesState extends State<PantallaLinies> {
     canPop: !_llegint,
     child: Scaffold(
       backgroundColor: Colors.white,
-      appBar: const BarraRodi(),
+      appBar: BarraRodi(onInici: widget.onInici),
       body: Column(
         children: [
           Padding(

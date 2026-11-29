@@ -47,7 +47,15 @@ cd script && uv run rodi corregeix flanc ../dades/rodi/flancs/   # també: text,
 > [!NOTE]
 > L'app és per a **Android i iOS**. La versió d'Android està provada en un mòbil real. Com que a l'equip no tenim cap iPhone ni cap Mac, la d'iOS **no s'ha pogut compilar ni provar**: el codi i la configuració hi són, però no podem assegurar que funcioni. L'APK només serveix per a Android; a iOS s'ha de compilar amb Xcode ([com fer-ho](docs/Instalacio.md#ios)).
 
-El model de peces del cotxe s'ha de demanar a l'equip ([detalls](app/assets/models/README.md)). Per desenvolupar-hi, vegeu la [guia de desenvolupament](docs/desenvolupament.md).
+El model de peces del cotxe s'ha de demanar a l'equip ([detalls](app/assets/models/README.md)). 
+## Més informació
+
+Tota la documentació és a [`docs/`](docs/README.md):
+
+- [Instal·lació](docs/Instalacio.md): compilar l'app i posar-la al mòbil.
+- [Arquitectura](docs/arquitectura.md): com encaixen l'app, el script i el contracte.
+- [Com funciona cada part](docs/README.md#com-funciona-cada-part): pantalles, flanc, profunditat, danys, informe, dades i script.
+- [Guia de desenvolupament](docs/desenvolupament.md): ordres, convencions i receptes per fer-hi canvis.
 
 ## Llicències i dades
 

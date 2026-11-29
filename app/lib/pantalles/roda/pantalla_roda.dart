@@ -109,7 +109,11 @@ class _PantallaRodaState extends State<PantallaRoda> {
     );
     final linies = await Navigator.of(context).push<List<List<String>>>(
       MaterialPageRoute(
-        builder: (_) => PantallaLinies(camiFoto: foto.path, roda: _c),
+        builder: (_) => PantallaLinies(
+          camiFoto: foto.path,
+          roda: _c,
+          onInici: _iniciDesDeSobre,
+        ),
       ),
     );
     if (linies == null || !mounted) return;
@@ -141,8 +145,11 @@ class _PantallaRodaState extends State<PantallaRoda> {
     if (foto == null || !mounted) return;
     final mm = await Navigator.of(context).push<double>(
       MaterialPageRoute(
-        builder: (_) =>
-            PantallaMoneda(camiFoto: foto.path, zona: _nomZona(zona)),
+        builder: (_) => PantallaMoneda(
+          camiFoto: foto.path,
+          zona: _nomZona(zona),
+          onInici: _iniciDesDeSobre,
+        ),
       ),
     );
     if (mm == null) return;
@@ -161,6 +168,12 @@ class _PantallaRodaState extends State<PantallaRoda> {
     final canviada = jsonEncode(_c.pneumatic.toJson()) != _inicial;
     if ((canviada || _c.fotos.isNotEmpty) && !await _desaRoda()) return;
     if (mounted) Navigator.of(context).pop(pas);
+  }
+
+  /// El logotip tocat en una pantalla de sobre: es tanca i la roda es desa.
+  void _iniciDesDeSobre() {
+    Navigator.of(context).pop();
+    unawaited(_vesA(Pas.matricula));
   }
 
   Future<bool> _desaRoda() async {
@@ -183,7 +196,7 @@ class _PantallaRodaState extends State<PantallaRoda> {
         if (!didPop) setState(() => _pas = 0);
       },
       child: Scaffold(
-        appBar: const BarraRodi(),
+        appBar: BarraRodi(onInici: () => _vesA(Pas.matricula)),
         body: ListenableBuilder(
           listenable: _c,
           builder: (context, _) => Column(
