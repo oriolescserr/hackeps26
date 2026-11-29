@@ -159,10 +159,74 @@ class _FilaFlanc extends StatelessWidget {
   }
 }
 
+/// Una sola línia per a tota la lectura, als dos passos: mentre dura no bloqueja
+/// res, i quan s'ha llegit tot, ho diu.
+class _EstatLectura extends StatelessWidget {
+  const _EstatLectura(this.c);
+  final ControladorRoda c;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = c.dades;
+    final complet =
+        d?.mida != null &&
+        d?.carrega != null &&
+        d?.velocitat != null &&
+        d?.dot != null;
+    if (!c.llegint && !complet) return const SizedBox.shrink();
+    final (icona, color, text) = c.llegint
+        ? (
+            Icons.document_scanner,
+            ColorsRodi.tinta,
+            'Llegint el flanc. Podeu continuar.',
+          )
+        : (
+            Icons.check_circle,
+            aspecte(Estat.correcte).text,
+            'Flanc llegit. Reviseu les dades.',
+          );
+    return Semantics(
+      liveRegion: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            spacing: 8,
+            children: [
+              Icon(icona, size: 20, color: color),
+              Expanded(
+                child: Text(
+                  text,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: fontSistema,
+                    fontWeight: FontWeight.w500,
+                    color: color,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (c.llegint) ...[
+            const SizedBox(height: 6),
+            RodaRodant(avanc: c.avanc),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 /// Les fotos fetes, amb quants camps ha trobat cadascuna i el text que n'ha llegit.
 class _FotosFlanc extends StatelessWidget {
-  const _FotosFlanc({required this.fotos, required this.onTreu});
+  const _FotosFlanc({
+    required this.fotos,
+    required this.llegint,
+    required this.onTreu,
+  });
   final List<FotoFlanc> fotos;
+  final bool llegint;
   final void Function(int)? onTreu;
 
   @override
@@ -195,7 +259,7 @@ class _FotosFlanc extends StatelessWidget {
             ),
             subtitle: Text(
               foto.text.isEmpty
-                  ? 'Cap text llegit'
+                  ? (llegint ? 'Llegint…' : 'Cap text llegit')
                   : foto.text.replaceAll('\n', ' '),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

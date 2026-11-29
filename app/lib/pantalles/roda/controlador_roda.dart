@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../contracte/model.dart';
@@ -9,6 +11,7 @@ import '../../flanc/lector_text.dart';
 import '../../flanc/preparador_imatge.dart';
 import '../../flanc/regles.dart';
 import 'foto_flanc.dart';
+import 'lectura_flanc.dart';
 
 /// Les caselles del flanc, en l'ordre de la pantalla.
 enum CampFlanc {
@@ -67,8 +70,18 @@ class ControladorRoda extends ChangeNotifier {
   Profunditat _profunditat;
   Origen? _origenProfunditat;
   bool _ocupat = false;
-  String? _progres;
   final _fotos = <FotoFlanc>[];
+
+  /// Les lectures de les fotos acceptades.
+  final _lectures = <LecturaFlanc>[];
+
+  /// Les caselles plenes que ja s'han donat per bones: una lectura que acabi més
+  /// tard només n'omple les buides.
+  final _confirmades = <CampFlanc>{};
+
+  /// El recepcionista ha escrit o triat la mida: no se'n tria cap de sola.
+  bool _midaAMa = false;
+  bool _tancat = false;
   String? _error;
 
   DadesFlanc? get dades => _dades;
@@ -80,68 +93,164 @@ class ControladorRoda extends ChangeNotifier {
   bool get ocupat => _ocupat;
   String? get error => _error;
 
-  /// Què s'està fent ara mateix ("Llegint la foto 2: versió 3 de 6").
-  String? get progres => _progres;
+  /// Hi ha alguna foto acceptada que encara es llegeix. No bloqueja res.
+  bool get llegint => _lectures.any((l) => l.llegint);
+
+  /// De 0 a 1, quantes versions se n'han llegit.
+  double get avanc {
+    var (fets, total) = (0, 0);
+    for (final l in _lectures.where((l) => l.llegint)) {
+      fets += l.fets;
+      total += l.total;
+    }
+    return total == 0 ? 0 : fets / total;
+  }
 
   List<FotoFlanc> get fotos => List.unmodifiable(_fotos);
 
-  /// El text de cada versió d'una línia redreçada. No canvia cap dada: es fan servir
-  /// quan s'accepta, amb [afegeixFoto].
-  Future<List<String>> llegeixLinia(List<String> franges) async {
-    // Alhora, cada una al seu fil: és el que més triga.
-    final versions = await Future.wait(franges.map(preparador.variantsFranja));
-    final textos = <String>[];
-    for (final versio in versions.expand((v) => v)) {
-      final text = await lector.llegeix(versio);
-      debugPrint('OCR línia: $text');
-      textos.add(text);
-    }
-    return textos;
+  /// Prepara la lectura d'una foto. No canvia cap casella fins a [accepta].
+  LecturaFlanc novaFoto(String cami) => LecturaFlanc(cami);
+
+  /// Comença a llegir tota la foto en segon pla, si no havia començat.
+  Future<void> llegeixFoto(LecturaFlanc lectura) => lectura.inici ??= _llegeix(
+    lectura,
+    () => _versions(
+      lectura,
+      [lectura.cami],
+      preparador.variants(lectura.cami),
+      (textos) => lectura.foto = textos,
+    ),
+    error:
+        "No s'ha pogut llegir la foto. Torneu-la a fer o escriviu les dades.",
+  );
+
+  /// Llegeix una línia repassada amb el dit, en segon pla: se'n poden llegir unes
+  /// quantes alhora.
+  Future<void> llegeixLinia(
+    LecturaFlanc lectura,
+    Future<List<String>> redrecada,
+  ) async {
+    final index = lectura.linies.length;
+    lectura.linies.add(const []);
+    lectura.liniesPendents++;
+    await _llegeix(lectura, () async {
+      try {
+        final franges = await redrecada;
+        await _versions(
+          lectura,
+          franges,
+          Future.wait(franges.map(preparador.variantsFranja))
+              .then((v) => [for (final versions in v) ...versions]),
+          (textos) => lectura.linies[index] = textos,
+        );
+      } finally {
+        lectura.liniesPendents--;
+      }
+    }, error: "No s'ha pogut llegir. Torneu-ho a provar.");
   }
 
-  /// Afegeix una foto i torna a votar amb totes. El que s'ha llegit a les `linies`
-  /// compta de seguida; després es llegeix tota la foto. La foto i les seves línies
-  /// són un sol vot.
-  Future<void> afegeixFoto(
-    String camiImatge, {
-    List<List<String>> linies = const [],
-  }) async {
-    final numero = _fotos.length + 1;
-    _canvia(() {
-      _ocupat = true;
-      _error = null;
-      _progres = 'Preparant la foto $numero…';
-    });
-    final textos = linies.expand((l) => l).toList();
-    if (linies.isNotEmpty) {
-      _posaFoto(camiImatge, textos, linies.length);
-      _recombina();
-    }
-    try {
-      final versions = await preparador.variants(camiImatge);
-      for (final (i, versio) in versions.indexed) {
-        _canvia(
-          () => _progres =
-              'Llegint la foto $numero: versió ${i + 1} de ${versions.length}',
-        );
-        final text = await lector.llegeix(versio);
-        debugPrint('OCR foto $numero versió ${i + 1}: $text');
-        textos.add(text);
+  /// Les que fa `PreparadorImatgeReal` de cada foto i de cada franja.
+  static const _versionsHabituals = 6;
+
+  /// Llegeix `directes` mentre es preparen les altres versions, perquè la primera
+  /// resposta no s'hagi d'esperar. `posa` rep el que hi ha llegit fins ara, en l'ordre
+  /// de les versions al final.
+  Future<void> _versions(
+    LecturaFlanc lectura,
+    List<String> directes,
+    Future<List<String>> totes,
+    void Function(List<String>) posa,
+  ) async {
+    totes.ignore(); // l'error surt a l'await de sota
+    final textos = <String, String>{};
+    Future<void> llegeix(Iterable<String> camins) async {
+      for (final cami in camins) {
+        if (lectura.descartada || textos.containsKey(cami)) continue;
+        final text = await lector.llegeix(cami);
+        debugPrint('OCR $cami: $text');
+        textos[cami] = text;
+        _canvia(() => lectura.fets++);
+        // Les caselles d'una foto acceptada no ballen: s'omplen en acabar cada part.
+        if (!lectura.acceptada) _canvia(() => posa([...textos.values]));
       }
-      _posaFoto(camiImatge, textos, linies.length);
-      _recombina();
-      _triaHabitual();
-    } on Exception catch (e) {
-      debugPrint('Error llegint la foto: $e'); // el detall, només al registre
-      _canvia(
-        () => _error = "No s'ha pogut llegir la foto. Torneu-la a fer o escriviu les dades.",
-      );
-    } finally {
-      _canvia(() {
-        _ocupat = false;
-        _progres = null;
-      });
     }
+
+    // Mentre no se sap quantes versions hi haurà, es compten les habituals.
+    final esperades = directes.length * _versionsHabituals;
+    lectura.total += esperades;
+    await llegeix(directes);
+    final versions = await totes;
+    lectura.total += versions.length - esperades;
+    await llegeix(versions);
+    posa([for (final v in versions) ?textos[v]]);
+  }
+
+  Future<void> _llegeix(
+    LecturaFlanc lectura,
+    Future<void> Function() tasca, {
+    required String error,
+  }) {
+    Future<void> executa() async {
+      try {
+        await tasca();
+      } on Exception catch (e) {
+        debugPrint(
+          'Error llegint el flanc: $e',
+        ); // el detall, només al registre
+        if (!lectura.descartada) {
+          lectura.error = error;
+          if (lectura.acceptada) _error = error;
+        }
+      } finally {
+        lectura.pendents--;
+        if (lectura.acceptada && !lectura.descartada) {
+          _publica(lectura);
+        } else {
+          _canvia(() {});
+        }
+      }
+    }
+
+    lectura.pendents++;
+    lectura.error = null;
+    final futur = executa();
+    lectura.tasques.add(futur);
+    _canvia(() {});
+    return futur;
+  }
+
+  /// El que s'ha llegit passa a les caselles, i el que encara es llegeix hi anirà
+  /// arribant. La foto i les seves línies són un sol vot.
+  Future<void> accepta(LecturaFlanc lectura) async {
+    lectura.acceptada = true;
+    _error = null;
+    _confirmades.clear();
+    _lectures.add(lectura);
+    unawaited(llegeixFoto(lectura));
+    _publica(lectura);
+    await Future.wait(lectura.tasques);
+  }
+
+  /// S'ha sortit sense acceptar: el que es llegia es deixa córrer.
+  void descarta(LecturaFlanc lectura) => lectura.descartada = true;
+
+  /// El flanc es dona per bo tal com es veu: el que ja és ple no canviarà sol.
+  void confirmaFlanc() =>
+      _confirmades.addAll(CampFlanc.values.where((c) => camp(c).isNotEmpty));
+
+  void _publica(LecturaFlanc lectura) {
+    _posaFoto(
+      lectura.cami,
+      lectura.textos,
+      lectura.linies.where((l) => l.isNotEmpty).length,
+    );
+    // Sense res llegit encara, no es buida el que hi havia.
+    if (!lectura.llegint || lectura.textos.isNotEmpty) {
+      _recombina();
+    } else {
+      _canvia(() {});
+    }
+    if (!lectura.llegint) _triaHabitual();
   }
 
   void _posaFoto(String cami, List<String> textos, int linies) {
@@ -167,7 +276,12 @@ class ControladorRoda extends ChangeNotifier {
   }
 
   void treuFoto(int index) {
-    _fotos.removeAt(index);
+    final foto = _fotos.removeAt(index);
+    _lectures.removeWhere((l) {
+      if (l.cami == foto.cami) descarta(l);
+      return l.descartada;
+    });
+    _confirmades.clear();
     _recombina();
   }
 
@@ -180,12 +294,24 @@ class ControladorRoda extends ChangeNotifier {
     final llegides = _caselles(combinada);
     _camps = {
       for (final c in CampFlanc.values)
-        c: _aMa.contains(c) ? _camps[c]! : llegides[c]!,
+        c: _conserva(c) ? _camps[c]! : llegides[c]!,
     };
     _dades = _interpreta(combinada.extres);
     _origenFlanc = _aMa.isEmpty ? Origen.ocr : Origen.corregit;
-    _alternativesMida = _midesDubtoses(combinada.mida);
+    _alternativesMida = _midesDubtoses(
+      _campsMida.every(_conserva) ? _dades?.mida : combinada.mida,
+    );
   });
+
+  static const _campsMida = [
+    CampFlanc.amplada,
+    CampFlanc.perfil,
+    CampFlanc.construccio,
+    CampFlanc.llanta,
+  ];
+
+  /// Una lectura nova no toca aquesta casella.
+  bool _conserva(CampFlanc c) => _aMa.contains(c) || _confirmades.contains(c);
 
   /// Les mides possibles si alguna lletra llegida pot ser més d'una xifra. La
   /// triada ara va primer. Buida si no hi ha dubte.
@@ -220,24 +346,25 @@ class ControladorRoda extends ChangeNotifier {
   /// recepcionista la pot canviar igualment).
   void _triaHabitual() {
     // Si la llanta no s'ha llegit, no es tria res per ell.
-    if (_dades?.mida == null) return;
+    if (_dades?.mida == null || _midaAMa) return;
+    if (_campsMida.any(_confirmades.contains)) return;
     final habituals = _alternativesMida.where(_habitual).toList();
     if (habituals.length == 1 && habituals.single != _alternativesMida.first) {
-      triaMida(habituals.single);
+      _posaMida(habituals.single);
     }
   }
 
   /// El recepcionista tria la mida bona entre les possibles.
   void triaMida(String mida) {
+    _midaAMa = true;
+    _posaMida(mida);
+  }
+
+  void _posaMida(String mida) {
     if (_dades?.mida?.toString() == mida) return;
     final triada = _caselles(llegeixText(mida));
     _canvia(() {
-      for (final c in const [
-        CampFlanc.amplada,
-        CampFlanc.perfil,
-        CampFlanc.construccio,
-        CampFlanc.llanta,
-      ]) {
+      for (final c in _campsMida) {
         _camps[c] = triada[c]!;
         _aMa.add(c);
       }
@@ -250,6 +377,7 @@ class ControladorRoda extends ChangeNotifier {
   void canviaCamp(CampFlanc camp, String text) => _canvia(() {
     _camps[camp] = text.trim();
     _aMa.add(camp);
+    if (_campsMida.contains(camp)) _midaAMa = true;
     _desaCaselles();
   });
 
@@ -344,6 +472,9 @@ class ControladorRoda extends ChangeNotifier {
       _error = null;
     });
     try {
+      // El que ja es veu no canvia; el que falta encara pot arribar.
+      confirmaFlanc();
+      await Future.wait(_lectures.expand((l) => l.tasques));
       await taller.desaPneumatic(vehicleId, posicio, pneumatic);
       return true;
     } on ErrorTaller catch (e) {
@@ -356,6 +487,14 @@ class ControladorRoda extends ChangeNotifier {
 
   void _canvia(void Function() canvi) {
     canvi();
-    notifyListeners();
+    // Una lectura pot acabar quan ja s'ha sortit de la roda.
+    if (!_tancat) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _tancat = true;
+    _lectures.forEach(descarta);
+    super.dispose();
   }
 }

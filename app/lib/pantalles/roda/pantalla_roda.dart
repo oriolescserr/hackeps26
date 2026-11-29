@@ -19,6 +19,7 @@ import '../../widgets/easter_egg.dart'; // Easter egg
 import '../../widgets/foto_ampliable.dart';
 import '../../widgets/peu_accio.dart';
 import '../../widgets/rail_progres.dart';
+import '../../widgets/roda_rodant.dart';
 import '../../widgets/titol_pantalla.dart';
 import '../linies/pantalla_linies.dart';
 import '../moneda/pantalla_moneda.dart';
@@ -80,6 +81,7 @@ class _PantallaRodaState extends State<PantallaRoda> {
   void initState() {
     super.initState();
     _inicial = jsonEncode(_c.pneumatic.toJson());
+    _c.addListener(_omple);
   }
 
   /// 0 és el flanc; 1, la profunditat.
@@ -97,7 +99,7 @@ class _PantallaRodaState extends State<PantallaRoda> {
     super.dispose();
   }
 
-  /// Foto → passar el dit per sobre del text → la resta de la foto.
+  /// Foto → passar el dit per sobre del text. Tota la lectura va en segon pla.
   Future<void> _foto(ImageSource font) async {
     final foto = await ImagePicker().pickImage(source: font, imageQuality: 95);
     if (foto == null || !mounted) return;
@@ -107,31 +109,28 @@ class _PantallaRodaState extends State<PantallaRoda> {
         '${widget.posicio.codi}_${DateTime.now().millisecondsSinceEpoch}.jpg',
       ),
     );
-    final linies = await Navigator.of(context).push<List<List<String>>>(
+    final lectura = _c.novaFoto(foto.path);
+    final acceptada = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => PantallaLinies(
-          camiFoto: foto.path,
+          lectura: lectura,
           roda: _c,
           onInici: _iniciDesDeSobre,
         ),
       ),
     );
-    if (linies == null || !mounted) return;
-    final lectura = _c.afegeixFoto(foto.path, linies: linies);
-    _omple(); // el que s'ha marcat surt de seguida
-    await lectura;
-    if (mounted) _omple();
-  }
-
-  void _treuFoto(int index) {
-    _c.treuFoto(index);
-    _omple();
+    if (acceptada != true || !mounted) {
+      _c.descarta(lectura);
+      return;
+    }
+    unawaited(_c.accepta(lectura));
   }
 
   /// Posa a les caselles el que ha canviat sense que ho escrivís ningú.
   void _omple() {
     for (final MapEntry(:key, :value) in _camps.entries) {
-      if (value.text != _c.camp(key)) value.text = _c.camp(key);
+      // El que s'escriu ara mateix pot portar espais.
+      if (value.text.trim() != _c.camp(key)) value.text = _c.camp(key);
     }
   }
 
@@ -156,6 +155,11 @@ class _PantallaRodaState extends State<PantallaRoda> {
     final text = mm.toStringAsFixed(1).replaceAll('.', ',');
     _profunditats[zona]!.text = text;
     _c.canviaProfunditat(zona, text, desDeFoto: true);
+  }
+
+  void _profunditatDespres() {
+    _c.confirmaFlanc();
+    setState(() => _pas = 1);
   }
 
   Future<void> _desa() async {
@@ -224,6 +228,7 @@ class _PantallaRodaState extends State<PantallaRoda> {
                       ),
                     ),
                     const SizedBox(height: 14),
+                    if (_c.fotos.isNotEmpty) _EstatLectura(_c),
                     if (flanc) ..._flanc() else ..._profunditat(),
                     if (_c.error case final error?) ...[
                       const SizedBox(height: 12),
@@ -240,13 +245,13 @@ class _PantallaRodaState extends State<PantallaRoda> {
               ),
               PeuAccio(
                 text: _c.ocupat
-                    ? 'UN MOMENT…'
+                    ? (_c.llegint ? 'ACABANT DE LLEGIR…' : 'UN MOMENT…')
                     : (flanc ? 'PROFUNDITAT' : 'DESA LA RODA'),
                 icona: flanc ? Icons.arrow_forward : Icons.check,
                 iconaAlFinal: flanc,
                 onPressed: _c.ocupat
                     ? null
-                    : (flanc ? () => setState(() => _pas = 1) : _desa),
+                    : (flanc ? _profunditatDespres : _desa),
               ),
             ],
           ),
@@ -274,25 +279,20 @@ class _PantallaRodaState extends State<PantallaRoda> {
         ),
       ],
     ),
-    if (_c.progres case final progres?) ...[
-      const SizedBox(height: 12),
-      const LinearProgressIndicator(),
-      const SizedBox(height: 4),
-      Text(progres, style: estilSistema),
-    ],
     if (_c.fotos.isNotEmpty) ...[
       const SizedBox(height: 12),
-      _FotosFlanc(fotos: _c.fotos, onTreu: _c.ocupat ? null : _treuFoto),
+      _FotosFlanc(
+        fotos: _c.fotos,
+        llegint: _c.llegint,
+        onTreu: _c.ocupat ? null : _c.treuFoto,
+      ),
     ],
     if (_c.alternativesMida.isNotEmpty) ...[
       const SizedBox(height: 8),
       _TriaMida(
         mides: _c.alternativesMida,
         llegida: _c.dades?.mida != null,
-        onTria: (mida) {
-          _c.triaMida(mida);
-          _omple();
-        },
+        onTria: _c.triaMida,
       ),
     ],
     const SizedBox(height: 12),
