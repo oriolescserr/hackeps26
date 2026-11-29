@@ -1,9 +1,11 @@
 """Les regles de la volta de 360°, amb els mateixos casos que l'app."""
 
+import numpy as np
 import pytest
 from conftest import llegeix_contracte
 
 from rodi.danys import regles as r
+from rodi.danys.moviment import mou_peca
 
 CASOS = llegeix_contracte("casos_danys.json")
 
@@ -61,3 +63,20 @@ def test_fusio(cas):
 @pytest.mark.parametrize("cas", CASOS["finestra"])
 def test_finestra(cas):
     assert r.finestra(r.Caixa(*cas["caixa"]), *cas["mida"]) == tuple(cas["finestra"])
+
+
+def gris(cas, salt):
+    """Un fotograma petit en grisos; `salt` és quant s'ha mogut la textura."""
+    if not cas["textura"]:
+        return np.full((240, 160), 90, np.uint8)
+    y, x = np.mgrid[0:240, 0:160].astype(np.int64)
+    n = ((x - salt[0]) * 374761393 + (y - salt[1]) * 668265263) & 0xFFFFFFFF
+    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
+    return ((n ^ (n >> 16)) & 0xFF).astype(np.uint8)
+
+
+@pytest.mark.parametrize("cas", CASOS["moviment"], ids=lambda c: c["nom"])
+def test_moviment(cas):
+    a, b = gris(cas, (0, 0)), gris(cas, cas["salt"])
+    surt = mou_peca(a, b, r.Caixa(*cas["caixa"]), cas["escala"])
+    assert surt == (tuple(cas["surt"]) if cas["surt"] else None)

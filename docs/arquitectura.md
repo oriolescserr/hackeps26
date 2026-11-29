@@ -67,5 +67,5 @@ Aquests parells fan el mateix en dos llenguatges. Un canvi a un és un canvi a l
 | `contracte.py` (llegeix el JSON) | `contracte/taules.dart` (còpia) | `taules_test.dart` |
 | `flanc/regles.py` | `flanc/regles.dart` | `casos_flanc.json` |
 | `danys/regles.py` | `danys/regles.dart` | `casos_danys.json` |
-| `danys/moviment.py` | `danys/moviment.dart` | Revisió manual |
+| `danys/moviment.py` | `danys/moviment.dart` | `casos_danys.json` |
 | `profunditat/{moneda,ellipse,detecta_*}.py` | `profunditat/*.dart` | Tests de cada costat, sense casos compartits |

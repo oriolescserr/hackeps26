@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := ajuda
-.PHONY: ajuda preparar models models-ios proves-a142 app instalar instalar-ios test test-script test-app revisar format
+.PHONY: ajuda preparar models models-ios proves-a142 app instalar instalar-ios zip release test test-script test-app revisar format
 
 ajuda: ## Mostra les ordres disponibles
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  make %-14s %s\n", $$1, $$2}'
@@ -44,6 +44,22 @@ instalar: ## Instal·la la release al mòbil sense esborrar-ne les dades
 
 instalar-ios: models-ios ## Instal·la la release a l'iPhone connectat (cal un Mac amb Xcode)
 	cd app && flutter run --release
+
+VERSIO := $(shell sed -n 's/^version: *\([0-9.]*\).*/\1/p' app/pubspec.yaml)
+APK := dist/rodi-vision.apk
+ZIP := dist/rodi-vision-$(VERSIO).zip
+
+zip: ## Fa dist/rodi-vision-<versió>.zip amb el codi (l'últim commit) i l'APK
+	@test -z "$$(git status --porcelain)" || { echo "Hi ha canvis sense commit: el zip i l'APK no coincidirien."; exit 1; }
+	@for m in model_quant peces_quant; do test -f $(MODELS)/$$m.onnx || { echo "Falta $(MODELS)/$$m.onnx"; exit 1; }; done
+	cd app && flutter build apk --release
+	mkdir -p dist && cp app/build/app/outputs/flutter-apk/app-release.apk $(APK)
+	git archive --format=zip --prefix=rodi-vision/ --add-file=$(APK) -o $(ZIP) HEAD
+	unzip -tq $(ZIP)
+
+release: revisar test zip ## Publica la release a GitHub amb el zip i l'APK (cal haver fet push)
+	@git fetch -q && git merge-base --is-ancestor HEAD origin/main || { echo "Falta fer push a main."; exit 1; }
+	gh release create v$(VERSIO) $(ZIP) $(APK) --target $$(git rev-parse HEAD) --title "Rodi Vision $(VERSIO)" --notes "El zip porta el codi i l'APK per a Android. L'APK sol també es pot baixar a part."
 
 test: test-script test-app ## Passa tots els tests
 

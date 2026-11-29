@@ -55,7 +55,12 @@ El detall: [estratègies per millorar els resultats](docs/estrategies.md) i [qua
 
 ## Posada en marxa
 
-Cal [uv](https://docs.astral.sh/uv/), [Flutter](https://docs.flutter.dev/get-started/install), Tesseract i un mòbil Android o un iPhone. [mirar guia](docs/Instalacio.md)
+**Sense compilar res**, als mòbils Android (7.0 o superior) es pot fer servir directament l'APK:
+
+1. **[⬇ Baixeu l'APK de Rodi Vision](https://github.com/oriolescserr/hackeps26/releases/latest/download/rodi-vision.apk)** (198 MB) amb el mòbil.
+2. Obriu-lo i permeteu *instal·lar apps desconegudes* si us ho demana.
+
+**Per compilar-la**, cal [uv](https://docs.astral.sh/uv/), [Flutter](https://docs.flutter.dev/get-started/install), Tesseract i un mòbil Android o un iPhone. [mirar guia](docs/Instalacio.md)
 
 ```bash
 make preparar     # dependències

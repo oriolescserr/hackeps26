@@ -1,5 +1,5 @@
 {
-  "_descripcio": "Casos de les regles de la volta de 360°. Caixa: [x, y, w, h]. Detecció: [classe, confiança, caixa]. Peça: [nom, x del centre, punts].",
+  "_descripcio": "Casos de les regles de la volta de 360°. Caixa: [x, y, w, h]. Detecció: [classe, confiança, caixa]. Peça: [nom, x del centre, punts]. Moviment: grisos de 160×240; amb textura, el píxel (x, y) és soroll fix (la fórmula és als tests), i el segon fotograma és el primer mogut per salt.",
   "neteja": [
     {"nom": "la mateixa en dues passades", "entra": [["scratch", 0.3, [100, 100, 50, 20]], ["scratch", 0.5, [102, 101, 50, 20]]], "surt": [["scratch", 0.5, [102, 101, 50, 20]]]},
     {"nom": "els pneumàtics punxats no són de la carrosseria", "entra": [["flat_tire", 0.9, [0, 0, 10, 10]]], "surt": []},
@@ -53,5 +53,13 @@
     {"caixa": [100, 700, 40, 40], "mida": [464, 832], "finestra": [0, 484, 464, 348]},
     {"caixa": [100, 0, 40, 40], "mida": [464, 832], "finestra": [0, 0, 464, 348]},
     {"caixa": [100, 400, 40, 40], "mida": [464, 832], "finestra": [0, 246, 464, 348]}
+  ],
+  "moviment": [
+    {"nom": "la peça es mou amb la càmera", "textura": true, "salt": [6, -4], "caixa": [280, 440, 80, 60], "escala": 4, "surt": [24, -16]},
+    {"nom": "la peça no es mou", "textura": true, "salt": [0, 0], "caixa": [280, 440, 80, 60], "escala": 4, "surt": [0, 0]},
+    {"nom": "tocant la vora del fotograma", "textura": true, "salt": [5, 3], "caixa": [0, 0, 60, 60], "escala": 4, "surt": [20, 12]},
+    {"nom": "massa lluny per seguir-la", "textura": true, "salt": [70, 0], "caixa": [280, 440, 80, 60], "escala": 4, "surt": null},
+    {"nom": "una peça llisa no es pot seguir", "textura": false, "salt": [0, 0], "caixa": [280, 440, 80, 60], "escala": 4, "surt": null},
+    {"nom": "una caixa de tot el fotograma no deixa anella", "textura": true, "salt": [0, 0], "caixa": [0, 0, 640, 960], "escala": 4, "surt": null}
   ]
 }

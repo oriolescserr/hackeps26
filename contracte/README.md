@@ -6,7 +6,7 @@ El que l'app i el script de correcció han d'entendre igual. Si canvieu alguna c
 |---|---|---|
 | `vehicle.exemple.json` | Un vehicle complet, amb tots els camps. És la definició viva del JSON. | `script/tests/test_contracte.py`, `app/test/model_test.dart` |
 | `casos_flanc.json` | Textos de flanc amb el resultat esperat (Nivell 1). | `script/tests/test_flanc_regles.py`, `app/test/regles_flanc_test.dart` |
-| `casos_danys.json` | Casos de les regles de la volta de 360° (Nivell 5): seguiment, persistència, reflexos, zona i fusió. | `script/tests/test_danys_regles.py`, `app/test/danys_regles_test.dart` |
+| `casos_danys.json` | Casos de les regles de la volta de 360° (Nivell 5): seguiment, moviment, persistència, reflexos, zona i fusió. | `script/tests/test_danys_regles.py`, `app/test/danys_regles_test.dart`, `app/test/moviment_test.dart` |
 | `taules.json` | Índexs de càrrega i velocitat, llindars del semàfor, marques i marques especials (XL, M+S...). | El script el llegeix en arrencar. L'app en té una còpia a `app/lib/contracte/taules.dart`, comprovada per `app/test/taules_test.dart`. |
 
 ## El vehicle
