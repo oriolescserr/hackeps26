@@ -11,6 +11,7 @@
   <img alt="Android" src="https://img.shields.io/badge/plataforma-Android-F6D000?labelColor=36373A&logo=android&logoColor=white">
   <img alt="Windows, Linux i macOS" src="https://img.shields.io/badge/compila%20a-Windows%20%7C%20Linux%20%7C%20macOS-F6D000?labelColor=36373A">
 </p>
+
 ## Abans de començar
  
 Aquesta guia és per a qui descarrega el codi de GitHub per **compilar-lo, provar-lo o modificar-lo**. Dues coses que convé saber:
