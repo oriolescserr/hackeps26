@@ -1,7 +1,11 @@
 package cat.rodi.rodi_vision
 
+import android.content.ContentValues
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
@@ -25,6 +29,28 @@ class MainActivity : FlutterActivity() {
                     resultat.error("VIDEO", e.message, null)
                 }
             }
+        MethodChannel(missatger, "rodi/baixades", StandardMethodCodec.INSTANCE, fil)
+            .setMethodCallHandler { crida, resultat ->
+                try {
+                    resultat.success(desaBaixada(crida))
+                } catch (e: Exception) {
+                    resultat.error("BAIXADES", e.message, null)
+                }
+            }
+    }
+
+    /** Desa a Baixades. Null abans d'Android 10, que demanaria un permís. */
+    private fun desaBaixada(crida: MethodCall): String? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+        val valors = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, crida.argument<String>("nom"))
+            put(MediaStore.MediaColumns.MIME_TYPE, crida.argument<String>("mime"))
+            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+        }
+        val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, valors)
+            ?: return null
+        contentResolver.openOutputStream(uri)!!.use { it.write(crida.argument<ByteArray>("bytes")!!) }
+        return "Baixades/${crida.argument<String>("nom")}"
     }
 
     private fun respon(crida: MethodCall): Any? = when (crida.method) {

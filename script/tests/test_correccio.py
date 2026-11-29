@@ -34,10 +34,23 @@ def test_un_element_dolent_no_atura_la_resta(tmp_path, capsys):
     assert "error" in element
 
 
-def test_profunditat_pendent_torna_error_clar(tmp_path, capsys):
+def test_profunditat_sense_foto_torna_error_clar(tmp_path, capsys):
     main(["corregeix", "profunditat", str(tmp_path / "roda.jpg")])
     [element] = sortida(capsys)
-    assert "NotImplementedError" in element["error"]
+    assert "No hi ha cap foto" in element["error"]
+
+
+def test_profunditat_agrupa_les_fotos_de_cada_pneumatic(tmp_path, capsys):
+    import cv2
+    import numpy as np
+
+    goma = np.full((400, 300, 3), 70, np.uint8)
+    for nom in ("roda1_interior", "roda1_centre", "roda2_exterior"):
+        cv2.imwrite(str(tmp_path / f"{nom}.png"), goma)
+    carpeta = tmp_path / "resultats"
+    main(["corregeix", "profunditat", str(tmp_path), "--sortida", str(carpeta)])
+    assert [e["element"].rsplit("/", 1)[-1] for e in sortida(capsys)] == ["roda1", "roda2"]
+    assert sorted(p.name for p in carpeta.iterdir()) == ["roda1.json", "roda2.json"]
 
 
 @pytest.mark.skipif(shutil.which("tesseract") is None, reason="cal Tesseract instal·lat")

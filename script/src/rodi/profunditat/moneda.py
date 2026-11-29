@@ -4,21 +4,20 @@ La moneda té una mida coneguda. Amb uns quants punts de la vora visible es
 reconstrueix el cercle sencer, també la part que la goma amaga. La fondària és el
 tros de cercle que queda per sota de la línia de la goma.
 
-Avui els punts els marca una persona.
-La detecció automàtica anirà a `mesura_imatge`.
+Aquí hi ha el càlcul; els punts els troben els mòduls `detecta_*`. Bessona de
+app/lib/profunditat/moneda.dart.
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
-from pathlib import Path
+from dataclasses import dataclass, replace
 
 import numpy as np
 
-DIAMETRES_MM = {"1€": 23.25, "2€": 25.75}
+from .ellipse import Ellipse, Punt
 
-Punt = tuple[float, float]
+DIAMETRES_MM = {"1€": 23.25, "2€": 25.75}
 
 
 @dataclass(frozen=True)
@@ -75,9 +74,12 @@ def profunditat_des_de_punts(
     )
 
 
-def mesura_imatge(cami: Path, diametre_mm: float = DIAMETRES_MM["1€"]) -> MesuraMoneda:
-    """Troba sola la moneda i la goma a la foto. Pendent: és la peça que falta del Nivell 3."""
-    raise NotImplementedError(
-        "La detecció automàtica de la moneda encara no està feta. "
-        "Mentrestant, mesureu-la amb l'app."
+def mesura_inclinada(
+    vora: Ellipse, linia_goma: tuple[Punt, Punt], diametre_mm: float
+) -> MesuraMoneda:
+    """Amb la moneda inclinada: es redrecen la vora i la goma i es fa el mateix càlcul."""
+    angles = np.arange(24) * np.pi / 12
+    rodona = replace(vora, semi_menor=vora.semi_major, angle=0.0).punts(angles)
+    return profunditat_des_de_punts(
+        rodona, (vora.redreca(linia_goma[0]), vora.redreca(linia_goma[1])), diametre_mm
     )

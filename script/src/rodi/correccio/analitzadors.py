@@ -14,6 +14,8 @@ from typing import Any
 
 from ..danys import detecta_danys
 from ..flanc import llegeix_text
+from ..profunditat.mesura import EXTENSIONS as _IMATGES
+from ..profunditat.mesura import elements_de_carpeta, mesura_element, resum
 
 Analitzador = Callable[[str], dict[str, Any]]
 
@@ -33,14 +35,8 @@ def _flanc(element: str) -> dict[str, Any]:
 
 
 def _profunditat(element: str) -> dict[str, Any]:
-    """Nivell 3."""
-    from ..profunditat.moneda import mesura_imatge
-
-    mesura = mesura_imatge(Path(element))
-    return {
-        "profunditat_mm": round(mesura.profunditat_mm, 2),
-        "error_ajust_mm": round(mesura.error_ajust_mm, 2),
-    }
+    """Nivell 3. L'element és un pneumàtic: una foto, una carpeta o `carpeta/prefix`."""
+    return resum(mesura_element(Path(element)))
 
 
 def _danys(element: str) -> dict[str, Any]:
@@ -55,8 +51,6 @@ ANALITZADORS: dict[str, Analitzador] = {
     "danys": _danys,
 }
 
-_IMATGES = frozenset({".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"})
-
 EXTENSIONS: dict[str, frozenset[str]] = {
     "text": frozenset({".txt"}),
     "flanc": _IMATGES,
@@ -64,3 +58,6 @@ EXTENSIONS: dict[str, frozenset[str]] = {
     "danys": frozenset({".mp4", ".mov", ".avi", ".mkv"}),
 }
 """Quins fitxers es fan servir quan l'element és una carpeta."""
+
+AGRUPADORS: dict[str, Callable[[Path], list[str]]] = {"profunditat": elements_de_carpeta}
+"""Els tipus on un element pot ser més d'un fitxer: de la carpeta als elements."""

@@ -1,4 +1,5 @@
 """Nivell 3: profunditat del dibuix.
 
-Cada mètode de mesura és un mòdul. Ara n'hi ha un, moneda.py.
+`mesura.py` va de les fotos d'un pneumàtic als mil·límetres. Cada mètode és un mòdul;
+ara n'hi ha un, la moneda: `detecta_*.py` la troben i `moneda.py` fa el càlcul.
 """

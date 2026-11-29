@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -10,6 +11,7 @@ import '../../contracte/model.dart';
 import '../../core/format.dart';
 import '../../core/progres.dart';
 import '../../core/tema.dart';
+import '../../dades/baixades.dart';
 import '../../dades/recursos_informe.dart';
 import '../../widgets/barra_rodi.dart';
 import '../../widgets/rail_progres.dart';
@@ -23,10 +25,15 @@ class PantallaInforme extends StatefulWidget {
     super.key,
     required this.serveis,
     required this.vehicle,
+    this.desaFitxer = desaBaixada,
   });
 
   final Serveis serveis;
   final Vehicle vehicle;
+
+  /// Desa un fitxer al mòbil i torna on ha quedat.
+  final Future<String> Function(String nom, String mime, Uint8List bytes)
+  desaFitxer;
 
   @override
   State<PantallaInforme> createState() => _PantallaInformeState();
@@ -41,11 +48,29 @@ class _PantallaInformeState extends State<PantallaInforme> {
   Future<Uint8List>? _pdf;
   bool _fentPdf = false;
 
-  String get _nomFitxer {
+  String get _nomBase {
     final ara = DateTime.now();
     return 'informe_${widget.vehicle.matricula}_'
         '${ara.year}${ara.month.toString().padLeft(2, '0')}'
-        '${ara.day.toString().padLeft(2, '0')}.pdf';
+        '${ara.day.toString().padLeft(2, '0')}';
+  }
+
+  String get _nomFitxer => '$_nomBase.pdf';
+
+  /// Les dades del vehicle, amb la forma de contracte/vehicle.exemple.json.
+  Future<void> _baixaJson() async {
+    try {
+      final vehicle = await widget.serveis.taller.vehicle(widget.vehicle.id);
+      final text = const JsonEncoder.withIndent('  ').convert(vehicle.toJson());
+      final on = await widget.desaFitxer(
+        '$_nomBase.json',
+        'application/json',
+        utf8.encode(text),
+      );
+      _avisa('JSON desat a $on');
+    } on Object catch (e) {
+      _avisa("No s'ha pogut desar el JSON: $e");
+    }
   }
 
   Future<void> _ambPdf(Future<void> Function(Uint8List pdf) accio) async {
@@ -111,6 +136,17 @@ class _PantallaInformeState extends State<PantallaInforme> {
                     ),
                     _ => const Center(child: CircularProgressIndicator()),
                   },
+                ),
+                const SizedBox(height: 16),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: _baixaJson,
+                    style: TextButton.styleFrom(
+                      foregroundColor: ColorsRodi.secundari,
+                    ),
+                    icon: const Icon(Icons.data_object, size: 18),
+                    label: const Text('Descarregar JSON'),
+                  ),
                 ),
               ],
             ),

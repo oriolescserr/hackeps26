@@ -12,13 +12,15 @@ from pathlib import Path
 from typing import Any
 
 from . import format_rodi
-from .analitzadors import ANALITZADORS, EXTENSIONS
+from .analitzadors import AGRUPADORS, ANALITZADORS, EXTENSIONS
 
 
 def expandeix(tipus: str, elements: Iterable[str]) -> Iterator[str]:
     """Les carpetes es converteixen en els seus fitxers del tipus que toca."""
     for element in elements:
-        if os.path.isdir(element):
+        if os.path.isdir(element) and tipus in AGRUPADORS:
+            yield from AGRUPADORS[tipus](Path(element))
+        elif os.path.isdir(element):
             for fitxer in sorted(Path(element).iterdir()):
                 if fitxer.suffix.lower() in EXTENSIONS[tipus]:
                     yield str(fitxer)
@@ -40,6 +42,8 @@ def corregeix(tipus: str, elements: Iterable[str], sortida: Path | None = None) 
     for i, element in enumerate(expandeix(tipus, elements), start=1):
         linia = json.dumps(analitza(tipus, element), ensure_ascii=False)
         if sortida:
-            nom = Path(element).stem if os.path.isfile(element) else f"element-{i:03d}"
+            nom = f"element-{i:03d}"
+            if tipus in AGRUPADORS or os.path.isfile(element):
+                nom = Path(element).stem or nom
             (sortida / f"{nom}.json").write_text(linia + "\n", encoding="utf-8")
         yield linia
