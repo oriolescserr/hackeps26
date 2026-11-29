@@ -159,59 +159,39 @@ class _FilaFlanc extends StatelessWidget {
   }
 }
 
-/// Una sola línia per a tota la lectura, als dos passos: mentre dura no bloqueja
-/// res, i quan s'ha llegit tot, ho diu.
+/// El progrés de la lectura, als dos passos: mentre dura no bloqueja res.
 class _EstatLectura extends StatelessWidget {
   const _EstatLectura(this.c);
   final ControladorRoda c;
 
   @override
   Widget build(BuildContext context) {
-    final d = c.dades;
-    final complet =
-        d?.mida != null &&
-        d?.carrega != null &&
-        d?.velocitat != null &&
-        d?.dot != null;
-    if (!c.llegint && !complet) return const SizedBox.shrink();
-    final (icona, color, text) = c.llegint
-        ? (
-            Icons.document_scanner,
-            ColorsRodi.tinta,
-            'Llegint el flanc. Podeu continuar.',
-          )
-        : (
-            Icons.check_circle,
-            aspecte(Estat.correcte).text,
-            'Flanc llegit. Reviseu les dades.',
-          );
+    if (!c.llegint) return const SizedBox.shrink();
     return Semantics(
       liveRegion: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          const Row(
             spacing: 8,
             children: [
-              Icon(icona, size: 20, color: color),
+              Icon(Icons.document_scanner, size: 20, color: ColorsRodi.tinta),
               Expanded(
                 child: Text(
-                  text,
+                  'Llegint el flanc. Podeu continuar.',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: fontSistema,
                     fontWeight: FontWeight.w500,
-                    color: color,
+                    color: ColorsRodi.tinta,
                   ),
                 ),
               ),
             ],
           ),
-          if (c.llegint) ...[
-            const SizedBox(height: 6),
-            RodaRodant(avanc: c.avanc),
-          ],
+          const SizedBox(height: 6),
+          RodaRodant(avanc: c.avanc),
         ],
       ),
     );
