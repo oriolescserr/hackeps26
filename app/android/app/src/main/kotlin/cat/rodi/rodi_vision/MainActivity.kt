@@ -3,6 +3,7 @@ package cat.rodi.rodi_vision
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Matrix
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -16,6 +17,10 @@ import java.nio.ByteBuffer
 
 class MainActivity : FlutterActivity() {
     private var video: MediaMetadataRetriever? = null
+    private var camiVideo: String? = null
+
+    /** Només si [video] falla amb aquest vídeo. */
+    private var descodificador: DescodificadorVideo? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -99,25 +104,51 @@ class MainActivity : FlutterActivity() {
 
     private fun respon(crida: MethodCall): Any? = when (crida.method) {
         "obre" -> {
-            video?.release()
+            tancaVideo()
             val lector = MediaMetadataRetriever()
-            lector.setDataSource(crida.arguments as String)
+            camiVideo = crida.arguments as String
+            lector.setDataSource(camiVideo)
             video = lector
             lector.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)!!.toInt()
         }
         "fotograma" -> fotograma((crida.arguments as Number).toLong())
         "tanca" -> {
-            video?.release()
-            video = null
+            tancaVideo()
             null
         }
         else -> throw IllegalArgumentException(crida.method)
     }
 
+    private fun tancaVideo() {
+        video?.release()
+        video = null
+        descodificador?.tanca()
+        descodificador = null
+    }
+
+    /**
+     * El camí de reserva es queda per a tot el vídeo: cada intent fallit del sistema
+     * costa un segon.
+     */
+    private fun original(microsegons: Long): Bitmap? {
+        val lector = video ?: return null
+        if (descodificador == null) {
+            lector.getFrameAtTime(microsegons, MediaMetadataRetriever.OPTION_CLOSEST)
+                ?.let { return it }
+            descodificador = DescodificadorVideo(camiVideo!!)
+        }
+        val bitmap = descodificador!!.fotograma(microsegons) ?: return null
+        val graus = lector
+            .extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)
+            ?.toFloat() ?: 0f
+        if (graus == 0f) return bitmap
+        val gir = Matrix().apply { postRotate(graus) }
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, gir, true)
+    }
+
     /** El fotograma més proper a l'instant, en RGBA. El bitmap ja surt girat. */
     private fun fotograma(microsegons: Long): Map<String, Any>? {
-        val original = video?.getFrameAtTime(microsegons, MediaMetadataRetriever.OPTION_CLOSEST)
-            ?: return null
+        val original = original(microsegons) ?: return null
         val llarg = maxOf(original.width, original.height)
         // Un vídeo 4K s'abaixa: el model treballa a 640 px i els vídeos de Rodi són de 720.
         val escala = minOf(1.0, 1280.0 / llarg)

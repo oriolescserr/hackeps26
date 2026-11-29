@@ -82,7 +82,13 @@ Future<ResultatVolta?> analitzaVolta(
     for (var i = 0; i < total; i++) {
       progres?.call(i, total);
       final llegit = await seguent;
-      if (llegit == null || (cancellat?.call() ?? false)) break;
+      if (cancellat?.call() ?? false) break;
+      if (llegit == null) {
+        // Al final la durada pot passar-se una mica; abans, és que no es llegeix, i
+        // callar voldria dir «cap dany» sense haver mirat el vídeo.
+        if (i >= total - 2) break;
+        throw StateError('No es pot llegir el fotograma $i de $total');
+      }
       if (i + 1 < total) seguent = llegeix(i + 1);
       // Si el model falla, aquesta lectura no ha de quedar sense ningú.
       seguent.ignore();
