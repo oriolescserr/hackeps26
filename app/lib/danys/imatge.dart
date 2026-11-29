@@ -88,9 +88,30 @@ Gris enGris(Fotograma f) {
   return Gris(surt, h);
 }
 
+/// El que s'afegeix per banda a la caixa del model perquè l'anella no tapi el dany.
+double margeAnella(int ample) => ample / 40;
+
+/// El gruix de l'anella en una foto d'aquest ample.
+double gruixAnella(double ample) => max(2.0, ample / 160);
+
+/// La mateixa foto marcada per a un dany encerclat amb el dit: l'anella passa per
+/// on diu [zona]. Si no hi cap en el tros 4:3, queda la foto sencera.
+Uint8List fotoEncerclada(Fotograma f, Caixa zona) {
+  final marge = margeAnella(f.ample);
+  final (cx, cy) = zona.centre;
+  final w = max(0.0, zona.w - 2 * marge), h = max(0.0, zona.h - 2 * marge);
+  return fotoMarcada(
+    f,
+    Caixa(cx - w / 2, cy - h / 2, w, h),
+    sencera: zona.h > f.ample * 3 / 4,
+  );
+}
+
 /// El tros 4:3 del fotograma on es veu el dany, en JPEG i amb una anella groga de Rodi.
-Uint8List fotoMarcada(Fotograma f, Caixa caixa) {
-  final (_, y0, w, h) = finestra(caixa, f.ample, f.alt);
+Uint8List fotoMarcada(Fotograma f, Caixa caixa, {bool sencera = false}) {
+  final (_, y0, w, h) = sencera
+      ? (0, 0, f.ample, f.alt)
+      : finestra(caixa, f.ample, f.alt);
   final foto = img.copyCrop(
     img.Image.fromBytes(
       width: f.ample,
@@ -105,8 +126,9 @@ Uint8List fotoMarcada(Fotograma f, Caixa caixa) {
     height: h,
   );
   final (cx, cy) = caixa.centre;
-  final rx = caixa.w / 2 + w / 40, ry = caixa.h / 2 + w / 40;
-  final gruix = max(2.0, w / 160);
+  final marge = margeAnella(w);
+  final rx = caixa.w / 2 + marge, ry = caixa.h / 2 + marge;
+  final gruix = gruixAnella(w.toDouble());
   final groc = img.ColorRgb8(0xF6, 0xD0, 0x00);
   final tinta = img.ColorRgb8(0x36, 0x37, 0x3A);
   // Distància aproximada de cada píxel a l'el·lipse.

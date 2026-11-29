@@ -49,7 +49,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('COMENÇAR'), findsNothing);
-    expect(find.text('Escriviu la matrícula'), findsOneWidget);
     expect(find.bySemanticsLabel('Rodi Vision'), findsOneWidget);
 
     FilledButton boto() =>
@@ -59,7 +58,6 @@ void main() {
     await tester.enterText(find.byType(TextField), '1234 KLM');
     await tester.pump();
     expect(boto().onPressed, isNotNull);
-    expect(find.text('Escriviu la matrícula'), findsNothing);
     expect(find.text('OBRIR LA REVISIÓ'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'HOLA');

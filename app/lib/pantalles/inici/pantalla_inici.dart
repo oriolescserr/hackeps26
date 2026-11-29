@@ -152,16 +152,6 @@ class _PantallaIniciState extends State<PantallaInici> {
                     iconAlignment: IconAlignment.end,
                     label: Text(_ocupat ? 'UN MOMENT…' : 'OBRIR LA REVISIÓ'),
                   ),
-                  if (buida) ...[
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Escriviu la matrícula',
-                      style: TextStyle(
-                        fontFamily: fontSistema,
-                        color: ColorsRodi.secundari,
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),

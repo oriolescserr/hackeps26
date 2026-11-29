@@ -17,6 +17,7 @@ import '../../widgets/rail_progres.dart';
 import '../../widgets/titol_pantalla.dart';
 import '../informe/pantalla_informe.dart';
 import 'controlador_volta.dart';
+import 'pantalla_encercla.dart';
 
 /// El que està malament al cotxe: el que troba el vídeo de 360° i el que s'afegeix
 /// a mà amb una foto. La llista que queda va a l'informe.
@@ -38,7 +39,11 @@ class _PantallaDanysState extends State<PantallaDanys> {
   late Vehicle _vehicle = widget.vehicle;
   final _on = TextEditingController();
   final _que = TextEditingController();
+
+  /// La foto per afegir: tal com s'ha fet i, si s'ha encerclat, marcada.
+  String? _original;
   String? _fotoNova;
+  Rect? _zona;
   bool _ocupat = false;
   String? _error;
 
@@ -80,8 +85,24 @@ class _PantallaDanysState extends State<PantallaDanys> {
   Future<void> _tria(ImageSource font) async {
     final foto = await ImagePicker().pickImage(source: font, imageQuality: 85);
     if (foto == null || !mounted) return;
+    await _encercla(foto.path);
+  }
+
+  /// Marca on és el desperfecte. Enrere deixa les coses com eren.
+  Future<void> _encercla(String original) async {
+    final marcada = await Navigator.of(context).push<FotoEncerclada>(
+      MaterialPageRoute(
+        builder: (_) => PantallaEncercla(
+          camiFoto: original,
+          inicial: original == _original ? _zona : null,
+        ),
+      ),
+    );
+    if (marcada == null || !mounted) return;
     setState(() {
-      _fotoNova = foto.path;
+      _original = original;
+      _fotoNova = marcada.cami;
+      _zona = marcada.zona;
       _error = null;
     });
   }
@@ -291,11 +312,19 @@ class _PantallaDanysState extends State<PantallaDanys> {
                     pendent,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(8),
+                      // Sencera: que no es talli l'anella.
                       child: Image.file(
                         File(pendent),
                         height: 180,
-                        fit: BoxFit.cover,
+                        fit: BoxFit.contain,
                       ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: _ocupat ? null : () => _encercla(_original!),
+                    icon: const Icon(Icons.gesture),
+                    label: Text(
+                      _zona == null ? 'ENCERCLAR' : 'ENCERCLAR DE NOU',
                     ),
                   ),
                   const SizedBox(height: 8),
