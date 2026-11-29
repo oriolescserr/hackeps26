@@ -24,6 +24,8 @@ Rodi Motor Services ens repta a revisar l'entrada d'un vehicle (pneumàtics i da
 
 El destacable de Rodi Vision és que **tota la intel·ligència s'executa al mòbil**: no hi ha servidor ni crides a IA externes. Per tant, **revisar un vehicle no té cap cost d'API**, funciona sense cobertura al taller i les fotos del client no surten del telèfon.
 
+Com que els models locals no són tan potents, s'utilitzen [tècniques per millorar-ne els resultats](docs/estrategies.md), com redreçar el text, votar entre diverses lectures o descartar reflexos. I si en algun cas [fallen](docs/qualitat.md#fins-on-ens-en-podem-fiar), l'usuari ho pot omplir o corregir a mà.
+
 <p align="center">
   <img src="docs/com-funciona.svg" alt="La revisió en quatre passos, tots dins del mòbil: matrícula, pneumàtics, danys i informe" width="100%">
 </p>
