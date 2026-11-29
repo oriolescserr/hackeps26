@@ -83,18 +83,12 @@ class ControladorMoneda extends ChangeNotifier {
   /// Text del pas actual, per ensenyar a sobre de la foto.
   String get instruccio => switch (_fase) {
     FaseMoneda.vora when _buscant && _vora.isEmpty => 'Buscant la moneda…',
-    _ when _automatica =>
-      'Moneda i goma trobades. Arrossegueu els punts si cal ajustar-los i, si '
-          'el resultat té sentit, feu-lo servir.',
+    _ when _automatica => 'Trobada. Ajusteu els punts si cal.',
     FaseMoneda.vora =>
-      '1. Toqueu la vora de la moneda, ben repartit '
-          '(${nansVora.length} punts, millor $puntsRecomanats o més). '
-          'Els punts es poden arrossegar.',
+      '1. Toqueu la vora de la moneda (${nansVora.length}/$puntsRecomanats).',
     FaseMoneda.goma when _goma.length < 2 =>
-      '2. Toqueu la goma on talla la moneda, a cada costat (${_goma.length}/2).',
-    FaseMoneda.goma =>
-      'Fet. Arrossegueu els punts si cal ajustar-los i, si el resultat té '
-          'sentit, feu-lo servir.',
+      '2. Toqueu la goma a cada costat (${_goma.length}/2).',
+    FaseMoneda.goma => 'Fet. Ajusteu els punts si cal.',
   };
 
   /// Avisos que fan desconfiar del resultat.

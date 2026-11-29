@@ -14,7 +14,6 @@ import '../../profunditat/detecta_moneda.dart';
 import '../../profunditat/ellipse.dart';
 import '../../profunditat/moneda.dart';
 import '../../widgets/barra_rodi.dart';
-import '../../widgets/titol_fosc.dart';
 import 'controlador_moneda.dart';
 
 const _blau = Color(0xFF00D5FF);
@@ -107,23 +106,32 @@ class _PantallaMonedaState extends State<PantallaMoneda> {
   Widget build(BuildContext context) {
     final imatge = _imatge;
     return Scaffold(
-      backgroundColor: ColorsRodi.tinta,
+      backgroundColor: Colors.white,
       appBar: const BarraRodi(),
       body: ListenableBuilder(
         listenable: _c,
         builder: (context, _) => Column(
           children: [
-            TitolFosc('Moneda - ${widget.zona}'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Moneda - ${widget.zona}',
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
             _Capcalera(_c),
             Expanded(
               child: imatge == null
                   ? Center(
                       child: _error == null
                           ? const CircularProgressIndicator()
-                          : Text(
-                              _error!,
-                              style: const TextStyle(color: Colors.white),
-                            ),
+                          : Text(_error!),
                     )
                   : LayoutBuilder(
                       builder: (context, mida) => _foto(imatge, mida.biggest),
@@ -161,19 +169,24 @@ class _PantallaMonedaState extends State<PantallaMoneda> {
       a.goma ? _c.goma[a.index] : _c.nansVora[a.index];
 
   Widget _foto(ui.Image imatge, Size espai) {
-    final escala = min(
-      espai.width / imatge.width,
-      espai.height / imatge.height,
-    );
+    // Sempre a tot l'ample: si és més alta que l'espai, se'n retalla el mateix
+    // de dalt i de baix.
+    final escala = espai.width / imatge.width;
     final mida = Size(imatge.width * escala, imatge.height * escala);
-    Offset dins(Offset p) =>
-        Offset(p.dx.clamp(0, mida.width), p.dy.clamp(0, mida.height));
+    final retall = max(0.0, (mida.height - espai.height) / 2);
+    Offset dins(Offset p) => Offset(
+      p.dx.clamp(0, mida.width),
+      p.dy.clamp(retall, mida.height - retall),
+    );
     final dit = _dit;
     // La lupa va per sobre del dit (o per sota si el dit és a dalt de tot).
-    final desplacament = dit != null && dit.dy < 170 ? 110.0 : -110.0;
-    return Center(
-      child: SizedBox.fromSize(
-        size: mida,
+    final desplacament = dit != null && dit.dy - retall < 170 ? 110.0 : -110.0;
+    return ClipRect(
+      child: OverflowBox(
+        minWidth: mida.width,
+        maxWidth: mida.width,
+        minHeight: mida.height,
+        maxHeight: mida.height,
         child: Listener(
           onPointerDown: (e) {
             final p = dins(e.localPosition);
@@ -277,15 +290,12 @@ class _Capcalera extends StatelessWidget {
       spacing: 12,
       children: [
         Expanded(
-          child: Text(
-            c.instruccio,
-            style: const TextStyle(color: Colors.white, fontSize: 15),
-          ),
+          child: Text(c.instruccio, style: const TextStyle(fontSize: 15)),
         ),
         SegmentedButton<Moneda>(
           showSelectedIcon: false,
           style: SegmentedButton.styleFrom(
-            foregroundColor: Colors.white,
+            foregroundColor: ColorsRodi.tinta,
             selectedForegroundColor: ColorsRodi.tinta,
             selectedBackgroundColor: ColorsRodi.groc,
           ),

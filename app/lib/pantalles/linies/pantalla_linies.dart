@@ -10,7 +10,6 @@ import '../../dades/arxiu_fotos.dart';
 import '../../flanc/desenrotlla.dart';
 import '../../flanc/preparador_imatge.dart';
 import '../../widgets/barra_rodi.dart';
-import '../../widgets/titol_fosc.dart';
 import '../roda/controlador_roda.dart';
 import 'controlador_linies.dart';
 
@@ -95,17 +94,28 @@ class _PantallaLiniesState extends State<PantallaLinies> {
   Widget build(BuildContext context) => PopScope(
     canPop: !_llegint,
     child: Scaffold(
-      backgroundColor: ColorsRodi.tinta,
+      backgroundColor: Colors.white,
       appBar: const BarraRodi(),
       body: Column(
         children: [
-          TitolFosc('Flanc - ${widget.roda.posicio.nom}'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Flanc - ${widget.roda.posicio.nom}',
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: Text(
-              'Passeu el dit per sobre del text, de principi a fi. Primer la '
-              'mida i després el DOT.',
-              style: TextStyle(color: Colors.white, fontSize: 15),
+              'Passeu el dit per la mida i després pel DOT.',
+              style: TextStyle(fontSize: 15),
             ),
           ),
           Expanded(
@@ -133,12 +143,17 @@ class _PantallaLiniesState extends State<PantallaLinies> {
   );
 
   Widget _foto(FotoBase base, Size espai) {
-    final escala = min(espai.width / base.ample, espai.height / base.alt);
+    // Sempre a tot l'ample: si és més alta que l'espai, se'n retalla el mateix
+    // de dalt i de baix.
+    final escala = espai.width / base.ample;
     final mida = Size(base.ample * escala, base.alt * escala);
     Punt punt(Offset o) => (x: o.dx / escala, y: o.dy / escala);
-    return Center(
-      child: SizedBox.fromSize(
-        size: mida,
+    return ClipRect(
+      child: OverflowBox(
+        minWidth: mida.width,
+        maxWidth: mida.width,
+        minHeight: mida.height,
+        maxHeight: mida.height,
         child: GestureDetector(
           // Tot el traç compta, des d'on s'ha posat el dit.
           onPanDown: _llegint ? null : (d) => _c.comenca(punt(d.localPosition)),
