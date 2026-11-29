@@ -168,6 +168,44 @@ void main() {
       expect(c.nansVora, isEmpty);
     });
 
+    test('desfer un arrossegament torna la goma on era, sense treure-la', () {
+      const a = Offset(300, 600), b = Offset(700, 600);
+      final c = ControladorMoneda()..proposa(vora, (a, b));
+      c
+        ..movaGoma(0, const Offset(310, 620))
+        ..movaGoma(0, const Offset(320, 640))
+        ..acabaArrossegament()
+        ..movaGoma(1, const Offset(710, 650))
+        ..acabaArrossegament()
+        ..desfes();
+      expect(c.goma, [const Offset(320, 640), b]);
+      c.desfes();
+      expect(c.goma, [a, b]);
+    });
+
+    test('desfer un arrossegament de la vora recupera la vora trobada', () {
+      final c = ControladorMoneda()..proposa(vora, null);
+      final nans = c.nansVora;
+      c
+        ..movaVora(0, nans[0] + const Offset(25, 0))
+        ..acabaArrossegament()
+        ..desfes();
+      expect(c.nansVora, nans);
+      expect(c.ellipse, vora);
+    });
+
+    test('agafar un punt sense moure\'l no compta com a pas', () {
+      const a = Offset(300, 600), b = Offset(700, 600);
+      final c = ControladorMoneda()..proposa(vora, (a, b));
+      c
+        ..movaGoma(0, const Offset(310, 620))
+        ..acabaArrossegament()
+        ..movaGoma(0, const Offset(310, 620))
+        ..acabaArrossegament()
+        ..desfes();
+      expect(c.goma, [a, b]);
+    });
+
     test('no trepitja el que ja s\'ha marcat a mà', () {
       final c = ControladorMoneda()
         ..afegeix(const Offset(1, 2))

@@ -9,6 +9,17 @@ import '../../profunditat/moneda.dart';
 
 enum FaseMoneda { vora, goma }
 
+/// Tot el que DESFÉS ha de poder recuperar.
+typedef _Estat = ({
+  FaseMoneda fase,
+  List<Offset> vora,
+  List<Offset> goma,
+  List<Offset> nansAuto,
+  List<Offset> nansEllipse,
+  Ellipse? ellipse,
+  bool automatica,
+});
+
 /// Els punts de la foto (trobats sols o marcats pel recepcionista) i el resultat.
 class ControladorMoneda extends ChangeNotifier {
   static const puntsRecomanats = 6;
@@ -32,6 +43,12 @@ class ControladorMoneda extends ChangeNotifier {
   Ellipse? _ellipse;
   bool _buscant = false;
   bool _automatica = false;
+
+  /// Com era tot abans de cada pas fet a mà, per desfer-los d'un en un.
+  final _historial = <_Estat>[];
+
+  /// Un arrossegament són molts moviments però un sol pas.
+  bool _arrossegant = false;
 
   Moneda get moneda => _moneda;
   FaseMoneda get fase => _fase;
@@ -118,8 +135,10 @@ class ControladorMoneda extends ChangeNotifier {
     // A la moneda trobada sola s'ajusten els punts que hi ha, no se'n posen de nous.
     if (_automatica) return;
     if (_fase == FaseMoneda.vora) {
+      _desa();
       _vora.add(punt);
     } else if (_goma.length < 2) {
+      _desa();
       _goma.add(punt);
     }
   });
@@ -159,33 +178,49 @@ class ControladorMoneda extends ChangeNotifier {
   });
 
   void passaAGoma() {
-    if (potPassarAGoma) _canvia(() => _fase = FaseMoneda.goma);
+    if (!potPassarAGoma) return;
+    _canvia(() {
+      _desa();
+      _fase = FaseMoneda.goma;
+    });
   }
 
   /// Mou el punt [i] de [nansVora] a [punt]. Si la moneda s'ha trobat sola, la vora
   /// passa a ser només els punts de la mostra i deixa de ser automàtica.
   void movaVora(int i, Offset punt) => _canvia(() {
+    final nans = nansVora;
+    if (i < 0 || i >= nans.length || nans[i] == punt) return;
+    _desaArrossegament();
     _automatica = false;
     if (_ellipse != null) {
-      if (i < 0 || i >= _nansEllipse.length) return;
       _nansEllipse[i] = punt;
       final ajustada = ajustaEllipses([_nansEllipse]);
       if (ajustada != null) _ellipse = ajustada.first;
       return;
     }
     _passaAManual();
-    if (i < 0 || i >= _vora.length) return;
     _vora[i] = punt;
   });
 
   /// Mou el punt [i] (0 o 1) de la línia de la goma a [punt].
   void movaGoma(int i, Offset punt) => _canvia(() {
-    if (i < 0 || i >= _goma.length) return;
+    if (i < 0 || i >= _goma.length || _goma[i] == punt) return;
+    _desaArrossegament();
     _automatica = false;
     _goma[i] = punt;
   });
 
+  /// S'ha deixat anar el punt: el proper moviment ja és un altre pas.
+  void acabaArrossegament() => _arrossegant = false;
+
+  /// Torna a com era tot abans de l'últim pas fet a mà. Si no n'hi ha cap, treu el
+  /// que l'app ha trobat sola, per poder-ho marcar a mà.
   void desfes() => _canvia(() {
+    _arrossegant = false;
+    if (_historial.isNotEmpty) {
+      _recupera(_historial.removeLast());
+      return;
+    }
     _automatica = false;
     _passaAManual();
     if (_goma.isNotEmpty) {
@@ -200,6 +235,34 @@ class ControladorMoneda extends ChangeNotifier {
   });
 
   void reinicia() => _canvia(_buida);
+
+  void _desaArrossegament() {
+    if (!_arrossegant) _desa();
+    _arrossegant = true;
+  }
+
+  void _desa() => _historial.add((
+    fase: _fase,
+    vora: List.of(_vora),
+    goma: List.of(_goma),
+    nansAuto: List.of(_nansAuto),
+    nansEllipse: List.of(_nansEllipse),
+    ellipse: _ellipse,
+    automatica: _automatica,
+  ));
+
+  void _recupera(_Estat e) {
+    void posa(List<Offset> desti, List<Offset> punts) => desti
+      ..clear()
+      ..addAll(punts);
+    posa(_vora, e.vora);
+    posa(_goma, e.goma);
+    posa(_nansAuto, e.nansAuto);
+    posa(_nansEllipse, e.nansEllipse);
+    _fase = e.fase;
+    _ellipse = e.ellipse;
+    _automatica = e.automatica;
+  }
 
   /// La vora trobada sola passa a ser només la mostra de punts, que ja es pot editar.
   void _passaAManual() {
@@ -229,6 +292,8 @@ class ControladorMoneda extends ChangeNotifier {
   }
 
   void _buida() {
+    _historial.clear();
+    _arrossegant = false;
     _vora.clear();
     _goma.clear();
     _nansAuto.clear();

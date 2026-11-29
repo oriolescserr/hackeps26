@@ -228,6 +228,7 @@ class _PantallaMonedaState extends State<PantallaMoneda> {
           onPointerUp: (_) {
             final punt = _dit;
             final arrossegat = _actiu != null;
+            _c.acabaArrossegament();
             setState(() {
               _dit = null;
               _actiu = null;
@@ -235,10 +236,13 @@ class _PantallaMonedaState extends State<PantallaMoneda> {
             // En deixar anar un punt arrossegat no se'n posa cap de nou.
             if (punt != null && !arrossegat) _c.afegeix(punt / escala);
           },
-          onPointerCancel: (_) => setState(() {
-            _dit = null;
-            _actiu = null;
-          }),
+          onPointerCancel: (_) {
+            _c.acabaArrossegament();
+            setState(() {
+              _dit = null;
+              _actiu = null;
+            });
+          },
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -403,7 +407,8 @@ class _Peu extends StatelessWidget {
 }
 
 /// Punts de la vora (grocs), cercle reconstruït i línia de la goma (blava). Els
-/// punts es poden arrossegar: duen una vora blanca, i el que s'agafa és més gran.
+/// punts es poden arrossegar: duen una vora blanca, i el que s'agafa és més petit,
+/// perquè la lupa l'amplia i taparia la ranura.
 class _Marques extends CustomPainter {
   _Marques(this.c, this.escala, this.actiu) : super(repaint: c);
   final ControladorMoneda c;
@@ -452,7 +457,7 @@ class _Marques extends CustomPainter {
   }
 
   void _punt(Canvas canvas, Offset lloc, Color color, bool agafat) {
-    final radi = agafat ? 11.0 : 7.0;
+    final radi = agafat ? 4.0 : 7.0;
     canvas
       ..drawCircle(lloc, radi, Paint()..color = color)
       ..drawCircle(
@@ -460,7 +465,7 @@ class _Marques extends CustomPainter {
         radi,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
+          ..strokeWidth = agafat ? 1 : 2
           ..color = Colors.white,
       );
   }
