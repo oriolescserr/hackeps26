@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../contracte/model.dart';
 import '../core/tema.dart';
+import 'easter_egg.dart'; // Easter egg
 
 /// El títol d'una pantalla de la revisió, amb la matrícula a la dreta. Sempre fa
 /// una línia: si no hi cap, la lletra s'encongeix.
@@ -27,7 +28,7 @@ class TitolPantalla extends StatelessWidget {
       Expanded(
         child: LayoutBuilder(
           builder: (context, limits) => Text(
-            titol,
+            textEgg(context, titol), // Easter egg
             maxLines: 1,
             softWrap: false,
             style: _estil.copyWith(
@@ -58,7 +59,7 @@ class TitolPantalla extends StatelessWidget {
   double _midaQueCap(BuildContext context, double ample) {
     final pintor = TextPainter(
       text: TextSpan(
-        text: titol,
+        text: textEgg(context, titol), // Easter egg
         style: DefaultTextStyle.of(context).style.merge(_estil),
       ),
       textDirection: Directionality.of(context),

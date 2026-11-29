@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+
+import 'easter_egg.dart'; // Easter egg
 
 /// L'acció principal de la pantalla: groga, d'ample sencer i a l'abast del polze.
 class PeuAccio extends StatelessWidget {

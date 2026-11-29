@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -15,6 +15,7 @@ import '../../dades/arxiu_fotos.dart';
 import '../../dades/fotos_locals.dart';
 import '../../flanc/regles.dart' show midaValida;
 import '../../widgets/barra_rodi.dart';
+import '../../widgets/easter_egg.dart'; // Easter egg
 import '../../widgets/foto_ampliable.dart';
 import '../../widgets/peu_accio.dart';
 import '../../widgets/rail_progres.dart';

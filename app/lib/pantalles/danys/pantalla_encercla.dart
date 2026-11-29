@@ -3,13 +3,14 @@ import 'dart:isolate';
 import 'dart:math';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../../contracte/model.dart' show Estat;
 import '../../core/tema.dart';
 import '../../danys/imatge.dart';
 import '../../danys/regles.dart' show Caixa;
 import '../../widgets/barra_rodi.dart';
+import '../../widgets/easter_egg.dart'; // Easter egg
 
 /// La foto que torna la pantalla i on s'ha encerclat, en píxels de la foto
 /// reduïda. Sense `zona` és la foto tal com era.

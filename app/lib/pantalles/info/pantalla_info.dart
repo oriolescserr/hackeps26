@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../../core/tema.dart';
 import '../../widgets/barra_rodi.dart';
+import '../../widgets/easter_egg.dart'; // Easter egg
 
 /// La mateixa versió que `pubspec.yaml`.
 const versio = 'v1.0.0';
@@ -60,11 +61,15 @@ class PantallaInfo extends StatelessWidget {
           'Flutter i ML Kit (Google). Lletra Fira Sans Condensed (SIL OFL).',
         ]),
         const SizedBox(height: 28),
+        // Easter egg: cinc tocs seguits al logotip, lorem ipsum.
         Center(
-          child: Image.asset(
-            'assets/logo-hackeps.png',
-            width: 220,
-            semanticLabel: 'HackEPS, 10a edició',
+          child: GestureDetector(
+            onTap: () => easterEgg.toc(DateTime.now()),
+            child: Image.asset(
+              'assets/logo-hackeps.png',
+              width: 220,
+              semanticLabel: 'HackEPS, 10a edició',
+            ),
           ),
         ),
         const SizedBox(height: 16),

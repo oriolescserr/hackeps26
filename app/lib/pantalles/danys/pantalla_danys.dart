@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:image_picker/image_picker.dart';
 
 import '../../app.dart';
@@ -11,6 +11,7 @@ import '../../core/tema.dart';
 import '../../dades/arxiu_fotos.dart';
 import '../../dades/taller.dart';
 import '../../widgets/barra_rodi.dart';
+import '../../widgets/easter_egg.dart'; // Easter egg
 import '../../widgets/foto_ampliable.dart';
 import '../../widgets/peu_accio.dart';
 import '../../widgets/rail_progres.dart';
@@ -331,14 +332,20 @@ class _PantallaDanysState extends State<PantallaDanys> {
                   TextField(
                     controller: _que,
                     textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(labelText: 'Què hi ha'),
+                    decoration: InputDecoration(
+                      // Easter egg
+                      labelText: textEgg(context, 'Què hi ha'),
+                    ),
                     onChanged: (_) => setState(() {}),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: _on,
                     textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(labelText: 'On és'),
+                    decoration: InputDecoration(
+                      // Easter egg
+                      labelText: textEgg(context, 'On és'),
+                    ),
                     onChanged: (_) => setState(() {}),
                   ),
                   const SizedBox(height: 12),

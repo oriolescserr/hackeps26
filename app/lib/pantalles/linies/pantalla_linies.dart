@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../../contracte/model.dart';
 import '../../core/tema.dart';
@@ -10,6 +10,7 @@ import '../../dades/arxiu_fotos.dart';
 import '../../flanc/desenrotlla.dart';
 import '../../flanc/preparador_imatge.dart';
 import '../../widgets/barra_rodi.dart';
+import '../../widgets/easter_egg.dart'; // Easter egg
 import '../roda/controlador_roda.dart';
 import 'controlador_linies.dart';
 

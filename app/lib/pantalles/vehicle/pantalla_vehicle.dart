@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../../app.dart';
 import '../../contracte/model.dart';
@@ -7,6 +7,7 @@ import '../../core/progres.dart';
 import '../../core/tema.dart';
 import '../../dades/taller.dart';
 import '../../widgets/barra_rodi.dart';
+import '../../widgets/easter_egg.dart'; // Easter egg
 import '../../widgets/icona_roda.dart';
 import '../../widgets/peu_accio.dart';
 import '../../widgets/rail_progres.dart';

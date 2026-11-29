@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../contracte/model.dart';
 import '../core/tema.dart';
+import 'easter_egg.dart'; // Easter egg
 
 /// Una línia curta sobre fons vermell suau, amb icona.
 class AvisError extends StatelessWidget {

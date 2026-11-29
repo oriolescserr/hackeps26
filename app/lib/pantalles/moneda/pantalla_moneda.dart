@@ -4,7 +4,7 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../../core/format.dart';
 import '../../core/tema.dart';
@@ -14,6 +14,7 @@ import '../../profunditat/detecta_moneda.dart';
 import '../../profunditat/ellipse.dart';
 import '../../profunditat/moneda.dart';
 import '../../widgets/barra_rodi.dart';
+import '../../widgets/easter_egg.dart'; // Easter egg
 import 'controlador_moneda.dart';
 
 const _blau = Color(0xFF00D5FF);

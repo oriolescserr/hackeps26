@@ -114,7 +114,11 @@ class _FilaFlanc extends StatelessWidget {
         isDense: true,
         fillColor: ColorsRodi.fons,
         // L'error de format i el significat van dins la casella, a la dreta.
-        suffixText: erroni ? 'No vàlid' : significat,
+        // Easter egg
+        suffixText: switch (erroni ? 'No vàlid' : significat) {
+          final text? => textEgg(context, text),
+          null => null,
+        },
         suffixStyle: TextStyle(
           fontFamily: fontSistema,
           color: erroni ? aspecte(Estat.illegal).text : ColorsRodi.secundari,
@@ -210,7 +214,8 @@ class _FotosFlanc extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               SelectableText(
-                foto.text.isEmpty ? '(cap text)' : foto.text,
+                // Easter egg
+                textEgg(context, foto.text.isEmpty ? '(cap text)' : foto.text),
                 style: estilSistema,
               ),
             ],

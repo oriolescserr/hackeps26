@@ -6,6 +6,7 @@ import 'flanc/lector_text.dart';
 import 'flanc/preparador_imatge.dart';
 import 'pantalles/danys/voltes.dart';
 import 'pantalles/inici/pantalla_inici.dart';
+import 'widgets/easter_egg.dart';
 
 /// Tot el que les pantalles necessiten de fora. Es crea un cop a main.dart i es
 /// passa per constructor: als tests s'hi posen versions falses.
@@ -35,6 +36,8 @@ class RodiApp extends StatelessWidget {
     title: 'Rodi Vision',
     theme: temaRodi(),
     debugShowCheckedModeBanner: false,
+    // Easter egg: lorem ipsum a totes les pantalles.
+    builder: (context, child) => AmbitEasterEgg(child: child!),
     home: PantallaInici(serveis: serveis),
   );
 }

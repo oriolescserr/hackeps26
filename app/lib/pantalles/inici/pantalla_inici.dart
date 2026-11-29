@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 
 import '../../app.dart';
@@ -9,6 +9,7 @@ import '../../core/tema.dart';
 import '../../dades/taller.dart';
 import '../../widgets/avis_error.dart';
 import '../../widgets/barra_rodi.dart';
+import '../../widgets/easter_egg.dart'; // Easter egg
 import '../info/pantalla_info.dart';
 import '../vehicle/pantalla_vehicle.dart';
 
@@ -128,7 +129,7 @@ class _PantallaIniciState extends State<PantallaInici> {
                       letterSpacing: 1,
                     ),
                     decoration: InputDecoration(
-                      labelText: 'Matrícula',
+                      labelText: textEgg(context, 'Matrícula'), // Easter egg
                       // La vora vermella mentre hi ha l'error.
                       enabledBorder: _error == null ? null : _voraError,
                       focusedBorder: _error == null ? null : _voraError,

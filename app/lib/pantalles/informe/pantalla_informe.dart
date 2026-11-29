@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:printing/printing.dart';
 
 import '../../app.dart';
@@ -16,6 +16,7 @@ import '../../informe/regles.dart' show totBe;
 import '../../informe/resum.dart';
 import '../../widgets/avis_error.dart';
 import '../../widgets/barra_rodi.dart';
+import '../../widgets/easter_egg.dart'; // Easter egg
 import '../../widgets/foto_ampliable.dart';
 import '../../widgets/rail_progres.dart';
 import '../../widgets/titol_pantalla.dart';

@@ -18,7 +18,8 @@ class BarraRodi extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) => AppBar(
-    titleSpacing: Navigator.canPop(context) ? 0 : 18,
+    // La ruta d'aquesta pantalla, no el navegador: també es redibuixa tapada.
+    titleSpacing: (ModalRoute.of(context)?.canPop ?? false) ? 0 : 18,
     title: Image.asset(
       'assets/logo-vision.png',
       height: 14,
