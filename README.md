@@ -14,6 +14,10 @@
   <img alt="Android i iOS" src="https://img.shields.io/badge/plataforma-Android%20%7C%20iOS-F6D000?labelColor=36373A">
 </p>
 
+<p align="center">
+  <a href="docs/demo/rodi-vision.mp4"><strong>▶ Mostrar demo</strong></a>
+</p>
+
 ## El projecte
 
 Rodi Motor Services ens repta a revisar l'entrada d'un vehicle (pneumàtics i danys) amb la càmera del mòbil, amb **menys de 3 minuts de dedicació**.
