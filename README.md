@@ -41,7 +41,7 @@ Com que els models s'executen en local i, conseqüentment, són menys potents, e
 
 ## El que hi ha al darrere
 
-Tot s'executa al mòbil. Un model local té menys potència que un al núvol, i per això algunes parts demanen un gest de l'usuari, com repassar el text amb el dit. La feina és al voltant:
+Tot s'executa al mòbil. Un model local té menys potència que un al núvol, i per això algunes parts demanen un gest de l'usuari, com repassar el text amb el dit:
 
 | Repte | La nostra resposta |
 |---|---|
