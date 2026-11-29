@@ -29,3 +29,6 @@ dist/
 /AGENTS.md
 /CLAUDE.md
 /opencode.json
+
+# Demo: la foto real és local
+/docs/demo/foto-demo.js
