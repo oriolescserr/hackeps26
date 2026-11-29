@@ -35,6 +35,8 @@ El destacable de Rodi Vision és que **tota la intel·ligència s'executa al mò
 
 Tot es pot corregir a mà. L'app és Flutter; un script en Python corregeix els casos dels jutges amb les mateixes regles, i la carpeta [`contracte/`](contracte/README.md) assegura que tots dos coincideixin.
 
+Com que els models s'executen en local i, conseqüentment, són menys potents, els resultats **no són 100% fiables** i hi pot haver errors. Quan l'app no sap una resposta, **no se la inventa**: deixa el camp buit i l'usuari el pot omplir a mà. El que sí que proposa també s'ha de repassar, i es pot corregir o esborrar.
+
 ## El que hi ha al darrere
 
 Tot s'executa al mòbil. Un model local té menys potència que un al núvol, i per això algunes parts demanen un gest de l'usuari, com repassar el text amb el dit. La feina és al voltant:

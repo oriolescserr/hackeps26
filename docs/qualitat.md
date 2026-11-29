@@ -23,3 +23,7 @@ No n'hi ha prou amb veure caixes. Per a cada vídeo anotem tres llistes:
 - **neutres:** dubtosos, que no compten ni a favor ni en contra.
 
 A més, cada vídeo té un màxim de falsos positius. Es compara zona, tipus i instant (`danys/avaluacio.py`). Les anotacions són dades de Rodi i no es publiquen.
+
+## Fins on ens en podem fiar
+
+Com que els models s'executen en local i, conseqüentment, són menys potents que els del núvol, els resultats no són 100% fiables i hi pot haver errors. En el flanc i el dibuix, quan l'app no sap una resposta no se la inventa: deixa el camp buit i l'usuari el pot omplir a mà. En els danys, pot deixar-se'n algun o proposar-ne un que no ho és: l'usuari pot afegir els que falten i esborrar els que sobren.
