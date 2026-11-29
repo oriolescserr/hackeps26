@@ -33,7 +33,7 @@ Tot es pot corregir a mà. L'app és Flutter; un script en Python corregeix els 
 
 ## Posada en marxa
 
-Cal [uv](https://docs.astral.sh/uv/), [Flutter](https://docs.flutter.dev/get-started/install), Tesseract i un mòbil Android.
+Cal [uv](https://docs.astral.sh/uv/), [Flutter](https://docs.flutter.dev/get-started/install), Tesseract i un mòbil Android. [mirar guia](docs/Instalacio.md)
 
 ```bash
 make preparar     # dependències
