@@ -15,13 +15,6 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 VERSIO_CONTRACTE = 1
 
 Posicio = Literal["DE", "DD", "PE", "PD"]
-POSICIONS: tuple[Posicio, ...] = ("DE", "DD", "PE", "PD")
-NOMS_POSICIO: dict[Posicio, str] = {
-    "DE": "davanter esquerre",
-    "DD": "davanter dret",
-    "PE": "posterior esquerre",
-    "PD": "posterior dret",
-}
 
 Origen = Literal["ocr", "corregit", "manual", "foto"]
 
@@ -80,10 +73,6 @@ class Profunditat(Model):
     interior: float | None = Field(default=None, ge=0, le=20)
     centre: float | None = Field(default=None, ge=0, le=20)
     exterior: float | None = Field(default=None, ge=0, le=20)
-
-    def minima(self) -> float | None:
-        valors = [v for v in (self.interior, self.centre, self.exterior) if v is not None]
-        return min(valors) if valors else None
 
 
 # ---- El vehicle ----

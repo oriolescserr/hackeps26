@@ -87,7 +87,6 @@ void main() {
     final c = controlador();
     c.canviaCamp(CampFlanc.amplada, '205');
     expect(c.dades?.mida, isNull); // falten tres caselles
-    expect(c.midaIncompleta, isTrue);
     c.canviaCamp(CampFlanc.perfil, '55');
     c.canviaCamp(CampFlanc.construccio, 'R');
     c.canviaCamp(CampFlanc.llanta, '16');
@@ -200,7 +199,6 @@ void main() {
     expect(c.fotos.single.linies, 1);
     expect(c.dades?.mida?.toString(), '205/55 R16');
     expect(c.dades?.marca, 'Goodyear');
-    expect(c.combinada?.vots['mida'], 1);
   });
 
   test('una línia no canvia res fins que s\'accepta', () async {
@@ -226,7 +224,6 @@ void main() {
     await lectura;
     expect(c.dades?.textCanonic, 'Goodyear 205/55 R16 94W DOT 3423');
     expect(c.fotos.single.linies, 2);
-    expect(c.combinada?.fotos, 1);
   });
 
   test(

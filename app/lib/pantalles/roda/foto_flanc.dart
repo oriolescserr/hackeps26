@@ -23,5 +23,5 @@ class FotoFlanc {
   final String text;
 
   /// El que ha donat aquesta foto sola, com "205/55 R16 91V DOT 3423". Buit si res.
-  String get dades => combina([lectures]).dades.textCanonic;
+  String get dades => combina([lectures]).textCanonic;
 }

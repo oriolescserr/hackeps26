@@ -28,19 +28,7 @@ enum Posicio {
 /// D'on ve una dada. El nom de cada valor és el que va al JSON.
 enum Origen { ocr, corregit, manual, foto }
 
-enum Estat {
-  correcte('correcte'),
-  planificar('planificar'),
-  canviar('canviar'),
-  illegal('illegal'),
-  senseDades('sense_dades');
-
-  const Estat(this.codi);
-  final String codi;
-
-  static Estat desDeCodi(String codi) =>
-      values.firstWhere((e) => e.codi == codi);
-}
+enum Estat { correcte, planificar, canviar, illegal, senseDades }
 
 /// Semàfor de Rodi amb els llindars de contracte/taules.json.
 Estat estatDeProfunditat(double? mm) {
@@ -503,12 +491,6 @@ class InformePneumatic {
     this.avisos = const [],
   });
 
-  factory InformePneumatic.fromJson(Json j) => InformePneumatic(
-    profunditatMinimaMm: _decimal(j['profunditat_minima_mm']),
-    estat: Estat.desDeCodi(j['estat'] as String),
-    avisos: (j['avisos'] as List).cast<String>(),
-  );
-
   final double? profunditatMinimaMm;
   final Estat estat;
   final List<String> avisos;
@@ -523,20 +505,6 @@ class Informe {
     required this.falten,
     required this.recomanacions,
   });
-
-  factory Informe.fromJson(Json j) => Informe(
-    vehicleId: j['vehicle_id'] as String,
-    matricula: j['matricula'] as String,
-    estatGeneral: Estat.desDeCodi(j['estat_general'] as String),
-    pneumatics: {
-      for (final MapEntry(:key, :value) in (j['pneumatics'] as Json).entries)
-        Posicio.desDeCodi(key): InformePneumatic.fromJson(value as Json),
-    },
-    falten: [
-      for (final c in j['falten'] as List) Posicio.desDeCodi(c as String),
-    ],
-    recomanacions: (j['recomanacions'] as List).cast<String>(),
-  );
 
   final String vehicleId;
   final String matricula;

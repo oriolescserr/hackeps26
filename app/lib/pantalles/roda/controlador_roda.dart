@@ -69,7 +69,6 @@ class ControladorRoda extends ChangeNotifier {
   bool _ocupat = false;
   String? _progres;
   final _fotos = <FotoFlanc>[];
-  LecturaCombinada? _combinada;
   String? _error;
 
   DadesFlanc? get dades => _dades;
@@ -84,11 +83,7 @@ class ControladorRoda extends ChangeNotifier {
   /// Què s'està fent ara mateix ("Llegint la foto 2: versió 3 de 6").
   String? get progres => _progres;
 
-  String? get textOcr => _textOcr;
   List<FotoFlanc> get fotos => List.unmodifiable(_fotos);
-
-  /// Quantes fotos coincideixen en cada camp (null si no hi ha fotos).
-  LecturaCombinada? get combinada => _combinada;
 
   /// El text de cada versió d'una línia redreçada. No canvia cap dada: es fan servir
   /// quan s'accepta, amb [afegeixFoto].
@@ -178,22 +173,18 @@ class ControladorRoda extends ChangeNotifier {
 
   void _recombina() => _canvia(() {
     _alternativesMida = const [];
-    if (_fotos.isEmpty) {
-      _combinada = null;
-      return;
-    }
+    if (_fotos.isEmpty) return;
     final combinada = combina([for (final f in _fotos) f.lectures]);
     final textos = [for (final f in _fotos) f.text].where((t) => t.isNotEmpty);
-    _combinada = combinada;
     _textOcr = textos.join('\n---\n');
-    final llegides = _caselles(combinada.dades);
+    final llegides = _caselles(combinada);
     _camps = {
       for (final c in CampFlanc.values)
         c: _aMa.contains(c) ? _camps[c]! : llegides[c]!,
     };
-    _dades = _interpreta(combinada.dades.extres);
+    _dades = _interpreta(combinada.extres);
     _origenFlanc = _aMa.isEmpty ? Origen.ocr : Origen.corregit;
-    _alternativesMida = _midesDubtoses(combinada.dades.mida);
+    _alternativesMida = _midesDubtoses(combinada.mida);
   });
 
   /// Les mides possibles si alguna lletra llegida pot ser més d'una xifra. La
@@ -235,16 +226,6 @@ class ControladorRoda extends ChangeNotifier {
       triaMida(habituals.single);
     }
   }
-
-  /// Hi ha caselles de la mida escrites, però no n'hi ha prou per desar-la.
-  bool get midaIncompleta =>
-      _dades?.mida == null &&
-      const [
-        CampFlanc.amplada,
-        CampFlanc.perfil,
-        CampFlanc.construccio,
-        CampFlanc.llanta,
-      ].any((c) => camp(c).isNotEmpty);
 
   /// El recepcionista tria la mida bona entre les possibles.
   void triaMida(String mida) {

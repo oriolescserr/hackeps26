@@ -17,11 +17,8 @@ void main() {
       foto(['205/55 R16 91V']),
       foto(['207/55 R16 94V', '265/55 R16 91V']),
     ]);
-    expect(c.dades.mida.toString(), '205/55 R16');
-    expect(c.vots['mida'], 2);
-    expect(c.dades.carrega?.index, 91);
-    expect(c.vots['carrega'], 3);
-    expect(c.fotos, 3);
+    expect(c.mida.toString(), '205/55 R16');
+    expect(c.carrega?.index, 91);
   });
 
   test(
@@ -32,7 +29,7 @@ void main() {
         foto(['205/55 R16 91V']),
         foto(['205/55 R16 91V']),
       ]);
-      expect(c.dades.mida.toString(), '205/55 R16');
+      expect(c.mida.toString(), '205/55 R16');
     },
   );
 
@@ -42,16 +39,15 @@ void main() {
       foto(['DOT 4B2X 3HT 3423']),
       foto(['MICHELIN']),
     ]);
-    expect(c.dades.textCanonic, 'Michelin 205/55 R16 91V DOT 3423');
-    expect(c.dades.avisos, isEmpty);
+    expect(c.textCanonic, 'Michelin 205/55 R16 91V DOT 3423');
+    expect(c.avisos, isEmpty);
   });
 
   test('sense lectures no inventa res', () {
     final c = combina([
       foto(['', 'soroll']),
     ]);
-    expect(c.vots, isEmpty);
-    expect(c.dades.mida, isNull);
-    expect(c.dades.avisos, hasLength(2));
+    expect(c.mida, isNull);
+    expect(c.avisos, hasLength(2));
   });
 }

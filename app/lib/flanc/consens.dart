@@ -5,34 +5,9 @@
 
 import '../contracte/model.dart';
 
-const campsVotats = ['mida', 'carrega', 'velocitat', 'dot', 'marca'];
-
-class LecturaCombinada {
-  const LecturaCombinada({
-    required this.dades,
-    required this.fotos,
-    required this.vots,
-  });
-
-  /// Les dades guanyadores.
-  final DadesFlanc dades;
-
-  /// Quantes fotos s'han combinat.
-  final int fotos;
-
-  /// Per a cada camp trobat, quantes fotos coincideixen amb el valor guanyador.
-  final Map<String, int> vots;
-}
-
 /// `lectures[f][v]` és la lectura de la versió `v` de la foto `f`.
-LecturaCombinada combina(List<List<DadesFlanc>> lectures) {
-  final vots = <String, int>{};
-
-  T? guanyador<T>(
-    String camp,
-    T? Function(DadesFlanc) treu,
-    String Function(T) clau,
-  ) {
+DadesFlanc combina(List<List<DadesFlanc>> lectures) {
+  T? guanyador<T>(T? Function(DadesFlanc) treu, String Function(T) clau) {
     final perClau = <String, ({T valor, int fotos, int total})>{};
     for (final foto in lectures) {
       final vistes = <String>{};
@@ -55,34 +30,29 @@ LecturaCombinada combina(List<List<DadesFlanc>> lectures) {
           ? b
           : a,
     );
-    vots[camp] = millor.fotos;
     return millor.valor;
   }
 
-  final mida = guanyador('mida', (d) => d.mida, (m) => m.toString());
-  final carrega = guanyador('carrega', (d) => d.carrega, (c) => '${c.index}');
-  final velocitat = guanyador('velocitat', (d) => d.velocitat, (v) => v.codi);
-  final dot = guanyador('dot', (d) => d.dot, (d) => d.codi);
-  final marca = guanyador('marca', (d) => d.marca, (m) => m);
+  final mida = guanyador((d) => d.mida, (m) => m.toString());
+  final carrega = guanyador((d) => d.carrega, (c) => '${c.index}');
+  final velocitat = guanyador((d) => d.velocitat, (v) => v.codi);
+  final dot = guanyador((d) => d.dot, (d) => d.codi);
+  final marca = guanyador((d) => d.marca, (m) => m);
   final extres = <String>{
     for (final foto in lectures)
       for (final lectura in foto) ...lectura.extres,
   }.toList();
 
-  return LecturaCombinada(
-    dades: DadesFlanc(
-      marca: marca,
-      mida: mida,
-      carrega: carrega,
-      velocitat: velocitat,
-      dot: dot,
-      extres: extres,
-      avisos: [
-        if (mida == null) "No s'ha trobat la mida (com 205/55 R16).",
-        if (dot == null) "No s'ha trobat la data de fabricació (DOT).",
-      ],
-    ),
-    fotos: lectures.length,
-    vots: vots,
+  return DadesFlanc(
+    marca: marca,
+    mida: mida,
+    carrega: carrega,
+    velocitat: velocitat,
+    dot: dot,
+    extres: extres,
+    avisos: [
+      if (mida == null) "No s'ha trobat la mida (com 205/55 R16).",
+      if (dot == null) "No s'ha trobat la data de fabricació (DOT).",
+    ],
   );
 }
