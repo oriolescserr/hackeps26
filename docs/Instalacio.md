@@ -92,6 +92,25 @@ adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
  
 La primera compilació triga uns minuts perquè descarrega Gradle i components de l'SDK; les següents són molt més ràpides. Per a la demo, feu servir sempre el mode **release**: el mode *debug* és molt més lent amb l'OCR i els models.
+
+## Actualitzar l'app després de modificar el codi
+
+Cada vegada que feu canvis al codi i vulgueu instal·lar la nova versió al mòbil, no cal generar l'APK manualment ni desinstal·lar l'aplicació anterior.
+
+1. **Connecteu el mòbil.** Connecteu-lo a l'ordinador amb el cable USB i assegureu-vos que la depuració USB està activada.
+2. **Obriu una terminal.** Situeu-vos dins de la carpeta `app/` del projecte.
+3. **Executeu:**
+
+```bash
+flutter run --release
+```
+Flutter compila automàticament la nova versió i la instal·la al mòbil, substituint l'aplicació anterior.
+
+- **Actualització automàtica:** no cal esborrar ni desinstal·lar la versió anterior.
+- **Dades:** les dades locals de l'aplicació es conserven habitualment durant l'actualització.
+- **Temps:** la compilació pot trigar uns minuts, però les següents solen ser més ràpides.
+- **Important:** manteniu el mòbil connectat i desbloquejat durant el procés.
+
  
 ## Problemes habituals
  
