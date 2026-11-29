@@ -45,8 +45,9 @@ class TitolPantalla extends StatelessWidget {
       Text(
         formataMatricula(matricula),
         style: const TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
+          fontFamily: fontSistema,
+          fontSize: 17,
+          fontWeight: FontWeight.w500,
           letterSpacing: 1,
           color: ColorsRodi.secundari,
         ),

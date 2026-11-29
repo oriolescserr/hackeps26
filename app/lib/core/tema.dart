@@ -17,6 +17,13 @@ abstract final class ColorsRodi {
 
 const fontRodi = 'Fira Sans Condensed';
 
+/// La del mòbil, per al text secundari: dades, explicacions i ajudes. La de Rodi
+/// queda per als títols, les seccions, els botons i les mides grans. On no hi ha
+/// Roboto, surt la que posi el sistema.
+const fontSistema = 'Roboto';
+
+const estilSistema = TextStyle(fontFamily: fontSistema);
+
 /// Cada estat porta color, icona i paraula: es llegeix amb sol i amb daltonisme.
 typedef AspecteEstat = ({
   Color fons,
@@ -153,6 +160,23 @@ ThemeData temaRodi() {
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(foregroundColor: ColorsRodi.tinta),
     ),
+    listTileTheme: const ListTileThemeData(
+      subtitleTextStyle: TextStyle(
+        fontFamily: fontSistema,
+        fontSize: 13,
+        color: ColorsRodi.secundari,
+      ),
+    ),
+    snackBarTheme: const SnackBarThemeData(
+      contentTextStyle: TextStyle(fontFamily: fontSistema, color: Colors.white),
+    ),
+    dialogTheme: const DialogThemeData(
+      contentTextStyle: TextStyle(
+        fontFamily: fontSistema,
+        fontSize: 14,
+        color: ColorsRodi.tinta,
+      ),
+    ),
     cardTheme: CardThemeData(
       color: Colors.white,
       elevation: 2,
@@ -173,6 +197,7 @@ ThemeData temaRodi() {
       floatingLabelStyle: const TextStyle(color: ColorsRodi.tinta),
       filled: true,
       fillColor: Colors.white,
+      helperStyle: estilSistema,
     ),
     textSelectionTheme: const TextSelectionThemeData(
       cursorColor: ColorsRodi.tinta,

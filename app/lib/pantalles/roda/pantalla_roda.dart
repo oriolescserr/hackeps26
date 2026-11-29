@@ -204,7 +204,10 @@ class _PantallaRodaState extends State<PantallaRoda> {
                     ),
                     Text(
                       flanc ? 'Pas 1 de 2' : 'Pas 2 de 2',
-                      style: const TextStyle(color: ColorsRodi.secundari),
+                      style: const TextStyle(
+                        fontFamily: fontSistema,
+                        color: ColorsRodi.secundari,
+                      ),
                     ),
                     const SizedBox(height: 14),
                     if (flanc) ..._flanc() else ..._profunditat(),
@@ -212,7 +215,10 @@ class _PantallaRodaState extends State<PantallaRoda> {
                       const SizedBox(height: 12),
                       Text(
                         error,
-                        style: TextStyle(color: aspecte(Estat.illegal).text),
+                        style: TextStyle(
+                          fontFamily: fontSistema,
+                          color: aspecte(Estat.illegal).text,
+                        ),
                       ),
                     ],
                   ],
@@ -257,7 +263,7 @@ class _PantallaRodaState extends State<PantallaRoda> {
       const SizedBox(height: 12),
       const LinearProgressIndicator(),
       const SizedBox(height: 4),
-      Text(progres),
+      Text(progres, style: estilSistema),
     ],
     if (_c.fotos.isNotEmpty) ...[
       const SizedBox(height: 12),

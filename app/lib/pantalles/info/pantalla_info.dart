@@ -32,7 +32,10 @@ class PantallaInfo extends StatelessWidget {
         ),
         const Text(
           "La revisió d'entrada del vehicle, feta amb el mòbil.",
-          style: TextStyle(color: ColorsRodi.secundari),
+          style: TextStyle(
+            fontFamily: fontSistema,
+            color: ColorsRodi.secundari,
+          ),
         ),
         ..._apartat('QUÈ FA', const [
           '• Llegeix el flanc del pneumàtic amb una foto.',
@@ -68,7 +71,10 @@ class PantallaInfo extends StatelessWidget {
         const Text(
           versio,
           textAlign: TextAlign.center,
-          style: TextStyle(color: ColorsRodi.secundari),
+          style: TextStyle(
+            fontFamily: fontSistema,
+            color: ColorsRodi.secundari,
+          ),
         ),
       ],
     ),
@@ -87,7 +93,10 @@ class PantallaInfo extends StatelessWidget {
     for (final linia in linies)
       Padding(
         padding: const EdgeInsets.only(top: 6),
-        child: Text(linia, style: const TextStyle(fontSize: 16)),
+        child: Text(
+          linia,
+          style: const TextStyle(fontFamily: fontSistema, fontSize: 14),
+        ),
       ),
   ];
 }

@@ -27,7 +27,12 @@ class AvisError extends StatelessWidget {
             Expanded(
               child: Text(
                 text,
-                style: TextStyle(color: a.text, fontWeight: FontWeight.w700),
+                style: TextStyle(
+                  fontFamily: fontSistema,
+                  fontSize: 14,
+                  color: a.text,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],

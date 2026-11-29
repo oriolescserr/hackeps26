@@ -131,7 +131,7 @@ class _PantallaMonedaState extends State<PantallaMoneda> {
                   ? Center(
                       child: _error == null
                           ? const CircularProgressIndicator()
-                          : Text(_error!),
+                          : Text(_error!, style: estilSistema),
                     )
                   : LayoutBuilder(
                       builder: (context, mida) => _foto(imatge, mida.biggest),
@@ -290,7 +290,10 @@ class _Capcalera extends StatelessWidget {
       spacing: 12,
       children: [
         Expanded(
-          child: Text(c.instruccio, style: const TextStyle(fontSize: 15)),
+          child: Text(
+            c.instruccio,
+            style: const TextStyle(fontFamily: fontSistema, fontSize: 14),
+          ),
         ),
         SegmentedButton<Moneda>(
           showSelectedIcon: false,
@@ -354,12 +357,17 @@ class _Peu extends StatelessWidget {
               Text(
                 'Escala: ${formataMm(1 / mesura.mmPerPx)} píxels per mm · '
                 'desajust del cercle: ${mesura.errorAjustMm.toStringAsFixed(2).replaceAll('.', ',')} mm',
-                style: const TextStyle(color: ColorsRodi.secundari),
+                style: const TextStyle(
+                  fontFamily: fontSistema,
+                  fontSize: 13,
+                  color: ColorsRodi.secundari,
+                ),
               ),
             for (final avis in c.avisos)
               Text(
                 avis,
                 style: const TextStyle(
+                  fontFamily: fontSistema,
                   color: Color(0xFFB3231B),
                   fontWeight: FontWeight.w700,
                 ),

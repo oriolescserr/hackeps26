@@ -156,7 +156,10 @@ class _PantallaIniciState extends State<PantallaInici> {
                     const SizedBox(height: 8),
                     const Text(
                       'Escriviu la matrícula',
-                      style: TextStyle(color: ColorsRodi.secundari),
+                      style: TextStyle(
+                        fontFamily: fontSistema,
+                        color: ColorsRodi.secundari,
+                      ),
                     ),
                   ],
                 ],

@@ -347,7 +347,13 @@ class _Contingut extends StatelessWidget {
                           color: ColorsRodi.secundari,
                         ),
                         Expanded(
-                          child: Text(r, style: const TextStyle(fontSize: 15)),
+                          child: Text(
+                            r,
+                            style: const TextStyle(
+                              fontFamily: fontSistema,
+                              fontSize: 14,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -404,7 +410,11 @@ class _Estat extends StatelessWidget {
                   ),
                   Text(
                     resum.detall,
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    style: const TextStyle(
+                      fontFamily: fontSistema,
+                      color: Colors.white,
+                      fontSize: 13,
+                    ),
                   ),
                 ],
               ),
@@ -523,15 +533,16 @@ class _Roda extends StatelessWidget {
                       TextSpan(
                         text: eix,
                         style: const TextStyle(
-                          fontSize: 16,
-                          height: 1.15,
-                          fontWeight: FontWeight.w700,
+                          fontFamily: fontSistema,
+                          fontSize: 14,
+                          height: 1.2,
+                          fontWeight: FontWeight.w600,
                         ),
                         children: [
                           TextSpan(
                             text: '\n$costat',
                             style: const TextStyle(
-                              fontSize: 14,
+                              fontSize: 12,
                               fontWeight: FontWeight.w400,
                               color: ColorsRodi.secundari,
                             ),
@@ -606,8 +617,9 @@ class _Dada extends StatelessWidget {
         softWrap: false,
         semanticsLabel: text ?? 'per fer',
         style: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
+          fontFamily: fontSistema,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
           color: text == null ? ColorsRodi.secundari : null,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
@@ -653,8 +665,9 @@ class _Fila extends StatelessWidget {
                   TextSpan(
                     text: text,
                     style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                      fontFamily: fontSistema,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
                     ),
                     children: [
                       if (detall case final detall?)

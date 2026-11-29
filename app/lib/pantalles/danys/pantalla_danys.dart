@@ -279,7 +279,10 @@ class _PantallaDanysState extends State<PantallaDanys> {
                   const SizedBox(height: 12),
                   Text(
                     error,
-                    style: TextStyle(color: aspecte(Estat.illegal).text),
+                    style: TextStyle(
+                      fontFamily: fontSistema,
+                      color: aspecte(Estat.illegal).text,
+                    ),
                   ),
                 ],
                 if (pendent != null) ...[
@@ -325,7 +328,10 @@ class _PantallaDanysState extends State<PantallaDanys> {
                       padding: EdgeInsets.only(top: 8),
                       child: Text(
                         'Digueu on és i què hi ha.',
-                        style: TextStyle(color: ColorsRodi.secundari),
+                        style: TextStyle(
+                          fontFamily: fontSistema,
+                          color: ColorsRodi.secundari,
+                        ),
                       ),
                     ),
                 ],
@@ -381,6 +387,7 @@ class _Volta extends StatelessWidget {
                     ? 'Preparant el vídeo…'
                     : '${p.fets} de ${p.total} fotogrames. Mentrestant podeu '
                           'fer les rodes.',
+                style: estilSistema,
               ),
             ),
             TextButton(
@@ -411,7 +418,7 @@ class _Volta extends StatelessWidget {
               ),
             ],
           ),
-          if (volta.missatge case final text?) Text(text),
+          if (volta.missatge case final text?) Text(text, style: estilSistema),
         ],
       );
     },
@@ -457,11 +464,17 @@ class _FotoDesada extends StatelessWidget {
                   children: [
                     Text(
                       dany.tipus,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: const TextStyle(
+                        fontFamily: fontSistema,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     Text(
                       dany.zona,
-                      style: const TextStyle(color: ColorsRodi.secundari),
+                      style: const TextStyle(
+                        fontFamily: fontSistema,
+                        color: ColorsRodi.secundari,
+                      ),
                     ),
                   ],
                 ),

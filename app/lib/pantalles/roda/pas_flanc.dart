@@ -105,8 +105,9 @@ class _FilaFlanc extends StatelessWidget {
         if (_numeric) FilteringTextInputFormatter.digitsOnly,
       ],
       style: const TextStyle(
-        fontSize: 21,
-        fontWeight: FontWeight.w700,
+        fontFamily: fontSistema,
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
         fontFeatures: [FontFeature.tabularFigures()],
       ),
       decoration: InputDecoration(
@@ -115,8 +116,9 @@ class _FilaFlanc extends StatelessWidget {
         // L'error de format i el significat van dins la casella, a la dreta.
         suffixText: erroni ? 'No vàlid' : significat,
         suffixStyle: TextStyle(
+          fontFamily: fontSistema,
           color: erroni ? aspecte(Estat.illegal).text : ColorsRodi.secundari,
-          fontSize: 16,
+          fontSize: 13,
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 10,
@@ -138,8 +140,9 @@ class _FilaFlanc extends StatelessWidget {
             child: Text(
               _nom,
               style: const TextStyle(
+                fontFamily: fontSistema,
                 color: ColorsRodi.secundari,
-                fontSize: 17,
+                fontSize: 15,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -184,6 +187,7 @@ class _FotosFlanc extends StatelessWidget {
                   : 'Foto ${i + 1} (${foto.dades})',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
+              style: estilSistema,
             ),
             subtitle: Text(
               foto.text.isEmpty
@@ -205,7 +209,10 @@ class _FotosFlanc extends StatelessWidget {
                 child: Image.file(File(foto.cami), cacheWidth: 1200),
               ),
               const SizedBox(height: 8),
-              SelectableText(foto.text.isEmpty ? '(cap text)' : foto.text),
+              SelectableText(
+                foto.text.isEmpty ? '(cap text)' : foto.text,
+                style: estilSistema,
+              ),
             ],
           ),
       ],
@@ -240,7 +247,10 @@ class _TriaMida extends StatelessWidget {
             llegida
                 ? 'Hi ha una xifra dubtosa a la mida. Mireu el pneumàtic: quina és?'
                 : "La mida no s'ha llegit sencera. Toqueu la que hi ha al pneumàtic:",
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: const TextStyle(
+              fontFamily: fontSistema,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           Wrap(
             spacing: 8,
@@ -248,7 +258,13 @@ class _TriaMida extends StatelessWidget {
             children: [
               for (final (i, mida) in mides.indexed)
                 ChoiceChip(
-                  label: Text(mida, style: const TextStyle(fontSize: 18)),
+                  label: Text(
+                    mida,
+                    style: const TextStyle(
+                      fontFamily: fontSistema,
+                      fontSize: 16,
+                    ),
+                  ),
                   selected: llegida && i == 0,
                   onSelected: (_) => onTria(mida),
                 ),

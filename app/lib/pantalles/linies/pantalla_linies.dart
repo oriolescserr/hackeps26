@@ -115,7 +115,7 @@ class _PantallaLiniesState extends State<PantallaLinies> {
             padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: Text(
               'Passeu el dit per la mida i després pel DOT.',
-              style: TextStyle(fontSize: 15),
+              style: TextStyle(fontFamily: fontSistema, fontSize: 14),
             ),
           ),
           Expanded(
@@ -207,7 +207,7 @@ class _Peu extends StatelessWidget {
             if (llegint) const LinearProgressIndicator(),
             Row(
               children: [
-                const Text('Gruix'),
+                const Text('Gruix', style: estilSistema),
                 const SizedBox(width: 12),
                 const Icon(Icons.circle, size: 8),
                 Expanded(
@@ -226,7 +226,13 @@ class _Peu extends StatelessWidget {
               ],
             ),
             if (error case final e?)
-              Text(e, style: TextStyle(color: aspecte(Estat.illegal).text)),
+              Text(
+                e,
+                style: TextStyle(
+                  fontFamily: fontSistema,
+                  color: aspecte(Estat.illegal).text,
+                ),
+              ),
             FilledButton(
               onPressed: onAccepta,
               child: Text(llegint ? 'CARREGANT…' : 'ACCEPTAR'),

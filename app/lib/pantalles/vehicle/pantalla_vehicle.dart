@@ -122,7 +122,10 @@ class _PantallaVehicleState extends State<PantallaVehicle> {
               const SizedBox(height: 4),
               const Text(
                 'Encara falten dades de les rodes.',
-                style: TextStyle(color: ColorsRodi.secundari),
+                style: TextStyle(
+                  fontFamily: fontSistema,
+                  color: ColorsRodi.secundari,
+                ),
               ),
               const SizedBox(height: 20),
               FilledButton(
@@ -193,7 +196,10 @@ class _PantallaVehicleState extends State<PantallaVehicle> {
                     const SizedBox(height: 12),
                     Text(
                       error,
-                      style: TextStyle(color: aspecte(Estat.illegal).text),
+                      style: TextStyle(
+                        fontFamily: fontSistema,
+                        color: aspecte(Estat.illegal).text,
+                      ),
                     ),
                   ],
                 ],
@@ -325,8 +331,9 @@ class _Feina extends StatelessWidget {
                     child: Text(
                       resultat ?? nom,
                       style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
+                        fontFamily: fontSistema,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
                         fontFeatures: [FontFeature.tabularFigures()],
                       ),
                     ),
